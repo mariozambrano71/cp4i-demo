@@ -12,6 +12,13 @@ The following diagram provides a high level view of the scenario:
 
 ![CP4I Demo Image 0](images/CP4I_MultiStyle_DemoScenario.png)
 
+In order to implement this demo you will need to deploy an instance of each one of the following components:
+
+* Queue Manager
+* App Connect Enterprise Integration Servers
+* API Connect Cluster
+* Event Streams Cluster
+
 The following diagram provides a high level implementation view of the scenario:
 
 ![CP4I Demo Image 0](images/CP4I_MultiStyle_HighLevelView.png)
