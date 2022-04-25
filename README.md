@@ -11,3 +11,7 @@ Additionally as part of their digital transformation initiative they want to sta
 The following diagram provides a high level view of the scenario:
 
 ![CP4I Demo Image 0](images/CP4I_MultiStyle_DemoScenario.png)
+
+The following diagram provides a high level implementation view of the scenario:
+
+![CP4I Demo Image 0](images/CP4I_MultiStyle_HighLevelView.png)
