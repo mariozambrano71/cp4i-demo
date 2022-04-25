@@ -19,6 +19,12 @@ In order to implement this demo you will need to deploy an instance of each one 
 * API Connect Cluster
 * Event Streams Cluster
 
-The following diagram provides a high level implementation view of the scenario:
+The following diagram provides a high level implementation view of the scenario with the core capabilities:
 
 ![CP4I Demo Image 0](images/CP4I_MultiStyle_HighLevelView.png)
+
+To demonstrate the added value capabilities provoided by CP4I you will deploy an instance of the following components in your OCP Cluster:
+
+* Platform UI (formerly known as Platform Navigator)
+* Automation Foundation Assets (formerly known as Asset Repository)
+* Operations Dashboard
