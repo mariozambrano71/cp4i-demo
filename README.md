@@ -23,7 +23,7 @@ The following diagram provides a high level implementation view of the scenario 
 
 ![CP4I Demo Image 0](images/CP4I_MultiStyle_HighLevelView.png)
 
-To demonstrate the added value capabilities provoided by CP4I you will deploy an instance of the following components in your OCP Cluster:
+To demonstrate the added value capabilities provided by CP4I you will deploy an instance of the following components in your OCP Cluster:
 
 * Platform UI (formerly known as Platform Navigator)
 * Automation Foundation Assets (formerly known as Asset Repository)
