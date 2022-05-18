@@ -28,3 +28,10 @@ To demonstrate the added value capabilities provided by CP4I you will deploy an 
 * Platform UI (formerly known as Platform Navigator)
 * Automation Foundation Assets (formerly known as Asset Repository)
 * Operations Dashboard
+
+First let's install the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
+
+```
+oc apply -f 
+```
+
