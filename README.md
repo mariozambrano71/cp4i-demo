@@ -74,4 +74,16 @@ oc apply -f subscriptions/07-app-connect-subscription.yaml
 oc apply -f subscriptions/08-api-connect-subscription.yaml
 ```
 
-Once you have verified all the operators have been installed you can proceed to create the instance for each capability we will use in the demo.
+Once you have verified all the operators have been installed you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do thatuse the following command, otherwise go to the next step.
+
+```
+oc apply -f instances/00-monitoring-config.yaml
+```
+
+Let's start creating the Platform UI instance. You can use the following command:
+
+```
+oc apply -f instances/01-platform-navigator-instance.yaml
+```
+
+Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready.
