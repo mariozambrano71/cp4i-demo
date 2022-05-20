@@ -80,7 +80,7 @@ Once you have verified all the operators have been installed you can proceed to 
 oc apply -f instances/00-monitoring-config.yaml
 ```
 
-Let's start creating the Platform UI instance. You can use the following command:
+Let's start creating the Platform UI instance. You can use the following command which also installs the License Service:
 
 ```
 oc apply -f instances/01-platform-navigator-instance.yaml
