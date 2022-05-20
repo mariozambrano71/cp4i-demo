@@ -32,13 +32,13 @@ To demonstrate the added value capabilities provided by CP4I you will deploy an 
 First let's install the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
-oc apply -f resources/00-ibm-catalog-source.yaml
+oc apply -f subscriptions/00-ibm-catalog-source.yaml
 ```
 
 Once the catalog source is available proceed to install the CP4I Platform UI operator running the following command:
 
 ```
-oc apply -f resources/01-platform-navigator-subscription.yaml
+oc apply -f subscriptions/01-platform-navigator-subscription.yaml
 ```
 
 To check the status use the following commands:
@@ -49,4 +49,3 @@ oc get pods -n ibm-common-services
 ```
 
 Once you see all the pods running in both namespaces you can proceed to install the next operator.
-
