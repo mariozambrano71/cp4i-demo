@@ -50,4 +50,28 @@ oc get pods -n ibm-common-services
 
 Once you see all the pods running in both namespaces you can proceed to the next step.
 
-In this case we will require to replace the Auto
+In this case we will require to replace the Automation Core Operator due to an issue with Asset Repo. To do this run the following commands:
+
+```
+oc delete subscription ibm-automation-core-v1.3-ibm-operator-catalog-openshift-marketplace -n openshift-operators
+oc delete clusterserviceversion ibm-automation-core.v1.3.6 -n openshift-operators
+```
+
+Once you confirm the operator has been uninstall you can install the previous version running the following command:
+
+```
+oc apply -f subscriptions/02-automation-core-subscription.yaml
+```
+
+Use the instructions provided before to check the operator has been installed successfully and then proceed to install the rest of the operators using the following commands:
+
+```
+oc apply -f subscriptions/03-asset-repo-subscription.yaml
+oc apply -f subscriptions/04-operations-dashboard-subscription.yaml
+oc apply -f subscriptions/05-event-streams-subscription.yaml
+oc apply -f subscriptions/06-mq-subscription.yaml
+oc apply -f subscriptions/07-app-connect-subscription.yaml
+oc apply -f subscriptions/08-api-connect-subscription.yaml
+```
+
+Once you have verified all the operators have been installed you can proceed to create the instance for each capability we will use in the demo.
