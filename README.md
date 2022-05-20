@@ -48,4 +48,6 @@ oc get pods -n openshift-operators
 oc get pods -n ibm-common-services
 ```
 
-Once you see all the pods running in both namespaces you can proceed to install the next operator.
+Once you see all the pods running in both namespaces you can proceed to the next step.
+
+In this case we will require to replace the Auto
