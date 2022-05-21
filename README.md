@@ -41,13 +41,6 @@ Once the catalog source is available proceed to install the CP4I Platform UI ope
 oc apply -f subscriptions/01-platform-navigator-subscription.yaml
 ```
 
-To check the status use the following commands:
-
-```
-oc get pods -n openshift-operators
-oc get pods -n ibm-common-services
-```
-
 Once you see all the pods running in both namespaces you can proceed to the next step.
 
 In this case we will require to replace the Automation Core Operator due to an issue with Asset Repo. To do this run the following commands:
@@ -63,7 +56,7 @@ Once you confirm the operator has been uninstall you can install the previous ve
 oc apply -f subscriptions/02-automation-core-subscription.yaml
 ```
 
-Use the instructions provided before to check the operator has been installed successfully and then proceed to install the rest of the operators using the following commands:
+Validate the operator has been installed successfully and then proceed to install the rest of the operators using the following commands:
 
 ```
 oc apply -f subscriptions/03-asset-repo-subscription.yaml
@@ -74,16 +67,41 @@ oc apply -f subscriptions/07-app-connect-subscription.yaml
 oc apply -f subscriptions/08-api-connect-subscription.yaml
 ```
 
-Once you have verified all the operators have been installed you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do thatuse the following command, otherwise go to the next step.
+Once you have verified all the operators have been installed you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
 oc apply -f instances/00-monitoring-config.yaml
 ```
 
-Let's start creating the Platform UI instance. You can use the following command which also installs the License Service:
+Let's start creating the Platform UI instance. You can use the following command which also install the License Service:
 
 ```
 oc apply -f instances/01-platform-navigator-instance.yaml
 ```
 
 Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready.
+
+Once you validate the Platform UI is ready you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
+
+```
+oc apply -f instances/02-asset-repo-ai.instance.yaml
+oc apply -f instances/03-operations-dashboard-instance.yaml
+```
+
+Once you confirm both components have been installed successfully you can proceed to deploy the Queue Manager instance.
+
+We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
+
+```
+oc apply -f instances/04-qmgr-mqsc-config.yaml
+```
+
+If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
+
+Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
+
+```
+oc apply -f instances/05-qmgr-ace-native-ha-instance.yaml
+```
+
+Note the yaml file shows how to use annotations to let License Service kmow this is a Queue Manager that is used by ACE and therefore it won;t consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration.
