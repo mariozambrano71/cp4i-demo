@@ -104,4 +104,4 @@ Once the ConfigMap has been created you can deploy the Queue Manager instance wi
 oc apply -f instances/05-qmgr-ace-native-ha-instance.yaml
 ```
 
-Note the yaml file shows how to use annotations to let License Service kmow this is a Queue Manager that is used by ACE and therefore it won;t consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration.
+Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration.
