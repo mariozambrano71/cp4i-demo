@@ -1,4 +1,5 @@
 #!/bin/sh
+echo "Creating new Provider Organization..."
 ###################
 # INPUT VARIABLES #
 ###################

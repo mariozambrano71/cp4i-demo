@@ -1,9 +1,0 @@
-{
-    "type": "org",
-    "org_type": "provider",
-    "api_version": "2.0.0",
-    "name": "new-org",
-    "title": "Test Provider Org",
-    "state": "enabled",
-    "owner_url": "https://apim-demo-mgmt-platform-api-tools.itzroks-270007kcnp-q37mky-6ccd7f378ae819553d37d5f2ee142bd6-0000.sjc04.containers.appdomain.cloud/integration/apis/tools/apim-demo/api/user-registries/9ba74425-ec1c-4993-8eb7-ee5200885075/941b7c86-8042-4976-bb59-4eef4bc6217c/users/01d79255-b3b1-4e2a-9fdb-896160087a67"
-}

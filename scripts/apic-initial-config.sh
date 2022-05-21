@@ -1,4 +1,5 @@
 #!/bin/sh
+echo "Configuring APIC..."
 ###################
 # INPUT VARIABLES #
 ###################
