@@ -26,7 +26,7 @@ echo "Login to APIC with CMC Admin User..."
 apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $PWD
 ##################################################
 # INITIAL APIC CONFIGURATION RIGHT AFTER INSTALL #
-# UPDATE SENDGRID DEFINITION WITH APIKEY AND     #
+# UPDATE EMAIL SERVER WITH MAILTRAP INFO AND     #
 # ADMIN ACCOUNT EMAIL FIELD.                     #
 ################################################## 
 echo "Getting Mail Server Info..."
@@ -53,7 +53,7 @@ jq --arg ADMINUSER_EMAIL $ADMINUSER_EMAIL \
      "${APIC_ADMIN_USER}.json" > "${APIC_ADMIN_USER}-updated.json"
 echo "Updating CMC Admin User..."
 apic users:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY $APIC_ADMIN_USER "${APIC_ADMIN_USER}-updated.json"
-echo "Cleaning up files for initial API Configuration..."
+echo "Cleaning up temp files..."
 rm -f "${APIC_MAILSERVER_NAME}.json"
 rm -f "${APIC_MAILSERVER_NAME}-updated.json"
 rm -f "${APIC_ADMIN_USER}.json"
