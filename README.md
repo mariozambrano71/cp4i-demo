@@ -101,7 +101,19 @@ If you review the ConfigMap you will notice we have disabled security for simpli
 Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
 
 ```
-oc apply -f instances/05-qmgr-ace-native-ha-instance.yaml
+oc apply -f instances/05-qmgr-ace-native-ha-trace-instance.yaml
 ```
 
 Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration.
+
+Since wew have enabled tracing now we need to register the queue manager with Operations Dashboard. After the registration request has been submitted execute the following command to create a secret template
+
+```
+oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
+```
+
+And then run the following script to complete the registration
+
+```
+scripts/od-registration-mq.sh
+```
