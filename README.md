@@ -125,3 +125,17 @@ oc apply -f instances/06-ace-dashboard-instance.yaml
 oc apply -f instances/07-ace-switch-server-instance.yaml
 oc apply -f instances/08-ace-designer-local-ai-instance.yaml
 ```
+
+Once the auxiliary App Connect capabilities have been deployed we can proceed to deploy Integration Servers. We need to start deploying the supporting Configurations.
+
+For automation purposes we are going to deploy BAR files directly. They are located in a public repo since at the time of writting of this guide an enterprise repo is not supported by App Connect due to the authentication requirements. Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
+
+```
+scripts/ace-config-barauth-github.sh
+```
+
+Followed by the corresponding MQ Policy to allow the flow to connect to the queue manager we deployed before. You can use the following script
+
+```
+scripts/ac-config-policy-mq.sh
+```
