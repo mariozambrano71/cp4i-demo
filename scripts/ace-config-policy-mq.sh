@@ -11,7 +11,6 @@ POLICY_BASE64_CONTENT=$(base64 CP4iQMGRDEMO.zip)
 ########################
 # CREATE CONFIGURATION #
 ########################
-
 ( echo "cat <<EOF" ; cat templates/template-ace-config-policy.yaml ;) | \
 NS=${NS} \
 POLICY_NAME=${POLICY_NAME} \
