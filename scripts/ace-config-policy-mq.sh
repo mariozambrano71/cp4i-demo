@@ -5,12 +5,13 @@ echo "Building MQ Policy Configuration"
 ###################
 NS="tools"
 POLICY_NAME="ace-mq-policy"
+echo "Packaging Policy..."
+zip -r CP4iQMGRDEMO.zip ../cp4i-ace-artifacts/CP4iQMGRDEMO
 POLICY_BASE64_CONTENT=$(base64 CP4iQMGRDEMO.zip)
 ########################
 # CREATE CONFIGURATION #
 ########################
-echo "Packaging Policy..."
-zip -r CP4iQMGRDEMO.zip ../cp4i-ace-artifacts/CP4iQMGRDEMO
+
 ( echo "cat <<EOF" ; cat templates/template-ace-config-policy.yaml ;) | \
 NS=${NS} \
 POLICY_NAME=${POLICY_NAME} \
