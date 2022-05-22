@@ -117,3 +117,11 @@ And then run the following script to complete the registration
 ```
 scripts/od-registration-mq.sh
 ```
+
+Now that the queue manager is up and running and registered with the Operations Dashboard we can proceed to deploy an instance of the App Connect capabilities we will use during the demonstration. Technically speaking we only need Integration Servers, but to demonstrate the user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callabkle flow` functionality. You can use the following commands
+
+```
+oc apply -f instances/06-ace-dashboard-instance.yaml
+oc apply -f instances/07-ace-switch-server-instance.yaml
+oc apply -f instances/08-ace-designer-local-ai-instance.yaml
+```
