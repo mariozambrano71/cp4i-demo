@@ -84,7 +84,7 @@ Note that this step will also install the required common services, so it can ta
 Once you validate the Platform UI is ready you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
 
 ```
-oc apply -f instances/02-asset-repo-ai.instance.yaml
+oc apply -f instances/02-asset-repo-ai-instance.yaml
 oc apply -f instances/03-operations-dashboard-instance.yaml
 ```
 
