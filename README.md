@@ -137,5 +137,5 @@ scripts/ace-config-barauth-github.sh
 Followed by the corresponding MQ Policy to allow the flow to connect to the queue manager we deployed before. You can use the following script
 
 ```
-scripts/ac-config-policy-mq.sh
+scripts/ace-config-policy-mq.sh
 ```
