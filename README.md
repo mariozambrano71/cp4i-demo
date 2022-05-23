@@ -147,3 +147,18 @@ oc apply -f instances/09-ace-is-mqapi-prem-trace-instance.yaml
 ```
 
 Note the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
+
+Check the Integration is working OK and proceed to deploy APIC using the following command
+
+```
+oc apply -f instances/10-apic-emm-tracing-hpa-test-billing-instance.yaml
+```
+
+The deployment will take around 30 minutes. Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
+
+```
+scripts/apic-initial-config.sh
+scripts/apic-new-porg.sg
+```
+
+Once the configuration is included and the new POrg is ready we can proceed to publish the API and Product associated with the Integration.
