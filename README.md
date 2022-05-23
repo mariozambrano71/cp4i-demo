@@ -189,7 +189,13 @@ scripts/apic-new-porg.sh
 
 Once the initial configuration is completed and the new Provider Organization is ready we can proceed to publish the Product and API associated with the Integration.
 
-==> Pending JGR - Publish API
+First we will upload the API to the draft section to show how the API is enhaced. Run the following script
+
+```
+scripts/apic-publish-api.sh
+```
+
+==> Pending JGR - API Steps
 
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
 

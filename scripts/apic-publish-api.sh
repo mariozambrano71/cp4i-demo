@@ -38,5 +38,5 @@ sh > apic-api-def-jgrmqapi.yaml
 echo "Publishing API..."
 apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG apic-api-def-jgrmqapi.yaml
 echo "Cleaning up temp files..."
-#rm -f apic-api-def-jgrmqapi.yaml
+rm -f apic-api-def-jgrmqapi.yaml
 echo "API has been published."
