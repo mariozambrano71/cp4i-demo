@@ -171,7 +171,7 @@ The deployment will take around 30 minutes. Check the progress and once the inst
 
 ```
 scripts/apic-initial-config.sh
-scripts/apic-new-porg.sg
+scripts/apic-new-porg.sh
 ```
 
 Once the initial configuration is completed and the new Provider Organization is ready we can proceed to publish the Product and API associated with the Integration.

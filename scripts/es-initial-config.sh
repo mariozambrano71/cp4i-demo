@@ -1,5 +1,5 @@
 #!/bin/sh
-echo "Building Event Streams Policy Configuration"
+echo "Configuring Event Streams..."
 ###################
 # INPUT VARIABLES #
 ###################
@@ -23,4 +23,4 @@ echo $ADMIN_PWD
 echo "Cleaning up temp files..."
 #rm -f ca.p12
 #rm -f ca.password
-echo "Event Streams Policy Configuration has been created."
+echo "Event Streams has been configured."
