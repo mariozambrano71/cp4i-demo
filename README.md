@@ -46,6 +46,13 @@ And an account in the folllowing email service to configure APIC:
 
 Lastly, this guide assumes you already have an OCP cluster up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
+In order to start the installation process you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
+
+```
+export ENT_KEY=<my-key>
+scripts/cp4i-ns-key-config.sh
+```
+
 Now let's install the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
@@ -174,6 +181,8 @@ oc apply -f instances/10-apic-emm-tracing-hpa-test-billing-instance.yaml
 The deployment will take around 30 minutes. Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
 
 ```
+export MAILTRAP_USER=<my-mailtrap-user>
+export MAILTRAP_PWD=<my-mailtrap-pwd>
 scripts/apic-initial-config.sh
 scripts/apic-new-porg.sh
 ```
