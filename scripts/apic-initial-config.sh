@@ -1,4 +1,7 @@
 #!/bin/sh
+# Before running the script you need to set two environment variables called "MAILTRAP_USER" and "MAILTRAP_PWD" with your maintrap info, using these command: 
+# "export MAILTRAP_USER=my-mailtrap-user"
+# "export MAILTRAP_PWD=my-mailtrap-pwd"
 echo "Configuring APIC..."
 ###################
 # INPUT VARIABLES #
@@ -7,8 +10,6 @@ APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
 MAILTRAP_HOST='smtp.mailtrap.io'
 MAILTRAP_PORT=2525
-MAILTRAP_USER='114154f0ef95cc'
-MAILTRAP_PWD='3f69b1306a33d0'
 ADMINUSER_EMAIL='admin@cp4i.demo.net'
 ######################
 # SET APIC VARIABLES #
