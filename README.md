@@ -29,7 +29,18 @@ To demonstrate the added value capabilities provided by CP4I you will deploy an 
 * Automation Foundation Assets (formerly known as Asset Repository)
 * Operations Dashboard
 
-First let's install the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
+To use this guide you will need to clone this repo to your workstation alongside with the `cp4i-ace-artifacts` repo located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts) that includes the App Connect Integrations.
+
+Additionally you will need the have installed the following tools in your workstation:
+
+* [oc cli](https://docs.openshift.com/container-platform/4.8/cli_reference/openshift_cli/getting-started-cli.html)
+* zip
+* [jq](https://stedolan.github.io/jq/)
+* [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
+
+Lastly, this guide assumes you already have an OCP cluster up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
+
+Now let's install the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
 oc apply -f subscriptions/00-ibm-catalog-source.yaml
@@ -161,4 +172,5 @@ scripts/apic-initial-config.sh
 scripts/apic-new-porg.sg
 ```
 
-Once the configuration is included and the new POrg is ready we can proceed to publish the API and Product associated with the Integration.
+Once the initial configuration is completed and the new Provider Organization is ready we can proceed to publish the Product and API associated with the Integration.
+
