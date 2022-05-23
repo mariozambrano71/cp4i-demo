@@ -189,10 +189,18 @@ scripts/apic-new-porg.sh
 
 Once the initial configuration is completed and the new Provider Organization is ready we can proceed to publish the Product and API associated with the Integration.
 
-==> Pending JGR
+==> Pending JGR - Publish API
 
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
 
 ```
 oc apply -f instances/11-event-streams-instance.yaml
 ```
+
+Once Event Streams is up and running we will perform the initial configuration to define te `topic` and `user` we will use in the demonstration. Run the following script
+
+```
+scripts/es-initial-config.sh
+```
+
+==> Pending JGR - Create ES Config for ACE

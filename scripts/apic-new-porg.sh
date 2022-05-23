@@ -35,5 +35,5 @@ sh > provider-org.json
 echo "Creating PORG for user " $APIC_ADMIN_USER
 apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
 echo "Cleaning up temp files..."
-rm -f provider_org.json
+rm -f provider-org.json
 echo "Provider Organization has been created."

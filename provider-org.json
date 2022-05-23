@@ -1,9 +1,0 @@
-{
-    "type": "org",
-    "org_type": "provider",
-    "api_version": "2.0.0",
-    "name": "cp4i-demo-org",
-    "title": "CP4I Demo Provider Org",
-    "state": "enabled",
-    "owner_url": "https://apim-demo-mgmt-platform-api-tools.itzroks-270007kcnp-v9h417-6ccd7f378ae819553d37d5f2ee142bd6-0000.sjc04.containers.appdomain.cloud/integration/apis/tools/apim-demo/api/user-registries/bcf7460d-b4fb-435f-a707-4af0df777c23/bfc7a7da-33af-4aab-8c50-1f961a873b9b/users/68c52a90-e295-431a-baf9-e05a884129b8"
-}
