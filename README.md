@@ -31,7 +31,7 @@ To demonstrate the added value capabilities provided by CP4I you will deploy an 
 
 To use this guide you will need to clone this repo to your workstation alongside with the `cp4i-ace-artifacts` repo located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts) that includes the App Connect Integrations.
 
-Additionally you will need the have installed the following tools in your workstation:
+Additionally you will need to have installed the following tools in your workstation:
 
 * [oc cli](https://docs.openshift.com/container-platform/4.8/cli_reference/openshift_cli/getting-started-cli.html)
 * [cloudctl cli](https://www.ibm.com/docs/en/cloud-paks/cp-integration/2021.4?topic=SSGT7J_21.4/cloudctl/3.x.x/install_cli.html)
@@ -39,6 +39,10 @@ Additionally you will need the have installed the following tools in your workst
 * [jq](https://stedolan.github.io/jq/)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 * [es cli](https://ibm.github.io/event-streams/installing/post-installation/)
+
+And an account in the folllowing email service to configure APIC:
+
+* [mailtrap](https://mailtrap.io/)
 
 Lastly, this guide assumes you already have an OCP cluster up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
