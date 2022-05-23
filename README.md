@@ -34,9 +34,11 @@ To use this guide you will need to clone this repo to your workstation alongside
 Additionally you will need the have installed the following tools in your workstation:
 
 * [oc cli](https://docs.openshift.com/container-platform/4.8/cli_reference/openshift_cli/getting-started-cli.html)
+* [cloudctl cli](https://www.ibm.com/docs/en/cloud-paks/cp-integration/2021.4?topic=SSGT7J_21.4/cloudctl/3.x.x/install_cli.html)
 * zip
 * [jq](https://stedolan.github.io/jq/)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
+* [es cli](https://ibm.github.io/event-streams/installing/post-installation/)
 
 Lastly, this guide assumes you already have an OCP cluster up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
@@ -174,3 +176,10 @@ scripts/apic-new-porg.sg
 
 Once the initial configuration is completed and the new Provider Organization is ready we can proceed to publish the Product and API associated with the Integration.
 
+==> Pending JGR
+
+Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
+
+```
+oc apply -f instances/11-event-streams-instance.yaml
+```
