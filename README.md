@@ -143,7 +143,7 @@ scripts/ace-config-policy-mq.sh
 Now that we have the dependencies we can deploy the Integration Server with the Integration. Run the following command
 
 ```
-oc apply -f instances/09-ace-is-mqapi-prem-instance.yaml
+oc apply -f instances/09-ace-is-mqapi-prem-trace-instance.yaml
 ```
 
 Note the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.

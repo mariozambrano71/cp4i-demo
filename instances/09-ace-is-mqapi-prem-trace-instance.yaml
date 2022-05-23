@@ -33,3 +33,6 @@ spec:
   configurations:
     - github-barauth
     - ace-mq-policy
+  tracing:
+    enabled: true
+    namespace: tools
