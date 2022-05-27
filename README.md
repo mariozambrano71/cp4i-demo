@@ -40,11 +40,11 @@ Additionally you will need to have installed the following tools in your worksta
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 * [es cli](https://ibm.github.io/event-streams/installing/post-installation/)
 
-And an account in the folllowing email service to configure APIC:
+Note some of the tools will be available after you deploy an instance of the capability you are workimng on. And you also need an account in the folllowing email service to configure APIC:
 
 * [mailtrap](https://mailtrap.io/)
 
-Lastly, this guide assumes you already have an OCP cluster up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
+Lastly, this guide assumes you already have an OCP cluster with the right capacity (at least 48 vCPUs, i.e. 3 worker nodes 16 vCPUs each) up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
 In order to start the installation process you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
 
@@ -53,7 +53,7 @@ export ENT_KEY=<my-key>
 scripts/cp4i-ns-key-config.sh
 ```
 
-Now let's install the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
+We'll follow the GitOps framework in the installation process, so we will start with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
 oc apply -f subscriptions/00-ibm-catalog-source.yaml
@@ -67,37 +67,25 @@ oc apply -f subscriptions/01-platform-navigator-subscription.yaml
 
 Once you see all the pods running in both namespaces you can proceed to the next step.
 
-In this case we will require to replace the Automation Core Operator due to an issue with Asset Repo. To do this run the following commands:
-
-```
-oc delete subscription ibm-automation-core-v1.3-ibm-operator-catalog-openshift-marketplace -n openshift-operators
-oc delete clusterserviceversion ibm-automation-core.v1.3.6 -n openshift-operators
-```
-
-Once you confirm the operator has been uninstall you can install the previous version running the following command:
-
-```
-oc apply -f subscriptions/02-automation-core-subscription.yaml
-```
-
 Validate the operator has been installed successfully and then proceed to install the rest of the operators using the following commands:
 
 ```
 oc apply -f subscriptions/03-asset-repo-subscription.yaml
 oc apply -f subscriptions/04-operations-dashboard-subscription.yaml
-oc apply -f subscriptions/05-event-streams-subscription.yaml
-oc apply -f subscriptions/06-mq-subscription.yaml
-oc apply -f subscriptions/07-app-connect-subscription.yaml
-oc apply -f subscriptions/08-api-connect-subscription.yaml
+oc apply -f subscriptions/05-api-connect-subscription.yaml
+oc apply -f subscriptions/06-event-streams-subscription.yaml
+oc apply -f subscriptions/07-mq-subscription.yaml
+oc apply -f subscriptions/08-app-connect-subscription.yaml
 ```
 
-Once you have verified all the operators have been installed you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
+Once you have verified all the operators have been installed we will work on the **Services** layer and
+you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
 oc apply -f instances/00-monitoring-config.yaml
 ```
 
-Let's start creating the Platform UI instance. You can use the following command which also install the License Service:
+The first service we will create is the Platform UI instance. You can use the following command which also install the License Service:
 
 ```
 oc apply -f instances/01-platform-navigator-instance.yaml
@@ -112,25 +100,22 @@ oc apply -f instances/02-asset-repo-ai-instance.yaml
 oc apply -f instances/03-operations-dashboard-instance.yaml
 ```
 
-Once you confirm both components have been installed successfully you can proceed to deploy the Queue Manager instance.
-
-We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
+Once you confirm both components have been installed successfully you can proceed to deploy API Connect.
 
 ```
-oc apply -f instances/04-qmgr-mqsc-config.yaml
+oc apply -f instances/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 ```
 
-If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
-
-Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
+The deployment will take around 30 minutes. Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
 
 ```
-oc apply -f instances/05-qmgr-ace-native-ha-trace-instance.yaml
+export MAILTRAP_USER=<my-mailtrap-user>
+export MAILTRAP_PWD=<my-mailtrap-pwd>
+scripts/apic-initial-config.sh
+scripts/apic-new-porg.sh
 ```
 
-Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration.
-
-Since wew have enabled tracing now we need to register the queue manager with Operations Dashboard. After the registration request has been submitted execute the following command to create a secret template
+Since wew have enabled tracing now we need to register the APIC Gateway with Operations Dashboard. After the registration request has been submitted execute the following command to create a secret template
 
 ```
 oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
@@ -139,10 +124,22 @@ oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-ca
 And then run the following script to complete the registration
 
 ```
-scripts/od-registration-mq.sh
+scripts/od-registration-apic.sh
 ```
 
-Now that the queue manager is up and running and registered with the Operations Dashboard we can proceed to deploy an instance of the App Connect capabilities we will use during the demonstration. Technically speaking we only need Integration Servers, but to demonstrate the user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callabkle flow` functionality. You can use the following commands
+Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
+
+```
+oc apply -f instances/05-event-streams-instance.yaml
+```
+
+Once Event Streams is up and running we will perform the initial configuration to define te `topic` and `user` we will use in the demonstration. Run the following script
+
+```
+scripts/es-initial-config.sh
+```
+
+Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callabkle flow` functionality as part of the **Services** layer. You can use the following commands
 
 ```
 oc apply -f instances/06-ace-dashboard-instance.yaml
@@ -150,7 +147,26 @@ oc apply -f instances/07-ace-switch-server-instance.yaml
 oc apply -f instances/08-ace-designer-local-ai-instance.yaml
 ```
 
-Once the auxiliary App Connect capabilities have been deployed we can proceed to deploy Integration Servers. We need to start deploying the supporting Configurations.
+At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer.
+We will start creating the Queue Manager instance.
+
+We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
+
+```
+oc apply -f instances/09-qmgr-mqsc-config.yaml
+```
+
+If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
+
+Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
+
+```
+oc apply -f instances/10-qmgr-ace-native-ha-trace-instance.yaml
+```
+
+Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
+
+Now that the queue manager is up and running and registered with the Operations Dashboard we can proceed to work with the Integrations we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
 
 For automation purposes we are going to deploy BAR files directly. They are located in a public repo since at the time of writting of this guide an enterprise repo is not supported by App Connect due to the authentication requirements. Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
 
@@ -167,46 +183,15 @@ scripts/ace-config-policy-mq.sh
 Now that we have the dependencies we can deploy the Integration Server with the Integration. Run the following command
 
 ```
-oc apply -f instances/09-ace-is-mqapi-prem-trace-instance.yaml
+oc apply -f instances/11-ace-is-mqapi-prem-trace-instance.yaml
 ```
 
-Note the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
+==> Pending JGR - Create additional ACE resources
 
-Check the Integration is working OK and proceed to deploy APIC using the following command
-
-```
-oc apply -f instances/10-apic-emm-tracing-hpa-test-billing-instance.yaml
-```
-
-The deployment will take around 30 minutes. Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
-
-```
-export MAILTRAP_USER=<my-mailtrap-user>
-export MAILTRAP_PWD=<my-mailtrap-pwd>
-scripts/apic-initial-config.sh
-scripts/apic-new-porg.sh
-```
-
-Once the initial configuration is completed and the new Provider Organization is ready we can proceed to publish the Product and API associated with the Integration.
-
-First we will upload the API to the draft section to show how the API is enhaced. Run the following script
+Now that the Integration end point is ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
 scripts/apic-publish-api.sh
 ```
 
-==> Pending JGR - API Steps
-
-Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
-
-```
-oc apply -f instances/11-event-streams-instance.yaml
-```
-
-Once Event Streams is up and running we will perform the initial configuration to define te `topic` and `user` we will use in the demonstration. Run the following script
-
-```
-scripts/es-initial-config.sh
-```
-
-==> Pending JGR - Create ES Config for ACE
+==> Pending JGR - Create additional API resources
