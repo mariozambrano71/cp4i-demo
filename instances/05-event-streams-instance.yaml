@@ -2,7 +2,7 @@ apiVersion: eventstreams.ibm.com/v1beta2
 kind: EventStreams
 metadata:
   name: es-demo
-  namespace: tools
+  namespace: jgr-es
 spec:
   adminApi: {}
   adminUI: {}
@@ -67,9 +67,4 @@ spec:
         class: ibmc-block-gold
         size: 2Gi
         type: persistent-claim
-    entityOperator:
-      template:
-        pod:
-          tmpDirSizeLimit: 5Mi
-      topicOperator: {}
   version: 11.0.0
