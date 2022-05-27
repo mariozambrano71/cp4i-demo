@@ -14,10 +14,10 @@ The following diagram provides a high level view of the scenario:
 
 In order to implement this demo you will need to deploy an instance of each one of the following components in your OCP Cluster:
 
-* Queue Manager
-* App Connect Enterprise Integration Servers
 * API Connect Cluster
 * Event Streams Cluster
+* Queue Manager
+* App Connect Enterprise Integration Servers
 
 The following diagram provides a high level implementation view of the scenario with the core capabilities:
 
@@ -46,14 +46,15 @@ Note some of the tools will be available after you deploy an instance of the cap
 
 Lastly, this guide assumes you already have an OCP cluster with the right capacity (at least 48 vCPUs, i.e. 3 worker nodes 16 vCPUs each) up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
-In order to start the installation process you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
+
+We'll follow the GitOps framework in the installation process, so you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
 
 ```
 export ENT_KEY=<my-key>
 scripts/cp4i-ns-key-config.sh
 ```
 
-We'll follow the GitOps framework in the installation process, so we will start with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
+Then we will continue with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
 oc apply -f subscriptions/00-ibm-catalog-source.yaml
