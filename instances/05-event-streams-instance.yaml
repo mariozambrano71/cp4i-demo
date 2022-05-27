@@ -68,5 +68,8 @@ spec:
         size: 2Gi
         type: persistent-claim
     entityOperator:
+      template:
+        pod:
+          tmpDirSizeLimit: 5Mi
       topicOperator: {}
   version: 11.0.0
