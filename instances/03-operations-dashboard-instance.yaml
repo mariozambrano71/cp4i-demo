@@ -18,4 +18,4 @@ spec:
       class: ibmc-file-gold-gid
     tracingVolume:
       class: ibmc-block-gold
-  version: 2021.4.1-5
+  version: 2021.4.1-6
