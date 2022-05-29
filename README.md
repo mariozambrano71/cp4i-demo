@@ -71,12 +71,12 @@ Once you see all the pods running in both namespaces you can proceed to the next
 Validate the operator has been installed successfully and then proceed to install the rest of the operators using the following commands:
 
 ```
-oc apply -f subscriptions/03-asset-repo-subscription.yaml
-oc apply -f subscriptions/04-operations-dashboard-subscription.yaml
-oc apply -f subscriptions/05-api-connect-subscription.yaml
-oc apply -f subscriptions/06-event-streams-subscription.yaml
-oc apply -f subscriptions/07-mq-subscription.yaml
-oc apply -f subscriptions/08-app-connect-subscription.yaml
+oc apply -f subscriptions/02-asset-repo-subscription.yaml
+oc apply -f subscriptions/03-operations-dashboard-subscription.yaml
+oc apply -f subscriptions/04-api-connect-subscription.yaml
+oc apply -f subscriptions/05-event-streams-subscription.yaml
+oc apply -f subscriptions/06-mq-subscription.yaml
+oc apply -f subscriptions/07-app-connect-subscription.yaml
 ```
 
 Once you have verified all the operators have been installed we will work on the **Services** layer and
