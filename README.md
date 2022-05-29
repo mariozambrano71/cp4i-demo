@@ -107,7 +107,7 @@ Once you confirm both components have been installed successfully you can procee
 oc apply -f instances/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 ```
 
-The deployment will take around 30 minutes, but since wew have enabled tracing we will need to register the APIC Gateway with Operations Dashboard as part of the deployment process. After the registration request has been submitted execute the following command to create a secret template
+The deployment will take around 30 minutes, but since we have enabled tracing we will need to register the APIC Gateway with Operations Dashboard as part of the deployment process. After the registration request has been submitted execute the following command to create a secret template
 
 ```
 oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
