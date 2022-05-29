@@ -107,16 +107,7 @@ Once you confirm both components have been installed successfully you can procee
 oc apply -f instances/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 ```
 
-The deployment will take around 30 minutes. Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
-
-```
-export MAILTRAP_USER=<my-mailtrap-user>
-export MAILTRAP_PWD=<my-mailtrap-pwd>
-scripts/apic-initial-config.sh
-scripts/apic-new-porg.sh
-```
-
-Since wew have enabled tracing now we need to register the APIC Gateway with Operations Dashboard. After the registration request has been submitted execute the following command to create a secret template
+The deployment will take around 30 minutes, but since wew have enabled tracing we will need to register the APIC Gateway with Operations Dashboard as part of the deployment process. After the registration request has been submitted execute the following command to create a secret template
 
 ```
 oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
@@ -126,6 +117,15 @@ And then run the following script to complete the registration
 
 ```
 scripts/od-registration-apic.sh
+```
+
+Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
+
+```
+export MAILTRAP_USER=<my-mailtrap-user>
+export MAILTRAP_PWD=<my-mailtrap-pwd>
+scripts/apic-initial-config.sh
+scripts/apic-new-porg.sh
 ```
 
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
