@@ -140,7 +140,7 @@ Once Event Streams is up and running we will perform the initial configuration t
 scripts/es-initial-config.sh
 ```
 
-Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callabkle flow` functionality as part of the **Services** layer. You can use the following commands
+Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands
 
 ```
 oc apply -f instances/06-ace-dashboard-instance.yaml
