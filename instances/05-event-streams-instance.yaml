@@ -67,4 +67,6 @@ spec:
         class: ibmc-block-gold
         size: 2Gi
         type: persistent-claim
+    entityOperator:
+      topicOperator: {}
   version: 11.0.1
