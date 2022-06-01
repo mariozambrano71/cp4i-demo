@@ -66,9 +66,7 @@ Once the catalog source is available proceed to install the CP4I Platform UI ope
 oc apply -f subscriptions/01-platform-navigator-subscription.yaml
 ```
 
-Once you see all the pods running in both namespaces you can proceed to the next step.
-
-Validate the operator has been installed successfully and then proceed to install the rest of the operators using the following commands:
+Validate the operator and all its prerequisites have been installed successfully and then proceed to install the rest of the operators using the following commands:
 
 ```
 oc apply -f subscriptions/02-asset-repo-subscription.yaml
