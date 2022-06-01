@@ -22,7 +22,7 @@ spec:
     accept: true
     license: L-APEH-C9NCK6
     use: CloudPakForIntegrationNonProduction
-  replicas: 3
+  replicas: 1
   switchServer:
     name: ace-switch-server
   useCommonServices: true
