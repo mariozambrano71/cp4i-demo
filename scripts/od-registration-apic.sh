@@ -5,7 +5,6 @@ echo "Registering MQ instance with Operations Dashboard..."
 ###################
 NS="tools"
 CAPABILITY_INST_NAME="apim-demo"
-#CAPABILITY_POD_NAME=$(base64 templates/template-ace-barauth-data.json)
 CAPABILITY_POD_NAME="apim-demo-gw-0"
 #######################
 # CREATE REGISTRATION #
