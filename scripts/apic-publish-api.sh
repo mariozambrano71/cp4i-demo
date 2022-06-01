@@ -27,7 +27,7 @@ apic login --server $APIC_MGMT_SERVER --sso --context provider
 # PUBLISH NEW API #
 ###################
 echo "Getting Values to Publish API..."
-TARGET_URL=$(oc get integrationserver jgr-mqapi-prem -o jsonpath='{.status.endpoints[0].uri}')
+TARGET_URL=$(oc get integrationserver jgr-mqapi-prem -n tools -o jsonpath='{.status.endpoints[0].uri}')
 #USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_ADMIN_USER '$1 == user {print $4}')
 echo "Preparing API File..."
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-jgrmqapi.yaml ;) | \
