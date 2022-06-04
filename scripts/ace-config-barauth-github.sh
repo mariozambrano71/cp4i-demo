@@ -3,16 +3,20 @@ echo "Building BAR Auth Configuration"
 ###################
 # INPUT VARIABLES #
 ###################
-NS="tools"
-POLICY_NAME="github-barauth"
-BARAUTH_DATA=$(base64 templates/template-ace-barauth-data.json)
+CONFIG_NAME="github-barauth"
+CONFIG_TYPE="barauth"
+CONFIG_NS="tools"
+CONFIG_DESCRIPTION="Authentication for GitHub"
+CONFIG_DATA_BASE64=$(base64 templates/template-ace-barauth-data.json)
 ########################
 # CREATE CONFIGURATION #
 ########################
-( echo "cat <<EOF" ; cat templates/template-ace-config-barauth.yaml ;) | \
-NS=${NS} \
-POLICY_NAME=${POLICY_NAME} \
-BARAUTH_DATA=${BARAUTH_DATA} \
+( echo "cat <<EOF" ; cat templates/template-ace-config-data.yaml ;) | \
+CONFIG_NAME=${CONFIG_NAME} \
+CONFIG_TYPE=${CONFIG_TYPE} \
+CONFIG_NS=${CONFIG_NS} \
+CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
 sh > ace-config-barauth.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-barauth.yaml

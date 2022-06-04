@@ -3,19 +3,23 @@ echo "Building MQ Policy Configuration"
 ###################
 # INPUT VARIABLES #
 ###################
-NS="tools"
-POLICY_NAME="ace-mq-policy"
+CONFIG_NAME="ace-qmgr-demo-policy"
+CONFIG_TYPE="policyproject"
+CONFIG_NS="tools"
+CONFIG_DESCRIPTION="Policy to connect to Demo Queue Manager"
 ##########################
 # PREPARE CONFIG CONTENT #
 ##########################
 echo "Packaging Policy..."
 mkdir CP4iQMGRDEMO && cp -a ../cp4i-ace-artifacts/CP4iQMGRDEMO/. CP4iQMGRDEMO/
 zip -r CP4iQMGRDEMO.zip CP4iQMGRDEMO
-POLICY_BASE64_CONTENT=$(base64 CP4iQMGRDEMO.zip)
-( echo "cat <<EOF" ; cat templates/template-ace-config-policy.yaml ;) | \
-NS=${NS} \
-POLICY_NAME=${POLICY_NAME} \
-POLICY_BASE64_CONTENT=${POLICY_BASE64_CONTENT} \
+CONFIG_CONTENT_BASE64=$(base64 CP4iQMGRDEMO.zip)
+( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
+CONFIG_NAME=${CONFIG_NAME} \
+CONFIG_TYPE=${CONFIG_TYPE} \
+CONFIG_NS=${CONFIG_NS} \
+CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+CONFIG_CONTENT_BASE64=${CONFIG_CONTENT_BASE64} \
 sh > ace-config-policy-mq.yaml
 ########################
 # CREATE CONFIGURATION #
