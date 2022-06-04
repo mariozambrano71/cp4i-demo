@@ -32,7 +32,7 @@ spec:
     https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-mqapi-prem.bar
   configurations:
     - github-barauth
-    - ace-mq-policy
+    - ace-qmgr-demo-policy
   tracing:
     enabled: true
     namespace: tools

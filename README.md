@@ -185,12 +185,19 @@ Now that we have the dependencies we can deploy the Integration Server with the 
 oc apply -f instances/11-ace-is-mqapi-prem-trace-instance.yaml
 ```
 
-==> Pending JGR - Create additional ACE resources
-
 Now that the Integration end point is ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
 scripts/apic-publish-api.sh
 ```
 
-==> Pending JGR - Create additional API resources
+The next step is to demonstrate integration between App Connect and Event Srtreams, to do so you can use the following scripts to create the required *Configurations* and the corresponding integration server
+
+```
+scripts/ace-config-policy-es-scram.sh
+scripts/ace-config-setdbparms-es-scram.sh
+scripts/ace-config-truststore-es.sh
+oc apply -f instances/12-ace-is-esapi-scram-instance.yaml
+```
+
+==> Pending JGR - Create additional resources
