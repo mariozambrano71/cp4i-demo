@@ -191,7 +191,7 @@ Now that the Integration end point is ready we can proceed to publish the Produc
 scripts/apic-publish-api.sh
 ```
 
-The next step is to demonstrate integration between App Connect and Event Srtreams, to do so you can use the following scripts to create the required *Configurations* and the corresponding integration server
+The next step is to demonstrate integration between App Connect and Event Srtreams, to do so you can use the following scripts and command to create the required *Configurations* and the corresponding integration server
 
 ```
 scripts/ace-config-policy-es-scram.sh
