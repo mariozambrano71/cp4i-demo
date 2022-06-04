@@ -1,7 +1,7 @@
 apiVersion: appconnect.ibm.com/v1beta1
 kind: IntegrationServer
 metadata:
-  name: jgr-esapi-scram
+  name: jgr-mqapi-dflt
   namespace: tools
 spec:
   adminServerSecure: true
