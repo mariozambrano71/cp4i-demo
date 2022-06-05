@@ -32,6 +32,6 @@ spec:
     https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-esapi-scram.bar
   configurations:
     - github-barauth
-    - ace-test-demo-scram-policy
-    - ace-test-scram-secid
+    - ace-es-demo-scram-policy
+    - ace-es-scram-secid
     - es-cert.jks
