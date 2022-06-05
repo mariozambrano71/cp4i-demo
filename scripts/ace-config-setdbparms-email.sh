@@ -6,17 +6,16 @@ echo "Building SetDBParms Configuration for eMail Server"
 ###################
 # INPUT VARIABLES #
 ###################
-CONFIG_NAME="ace-email-server-secid"
+CONFIG_NAME="ace-test-secid"
 CONFIG_TYPE="setdbparms"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Credentials to connect to eMail Server MailTrap"
 ##########################
 # PREPARE CONFIG CONTENT #
 ##########################
-( echo "cat <<EOF" ; cat templates/template-ace-setdbparms-data-email.txt ;) | \
-MAILTRAP_USER=${MAILTRAP_USER} \
-MAILTRAP_PWD=${MAILTRAP_PWD} \
-sh > ace-setdbparms-data-email.txt
+cat <<EOF >ace-setdbparms-data-email.txt
+smtp::mailtrapsecid $MAILTRAP_USER $MAILTRAP_PWD
+EOF
 CONFIG_DATA_BASE64=$(base64 ace-setdbparms-data-email.txt)
 ########################
 # CREATE CONFIGURATION #
