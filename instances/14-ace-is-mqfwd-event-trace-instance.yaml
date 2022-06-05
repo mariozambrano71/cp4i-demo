@@ -29,7 +29,7 @@ spec:
     endpointType: http
   version: '12.0'
   barURL: >-
-    https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-fwdmq.bar
+    https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-fwdmq-event.bar
   configurations:
     - github-barauth
     - ace-qmgr-demo-policy
