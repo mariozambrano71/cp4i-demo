@@ -5,7 +5,7 @@ echo "Building MQ Policy Configuration"
 ###################
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
-CONFIG_NAME="ace-test-demo-scram-policy"
+CONFIG_NAME="ace-es-demo-scram-policy"
 CONFIG_TYPE="policyproject"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Policy to connect to Demo Event Streams Cluster"

@@ -6,7 +6,7 @@ echo "Building SetDBParms Configuration for ES"
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
 ES_USER_ID='ace-user'
-CONFIG_NAME="ace-test-scram-secid"
+CONFIG_NAME="ace-es-demo-scram-secid"
 CONFIG_TYPE="setdbparms"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Credentials to connect using SCRAM to ES Demo Cluster"

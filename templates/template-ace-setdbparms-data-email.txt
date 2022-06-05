@@ -1,0 +1,1 @@
+smtp::mailtrapsecid ${MAILTRAP_USER} ${MAILTRAP_PWD}
