@@ -206,11 +206,10 @@ Now we'll deploy the rest of the micro-integrations to complete the demo scenari
 ```
 oc apply -f instances/13-ace-is-mqapi-dflt-instance.yaml
 oc apply -f instances/14-ace-is-mqfwd-event-trace-instance.yaml
-15-ace-is-mock-backend-instance.yaml
+oc apply -f instances/15-ace-is-mock-backend-instance.yaml
 scripts/12-ace-config-policy-udp.sh
 scripts/13-ace-config-policy-email.sh
 scripts/14-ace-config-setdbparms-email.sh
 oc apply -f instances/16-ace-is-kafka-email-trace-instance.yaml
-oc apply -f instances/
 ```
 ==> Pending JGR - Create additional resources
