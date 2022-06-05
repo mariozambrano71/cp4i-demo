@@ -6,7 +6,7 @@ echo "Building SetDBParms Configuration for eMail Server"
 ###################
 # INPUT VARIABLES #
 ###################
-CONFIG_NAME="ace-test-secid"
+CONFIG_NAME="ace-email-server-secid"
 CONFIG_TYPE="setdbparms"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Credentials to connect to eMail Server MailTrap"

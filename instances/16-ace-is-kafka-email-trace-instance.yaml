@@ -37,6 +37,7 @@ spec:
     - es-cert.jks
     - ace-email-server-policy
     - ace-email-server-secid
+    - ace-cp4i-demo-policy
   tracing:
     enabled: true
     namespace: tools
