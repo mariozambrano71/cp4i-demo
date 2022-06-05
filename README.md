@@ -36,6 +36,7 @@ Additionally you will need to have installed the following tools in your worksta
 * [oc cli](https://docs.openshift.com/container-platform/4.8/cli_reference/openshift_cli/getting-started-cli.html)
 * [cloudctl cli](https://www.ibm.com/docs/en/cloud-paks/cp-integration/2021.4?topic=SSGT7J_21.4/cloudctl/3.x.x/install_cli.html)
 * zip
+* keytool
 * [jq](https://stedolan.github.io/jq/)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 * [es cli](https://ibm.github.io/event-streams/installing/post-installation/)
