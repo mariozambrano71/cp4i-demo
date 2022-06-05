@@ -33,5 +33,5 @@ spec:
   configurations:
     - github-barauth
     - ace-es-demo-scram-policy
-    - ace-es-scram-secid
+    - ace-es-demo-scram-secid
     - es-cert.jks
