@@ -52,7 +52,7 @@ We'll follow the GitOps framework in the installation process, so you will need 
 
 ```
 export ENT_KEY=<my-key>
-scripts/cp4i-ns-key-config.sh
+scripts/01-cp4i-ns-key-config.sh
 ```
 
 Then we will continue with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
@@ -115,7 +115,7 @@ oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-ca
 And then run the following script to complete the registration
 
 ```
-scripts/od-registration-apic.sh
+scripts/02-od-registration-apic.sh
 ```
 
 Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
@@ -123,8 +123,8 @@ Check the progress and once the instance is up and running execute the following
 ```
 export MAILTRAP_USER=<my-mailtrap-user>
 export MAILTRAP_PWD=<my-mailtrap-pwd>
-scripts/apic-initial-config.sh
-scripts/apic-new-porg.sh
+scripts/03-apic-initial-config.sh
+scripts/04-apic-new-porg.sh
 ```
 
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
@@ -136,7 +136,7 @@ oc apply -f instances/05-event-streams-instance.yaml
 Once Event Streams is up and running we will perform the initial configuration to define te `topic` and `user` we will use in the demonstration. Run the following script
 
 ```
-scripts/es-initial-config.sh
+scripts/05-es-initial-config.sh
 ```
 
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands
@@ -171,13 +171,13 @@ Now that the queue manager is up and running and registered with the Operations 
 For automation purposes we are going to deploy BAR files directly. They are located in a public repo since at the time of writting of this guide an enterprise repo is not supported by App Connect due to the authentication requirements. Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
 
 ```
-scripts/ace-config-barauth-github.sh
+scripts/06-ace-config-barauth-github.sh
 ```
 
 Followed by the corresponding MQ Policy to allow the integration to connect to the queue manager we deployed before. You can use the following script
 
 ```
-scripts/ace-config-policy-mq.sh
+scripts/07-ace-config-policy-mq.sh
 ```
 
 Now that we have the dependencies we can deploy the Integration Server with the Integration. Run the following command
@@ -189,15 +189,15 @@ oc apply -f instances/11-ace-is-mqapi-prem-trace-instance.yaml
 Now that the Integration end point is ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
-scripts/apic-publish-api.sh
+scripts/08-apic-publish-api.sh
 ```
 
 The next step is to demonstrate integration between App Connect and Event Srtreams, to do so you can use the following scripts and command to create the required *Configurations* and the corresponding integration server
 
 ```
-scripts/ace-config-policy-es-scram.sh
-scripts/ace-config-setdbparms-es-scram.sh
-scripts/ace-config-truststore-es.sh
+scripts/09-ace-config-policy-es-scram.sh
+scripts/10-ace-config-setdbparms-es-scram.sh
+scripts/11-ace-config-truststore-es.sh
 oc apply -f instances/12-ace-is-esapi-scram-instance.yaml
 ```
 
@@ -206,9 +206,9 @@ Now we'll deploy the rest of the micro-integrations to complete the demo scenari
 ```
 oc apply -f instances/13-ace-is-mqapi-dflt-instance.yaml
 oc apply -f instances/14-ace-is-mqfwd-event-trace-instance.yaml
-scripts/ace-config-policy-udp.sh
-scripts/ace-config-policy-email.sh
-scripts/ace-config-setdbparms-email.sh
+scripts/12-ace-config-policy-udp.sh
+scripts/13-ace-config-policy-email.sh
+scripts/14-ace-config-setdbparms-email.sh
 oc apply -f instances/15-ace-is-kafka-email-trace-instance.yaml
 oc apply -f instances/16-ace-is-mock-backend-instance.yaml
 ```
