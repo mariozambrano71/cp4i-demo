@@ -201,4 +201,15 @@ scripts/ace-config-truststore-es.sh
 oc apply -f instances/12-ace-is-esapi-scram-instance.yaml
 ```
 
+Now we'll deploy the rest of the micro-integrations to complete the demo scenario. To do so use the following scripts and commands
+
+```
+oc apply -f instances/13-ace-is-mqapi-dflt-instance.yaml
+oc apply -f instances/14-ace-is-mqfwd-event-trace-instance.yaml
+scripts/ace-config-policy-udp.sh
+scripts/ace-config-policy-email.sh
+scripts/ace-config-setdbparms-email.sh
+oc apply -f instances/15-ace-is-kafka-email-trace-instance.yaml
+oc apply -f instances/16-ace-is-mock-backend-instance.yaml
+```
 ==> Pending JGR - Create additional resources
