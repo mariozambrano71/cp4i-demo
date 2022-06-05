@@ -6,7 +6,7 @@ echo "Building SetDBParms Configuration for ES"
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
 ES_USER_ID='ace-user'
-CONFIG_NAME="ace-es-demo-scram-secid-new"
+CONFIG_NAME="ace-es-demo-scram-secid"
 CONFIG_TYPE="setdbparms"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Credentials to connect using SCRAM to ES Demo Cluster"
@@ -17,11 +17,6 @@ oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.p
 TRUSTSTORE_PWD=`cat ca.password`
 oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
 ES_USER_PWD=`cat password`
-#( echo "cat <<EOF" ; cat templates/template-ace-setdbparms-data-es.txt ;) | \
-#TRUSTSTORE_PWD=${TRUSTSTORE_PWD} \
-#ES_USER_ID=${ES_USER_ID} \
-#ES_USER_PWD=${ES_USER_PWD} \
-#sh > ace-setdbparms-data-es-scram.txt
 cat <<EOF >ace-setdbparms-data-es-scram.txt
 truststore::truststorePass dummy $TRUSTSTORE_PWD
 kafka::esdemoSecId $ES_USER_ID $ES_USER_PWD
