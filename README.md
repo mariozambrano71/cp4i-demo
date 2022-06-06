@@ -201,24 +201,31 @@ scripts/08-apic-publish-api.sh
 
 Note the script will also enable the Developer Portal in the Sandbox Catalog. You will need to complete the Portal configuration manually once it is ready.
 
-The next step is to demonstrate integration between App Connect and Event Srtreams, to do so you can use the following scripts and command to create the required *Configurations* and the corresponding integration server
+Since the demo scenario uses Event Streams we will need to create few additional *Configurations*, including a Policy, the Credentials (SetDBParms)  and a TrustStore since we are using a secure connection based on SCRAM to connect to Event Streams. To do so you can use the following scripts 
 
 ```
 scripts/10-ace-config-policy-es-scram.sh
 scripts/11-ace-config-setdbparms-es-scram.sh
 scripts/12-ace-config-truststore-es.sh
-oc apply -f instances/13-ace-is-esapi-scram-instance.yaml
 ```
 
-Now we'll deploy the rest of the micro-integrations to complete the demo scenario. To do so use the following scripts and commands
+Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario. To do so use the following scripts and commands
 
 ```
-oc apply -f instances/14-ace-is-mqfwd-event-trace-instance.yaml
-oc apply -f instances/15-ace-is-mock-backend-instance.yaml
+oc apply -f instances/13-ace-is-mqfwd-event-trace-instance.yaml
+oc apply -f instances/14-ace-is-mock-backend-instance.yaml
 scripts/13-ace-config-policy-udp.sh
 scripts/14-ace-config-policy-email.sh
 scripts/15-ace-config-setdbparms-email.sh
-oc apply -f instances/16-ace-is-kafka-email-trace-instance.yaml
+oc apply -f instances/15-ace-is-kafka-email-trace-instance.yaml
 ```
 
 To complete the demonstratio from the API Management angle you will need to create a Consumer Organization from the Developer Portal that we deployed before and then create a couple of Apps to register to each one of the Plans we created to show both paths in the API Gateway from the Developer Portal, but for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
+
+In addition to the Integration Servers needed for the demonstration I have included 3 more than can be used to show some specific capabilities, that even though are part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands
+
+```
+oc apply -f instances/16-ace-is-esapi-scram-instance.yaml
+```
+
+Note this utilities have not been automated via GitOps but you can add them to your environment.
