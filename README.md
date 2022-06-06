@@ -228,4 +228,4 @@ In addition to the Integration Servers needed for the demonstration I have inclu
 oc apply -f instances/16-ace-is-esapi-scram-instance.yaml
 ```
 
-Note this utilities have not been automated via GitOps but you can add them to your environment.
+The micro-integration to expose a topic as API has been already enabled via GitOps, but you can add the other two to your environment.
