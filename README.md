@@ -133,7 +133,7 @@ Now that APIC is up and running, let's proceed to install Event Streams. Use the
 oc apply -f instances/05-event-streams-instance.yaml
 ```
 
-Once Event Streams is up and running we will perform the initial configuration to define te `topic` and `user` we will use in the demonstration. Run the following script
+Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following script
 
 ```
 scripts/05-es-initial-config.sh
@@ -168,7 +168,9 @@ Note the yaml file shows how to use annotations to let License Service know this
 
 Now that the queue manager is up and running and registered with the Operations Dashboard we can proceed to work with the Integrations we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
 
-For automation purposes we are going to deploy BAR files directly. They are located in a public repo since at the time of writting of this guide an enterprise repo is not supported by App Connect due to the authentication requirements. Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
+For automation purposes we are going to deploy BAR files directly. They are located in a public repo since at the time of writting of this guide an enterprise repo is not supported by App Connect due to the authentication requirements. You do not to clone this repo, but if you want to take a look, the repo is located [here](https://github.com/gomezrjo/cp4idemo).
+
+Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
 
 ```
 scripts/06-ace-config-barauth-github.sh
