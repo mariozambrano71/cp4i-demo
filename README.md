@@ -45,6 +45,8 @@ Note some of the tools will be available after you deploy an instance of the cap
 
 * [mailtrap](https://mailtrap.io/)
 
+And as part of the App Connect demosntration you will also need to have a SafesForce Developer Account.
+
 Lastly, this guide assumes you already have an OCP cluster with the right capacity (at least 48 vCPUs, i.e. 3 worker nodes 16 vCPUs each) up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
 
