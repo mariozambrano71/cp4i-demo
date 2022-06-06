@@ -84,7 +84,7 @@ x-ibm-configuration:
           version: 2.0.0
           title: switch
           case:
-            - condition: plan.name="premium-plan"
+            - condition: plan.name="default-plan"
               execute:
                 - invoke:
                     title: invoke

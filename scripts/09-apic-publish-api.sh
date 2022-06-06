@@ -40,12 +40,12 @@ PREMIUM_URL=${PREMIUM_URL} \
 DEFAULT_URL=${DEFAULT_URL} \
 MSG_BODY_VAL='$(message.body)' \
 INVOKE_URL_VAL1='$(target-url)' \
-INVOKE_URL_VAL2='$(premium-url)$(my-path)' \
-INVOKE_URL_VAL3='$(default-url)$(my-path)' \
+INVOKE_URL_VAL2='$(default-url)$(my-path)' \
+INVOKE_URL_VAL3='$(premium-url)$(my-path)' \
 ref='$ref' \
-sh > apic-api-def-jgrmqapi.yaml
+sh > artifacts/jgrmqapi_1.2.0.yaml
 echo "Publishing API..."
-apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG apic-api-def-jgrmqapi.yaml
+apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/jgrmqapi_1.2.0.yaml
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/02-jgr-mqapi-product.yaml
 ###################################
 # UPDATE CATALOG TO ENABLE PORTAL #
@@ -65,7 +65,7 @@ jq  --arg PORTAL_URL $APIC_PORTAL_URL \
 echo "Enabling Portal in Catalog..."
 #apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-updated.json
 echo "Cleaning up temp files..."
-rm -f apic-api-def-jgrmqapi.yaml
+rm -f artifacts/jgrmqapi_1.2.0.yaml
 rm -f catalog-setting.json
 rm -f catalog-setting-updated.json
 echo "API has been published and Portal enabled"    
