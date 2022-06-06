@@ -15,19 +15,19 @@ CONFIG_NAME="ace-sf-designer-account"
 CONFIG_TYPE="accounts"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Credentials to connect to SF from Designer Flow"
-SF_ACCOUNT_NAME="JGRSFAcct"
+ACCOUNT_NAME="JGRSFAcct"
 ##########################
 # PREPARE CONFIG CONTENT #
 ##########################
-( echo "cat <<EOF" ; cat templates/template-ace-config-accounts.yaml ;) | \
-SF_ACCOUNT_NAME=${SF_ACCOUNT_NAME} \
+( echo "cat <<EOF" ; cat templates/template-ace-config-account-sf.yaml ;) | \
+ACCOUNT_NAME=${ACCOUNT_NAME} \
 SF_USER=${SF_USER} \
 SF_PWD=${SF_PWD} \
 SF_CLIENT_ID=${SF_CLIENT_ID} \
 SF_CLIENT_SECRET=${SF_CLIENT_SECRET} \
 SF_LOGIN_URL=${SF_LOGIN_URL} \
-sh > ace-config-accounts-sf.yaml
-CONFIG_DATA_BASE64=$(base64 ace-config-accounts-sf.yaml)
+sh > ace-config-account-sf.yaml
+CONFIG_DATA_BASE64=$(base64 ace-config-account-sf.yaml)
 ########################
 # CREATE CONFIGURATION #
 ########################
@@ -41,6 +41,6 @@ sh > ace-config-accounts-designer.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-accounts-designer.yaml
 echo "Cleaning up temp files..."
-rm -f ace-config-accounts-sf.yaml
+rm -f ace-config-account-sf.yaml
 rm -f ace-config-accounts-designer.yaml
 echo "Account Configuration for SalesForce has been created."

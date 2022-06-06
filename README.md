@@ -174,16 +174,19 @@ For automation purposes we are going to deploy BAR files directly. They are loca
 scripts/06-ace-config-barauth-github.sh
 ```
 
-Followed by the corresponding MQ Policy to allow the integration to connect to the queue manager we deployed before. You can use the following script
+Followed by the corresponding MQ Policy and Designer SalesForce account to allow the integrations to connect to the queue manager we deployed before as well as SalesForce. You can use the following scripts
 
 ```
 scripts/07-ace-config-policy-mq.sh
+scripts/08-ace-config-accounts-sf.sh
 ```
 
-Now that we have the dependencies we can deploy the Integration Server with the Integration. Run the following command
+Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
 
 ```
 oc apply -f instances/11-ace-is-mqapi-prem-trace-instance.yaml
+oc apply -f instances/12-ace-is-mqapi-dflt-instance.yaml
+oc apply -f instances/13-ace-is-designer-sfleads-instance.yaml
 ```
 
 Now that the Integration end point is ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
@@ -192,24 +195,24 @@ Now that the Integration end point is ready we can proceed to publish the Produc
 scripts/08-apic-publish-api.sh
 ```
 
+Note the script will also enable the Developer Portal in the Sandbox Catalog. You will need to complete the Portal configuration manually once it is ready.
+
 The next step is to demonstrate integration between App Connect and Event Srtreams, to do so you can use the following scripts and command to create the required *Configurations* and the corresponding integration server
 
 ```
-scripts/09-ace-config-policy-es-scram.sh
-scripts/10-ace-config-setdbparms-es-scram.sh
-scripts/11-ace-config-truststore-es.sh
-oc apply -f instances/12-ace-is-esapi-scram-instance.yaml
+scripts/10-ace-config-policy-es-scram.sh
+scripts/11-ace-config-setdbparms-es-scram.sh
+scripts/12-ace-config-truststore-es.sh
+oc apply -f instances/14-ace-is-esapi-scram-instance.yaml
 ```
 
 Now we'll deploy the rest of the micro-integrations to complete the demo scenario. To do so use the following scripts and commands
 
 ```
-oc apply -f instances/13-ace-is-mqapi-dflt-instance.yaml
-oc apply -f instances/14-ace-is-mqfwd-event-trace-instance.yaml
-oc apply -f instances/15-ace-is-mock-backend-instance.yaml
-scripts/12-ace-config-policy-udp.sh
-scripts/13-ace-config-policy-email.sh
-scripts/14-ace-config-setdbparms-email.sh
-oc apply -f instances/16-ace-is-kafka-email-trace-instance.yaml
+oc apply -f instances/15-ace-is-mqfwd-event-trace-instance.yaml
+oc apply -f instances/16-ace-is-mock-backend-instance.yaml
+scripts/13-ace-config-policy-udp.sh
+scripts/14-ace-config-policy-email.sh
+scripts/15-ace-config-setdbparms-email.sh
+oc apply -f instances/17-ace-is-kafka-email-trace-instance.yaml
 ```
-==> Pending JGR - Create additional resources

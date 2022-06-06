@@ -1,6 +1,6 @@
 accounts:
   salesforce:
-    - name: ${SF_ACCOUNT_NAME}
+    - name: ${ACCOUNT_NAME}
       credentials:
         username: ${SF_USER}
         password: ${SF_PWD}
