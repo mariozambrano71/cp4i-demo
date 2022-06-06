@@ -216,3 +216,5 @@ scripts/14-ace-config-policy-email.sh
 scripts/15-ace-config-setdbparms-email.sh
 oc apply -f instances/16-ace-is-kafka-email-trace-instance.yaml
 ```
+
+To complete the demonstratio from the API Management angle you will need to create a Consumer Organization from the Developer Portal that we deployed before and then create a couple of Apps to register to each one of the Plans we created to show both paths in the API Gateway.
