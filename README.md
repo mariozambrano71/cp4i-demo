@@ -82,7 +82,7 @@ Once you have verified all the operators have been installed we will work on the
 you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
-oc apply -f instances/00-monitoring-config.yaml
+oc apply -f artifacts/00-monitoring-config.yaml
 ```
 
 The first service we will create is the Platform UI instance. You can use the following command which also install the License Service:
@@ -153,7 +153,7 @@ We will start creating the Queue Manager instance.
 We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
 
 ```
-oc apply -f instances/09-qmgr-mqsc-config.yaml
+oc apply -f artifacts/01-qmgr-mqsc-config.yaml
 ```
 
 If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
@@ -161,7 +161,7 @@ If you review the ConfigMap you will notice we have disabled security for simpli
 Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
 
 ```
-oc apply -f instances/10-qmgr-ace-native-ha-trace-instance.yaml
+oc apply -f instances/09-qmgr-ace-native-ha-trace-instance.yaml
 ```
 
 Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
@@ -184,9 +184,9 @@ scripts/08-ace-config-accounts-sf.sh
 Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
 
 ```
-oc apply -f instances/11-ace-is-mqapi-prem-trace-instance.yaml
-oc apply -f instances/12-ace-is-mqapi-dflt-instance.yaml
-oc apply -f instances/13-ace-is-designer-sfleads-instance.yaml
+oc apply -f instances/10-ace-is-mqapi-prem-trace-instance.yaml
+oc apply -f instances/11-ace-is-mqapi-dflt-instance.yaml
+oc apply -f instances/12-ace-is-designer-sfleads-instance.yaml
 ```
 
 Now that the Integration end point is ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
@@ -203,16 +203,16 @@ The next step is to demonstrate integration between App Connect and Event Srtrea
 scripts/10-ace-config-policy-es-scram.sh
 scripts/11-ace-config-setdbparms-es-scram.sh
 scripts/12-ace-config-truststore-es.sh
-oc apply -f instances/14-ace-is-esapi-scram-instance.yaml
+oc apply -f instances/13-ace-is-esapi-scram-instance.yaml
 ```
 
 Now we'll deploy the rest of the micro-integrations to complete the demo scenario. To do so use the following scripts and commands
 
 ```
-oc apply -f instances/15-ace-is-mqfwd-event-trace-instance.yaml
-oc apply -f instances/16-ace-is-mock-backend-instance.yaml
+oc apply -f instances/14-ace-is-mqfwd-event-trace-instance.yaml
+oc apply -f instances/15-ace-is-mock-backend-instance.yaml
 scripts/13-ace-config-policy-udp.sh
 scripts/14-ace-config-policy-email.sh
 scripts/15-ace-config-setdbparms-email.sh
-oc apply -f instances/17-ace-is-kafka-email-trace-instance.yaml
+oc apply -f instances/16-ace-is-kafka-email-trace-instance.yaml
 ```

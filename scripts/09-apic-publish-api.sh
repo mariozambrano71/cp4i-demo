@@ -46,6 +46,7 @@ ref='$ref' \
 sh > apic-api-def-jgrmqapi.yaml
 echo "Publishing API..."
 apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG apic-api-def-jgrmqapi.yaml
+apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/02-jgr-mqapi-product.yaml
 ###################################
 # UPDATE CATALOG TO ENABLE PORTAL #
 ###################################
@@ -61,8 +62,8 @@ jq  --arg PORTAL_URL $APIC_PORTAL_URL \
         .portal.portal_service_url=$PORTAL_URL |
         del(.created_at, .updated_at)' \
         catalog-setting.json > catalog-setting-updated.json
-    echo "Enabling Portal in Catalog..."
-    apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-updated.json
+echo "Enabling Portal in Catalog..."
+#apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-updated.json
 echo "Cleaning up temp files..."
 rm -f apic-api-def-jgrmqapi.yaml
 rm -f catalog-setting.json
