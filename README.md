@@ -182,6 +182,11 @@ Followed by the corresponding MQ Policy and Designer SalesForce account to allow
 
 ```
 scripts/07-ace-config-policy-mq.sh
+export SF_USER=<my-sf-user>
+export SF_PWD=<my-sf-pwd>
+export SF_CLIENT_ID=<my-sf-client-id>
+export SF_CLIENT_SECRET=<my-sf-client-secret>
+export SF_LOGIN_URL=<my-sf-login-url>
 scripts/08-ace-config-accounts-sf.sh
 ```
 
