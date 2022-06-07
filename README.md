@@ -227,7 +227,7 @@ oc apply -f instances/15-ace-is-kafka-email-trace-instance.yaml
 
 To complete the demonstratio from the API Management angle you will need to create a Consumer Organization from the Developer Portal that we deployed before and then create a couple of Apps to register to each one of the Plans we created to show both paths in the API Gateway from the Developer Portal, but for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
 
-In addition to the Integration Servers needed for the demonstration I have included 3 more than can be used to show some specific capabilities, that even though are part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands
+In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands
 
 ```
 oc apply -f instances/16-ace-is-esapi-scram-instance.yaml
