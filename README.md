@@ -201,7 +201,7 @@ oc apply -f instances/12-ace-is-designer-sfleads-instance.yaml
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
-scripts/08-apic-publish-api.sh
+scripts/09-apic-publish-api.sh
 ```
 
 Note the script will also enable the Developer Portal in the Sandbox Catalog. You will need to complete the Portal configuration manually once it is ready.
