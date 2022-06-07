@@ -198,7 +198,7 @@ oc apply -f instances/11-ace-is-mqapi-dflt-instance.yaml
 oc apply -f instances/12-ace-is-designer-sfleads-instance.yaml
 ```
 
-Now that the Integration end point is ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
+Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
 scripts/08-apic-publish-api.sh
