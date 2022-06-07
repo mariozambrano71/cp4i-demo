@@ -227,6 +227,7 @@ In addition to the Integration Servers needed for the demonstration I have inclu
 ```
 oc apply -f instances/16-ace-is-esapi-scram-instance.yaml
 oc apply -f instances/17-ace-is-mqivt-instance.yaml
+oc apply -f instances/18-ace-is-aceivt-instance.yaml
 ```
 
 The micro-integration to expose a topic as API has been already enabled via GitOps, but you can add the other two to your environment.
