@@ -1,7 +1,7 @@
 apiVersion: appconnect.ibm.com/v1beta1
 kind: IntegrationServer
 metadata:
-  name: jgr-ace-mq-ivt
+  name: jgr-mqapi-dflt
   namespace: tools
 spec:
   adminServerSecure: true
@@ -29,7 +29,7 @@ spec:
     endpointType: http
   version: '12.0'
   barURL: >-
-    https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-mqivt.bar
+    https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-mqapi-dflt.bar
   configurations:
     - github-barauth
     - ace-qmgr-demo-policy
