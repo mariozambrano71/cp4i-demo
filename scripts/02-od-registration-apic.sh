@@ -1,5 +1,5 @@
 #!/bin/sh
-echo "Registering MQ instance with Operations Dashboard..."
+echo "Registering APIC instance with Operations Dashboard..."
 ###################
 # INPUT VARIABLES #
 ###################
