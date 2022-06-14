@@ -84,7 +84,7 @@ Once you have verified all the operators have been installed we will work on the
 you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
-oc apply -f artifacts/00-monitoring-config.yaml
+oc apply -f artifacts/01-monitoring-config.yaml
 ```
 
 The first service we will create is the Platform UI instance. You can use the following command which also install the License Service:
@@ -236,3 +236,36 @@ oc apply -f instances/18-ace-is-aceivt-instance.yaml
 ```
 
 The micro-integration to expose a topic as API has been already enabled via GitOps, but you can add the other two to your environment.
+
+## Developer Experience
+
+So far we have focused on the "runtime" aspect of the deployment, but to provide a full demo experience, in some cases you will need to walk a customer through the assets that make up the demo scenario.
+
+Each one of the micro-integrations was developed using the App Connect Toolkit or the Designer Autoring Tool.
+
+To show the App Connect Toolot assets you can take advantage of the `git` integration available in v12. You will simple fork this [repo](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts) and then clone the repo following the instructions in Toolkit.
+
+At the end you will have the following assets:
+
+* 4 Applications
+* 1 Library
+* 3 REST API Projects
+* 4 Policies
+
+This is the detailed list:
+
+* **JGRMQAPIPREM** is the Integration that exposes an MQ Queue as a REST API. 
+
+* **JGRFWDMQEVNTMULTI** is the Integration that gets the MQ message produced by the previous flow and forwards it to another queue doing message transformation and protocol conversion to kafka.
+
+* **JGREVENT2MAIL** is the Integration that is subscribed to a Kafka Topic and using that information sends an email with an attachment. The integration uses an UDP to get the information to be used by the Email Output node.
+
+* **JGRCP4IBACKEND** is the Integration that simulates the Back End system that processes the request message.
+
+The followin Integreations are not part of ther main scenario, but they can be used for specific topic points:
+
+* **JGRESAPISCRAM** this integration shows how to interact with Event Streams using the Kafka Producer node exposing a REST API.
+
+**JGRACEIVT** this integration is a self contained REST API and can be used to deploy independent Integration Servers.
+
+* **JGRMQIVT** is a simple flow to demonstrate the basic ACE functionality with MQ that most "traditional" ACE users want to see.
