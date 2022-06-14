@@ -155,7 +155,7 @@ We will start creating the Queue Manager instance.
 We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
 
 ```
-oc apply -f artifacts/01-qmgr-mqsc-config.yaml
+oc apply -f artifacts/02-qmgr-mqsc-config.yaml
 ```
 
 If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
