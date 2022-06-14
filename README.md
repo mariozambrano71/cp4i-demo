@@ -269,3 +269,9 @@ The followin Integreations are not part of ther main scenario, but they can be u
 **JGRACEIVT** this integration is a self contained REST API and can be used to deploy independent Integration Servers.
 
 * **JGRMQIVT** is a simple flow to demonstrate the basic ACE functionality with MQ that most "traditional" ACE users want to see.
+
+In the case of Designer assets we will leverage the integration between the Designer Authoring Tool and Asset Repository.
+
+To do so,  you will connect Asset Repository to the following remote git repo: https://github.com/gomezrjo/cp4idemo and then from Designer import the asset.
+
+The particular flow used in the demo scenario is called SFLead.
