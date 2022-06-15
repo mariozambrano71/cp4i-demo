@@ -12,9 +12,9 @@ APIC_ORG='cp4i-demo-org'
 APIC_CATALOG='sandbox'
 APIC_PORTAL_TYPE='drupal'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
-CATALOG_NAME="mau"
-CATALOG_TITLE="Mau"
-CATALOG_SUMMARY="Mau Catalog"
+CATALOG_NAME="demo"
+CATALOG_TITLE="Demo"
+CATALOG_SUMMARY="Demo Catalog"
 #################
 # LOGIN TO APIC #
 #################
@@ -58,8 +58,8 @@ jq  --arg PORTAL_URL $APIC_PORTAL_URL \
         .portal.portal_service_url=$PORTAL_URL |
         del(.created_at, .updated_at)' \
         catalog-setting.json > catalog-setting-sandbox.json
-#echo "Enabling Portal in Catalog Sandbox..."
-#apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-sandbox.json
+echo "Enabling Portal in Catalog Sandbox..."
+apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-sandbox.json
 ###########################################
 # CREATE DEMO CATALOG AND ENABLE PORTAL #
 ###########################################
