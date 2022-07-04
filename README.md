@@ -66,18 +66,18 @@ oc apply -f artifacts/00-ibm-catalog-source.yaml
 Once the catalog source is available proceed to install the CP4I Platform UI operator running the following command:
 
 ```
-oc apply -f subscriptions/01-platform-navigator-subscription.yaml
+oc apply -f subscriptions/2022.2/01-platform-navigator-subscription.yaml
 ```
 
 Validate the operator and all its prerequisites have been installed successfully and then proceed to install the rest of the operators using the following commands:
 
 ```
-oc apply -f subscriptions/02-asset-repo-subscription.yaml
-oc apply -f subscriptions/03-operations-dashboard-subscription.yaml
-oc apply -f subscriptions/04-api-connect-subscription.yaml
-oc apply -f subscriptions/05-event-streams-subscription.yaml
-oc apply -f subscriptions/06-mq-subscription.yaml
-oc apply -f subscriptions/07-app-connect-subscription.yaml
+oc apply -f subscriptions/2022.2/02-asset-repo-subscription.yaml
+oc apply -f subscriptions/2022.2/03-operations-dashboard-subscription.yaml
+oc apply -f subscriptions/2022.2/04-api-connect-subscription.yaml
+oc apply -f subscriptions/2022.2/05-event-streams-subscription.yaml
+oc apply -f subscriptions/2022.2/06-mq-subscription.yaml
+oc apply -f subscriptions/2022.2/07-app-connect-subscription.yaml
 ```
 
 Once you have verified all the operators have been installed we will work on the **Services** layer and
@@ -90,7 +90,7 @@ oc apply -f artifacts/01-monitoring-config.yaml
 The first service we will create is the Platform UI instance. You can use the following command which also install the License Service:
 
 ```
-oc apply -f instances/01-platform-navigator-instance.yaml
+oc apply -f instances/2022.2/01-platform-navigator-instance.yaml
 ```
 
 Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready.
@@ -98,14 +98,14 @@ Note that this step will also install the required common services, so it can ta
 Once you validate the Platform UI is ready you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
 
 ```
-oc apply -f instances/02-asset-repo-ai-instance.yaml
-oc apply -f instances/03-operations-dashboard-instance.yaml
+oc apply -f instances/2022.2/02-asset-repo-ai-instance.yaml
+oc apply -f instances/2022.2/03-operations-dashboard-instance.yaml
 ```
 
 Once you confirm both components have been installed successfully you can proceed to deploy API Connect.
 
 ```
-oc apply -f instances/04-apic-emm-tracing-hpa-test-billing-instance.yaml
+oc apply -f instances/2022.2/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 ```
 
 The deployment will take around 30 minutes, but since we have enabled tracing we will need to register the APIC Gateway with Operations Dashboard as part of the deployment process. After the registration request has been submitted execute the following command to create a secret template
@@ -132,7 +132,7 @@ scripts/04-apic-new-porg.sh
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
 
 ```
-oc apply -f instances/05-event-streams-instance.yaml
+oc apply -f instances/2022.2/05-event-streams-instance.yaml
 ```
 
 Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following script
@@ -144,9 +144,9 @@ scripts/05-es-initial-config.sh
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands
 
 ```
-oc apply -f instances/06-ace-dashboard-instance.yaml
-oc apply -f instances/07-ace-switch-server-instance.yaml
-oc apply -f instances/08-ace-designer-local-ai-instance.yaml
+oc apply -f instances/2022.2/06-ace-dashboard-instance.yaml
+oc apply -f instances/2022.2/07-ace-switch-server-instance.yaml
+oc apply -f instances/2022.2/08-ace-designer-local-ai-instance.yaml
 ```
 
 At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer.
@@ -163,7 +163,7 @@ If you review the ConfigMap you will notice we have disabled security for simpli
 Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
 
 ```
-oc apply -f instances/09-qmgr-ace-native-ha-trace-instance.yaml
+oc apply -f instances/2022.2/09-qmgr-ace-native-ha-trace-instance.yaml
 ```
 
 Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
@@ -193,9 +193,9 @@ scripts/08-ace-config-accounts-sf.sh
 Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
 
 ```
-oc apply -f instances/10-ace-is-mqapi-prem-trace-instance.yaml
-oc apply -f instances/11-ace-is-mqapi-dflt-instance.yaml
-oc apply -f instances/12-ace-is-designer-sfleads-instance.yaml
+oc apply -f instances/2022.2/10-ace-is-mqapi-prem-trace-instance.yaml
+oc apply -f instances/2022.2/11-ace-is-mqapi-dflt-instance.yaml
+oc apply -f instances/2022.2/12-ace-is-designer-sfleads-instance.yaml
 ```
 
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
@@ -217,22 +217,22 @@ scripts/12-ace-config-truststore-es.sh
 Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario. To do so use the following scripts and commands
 
 ```
-oc apply -f instances/13-ace-is-mqfwd-event-trace-instance.yaml
-oc apply -f instances/14-ace-is-mock-backend-instance.yaml
+oc apply -f instances/2022.2/13-ace-is-mqfwd-event-trace-instance.yaml
+oc apply -f instances/2022.2/14-ace-is-mock-backend-instance.yaml
 scripts/13-ace-config-policy-udp.sh
 scripts/14-ace-config-policy-email.sh
 scripts/15-ace-config-setdbparms-email.sh
-oc apply -f instances/15-ace-is-kafka-email-trace-instance.yaml
+oc apply -f instances/2022.2/15-ace-is-kafka-email-trace-instance.yaml
 ```
 
-To complete the demonstratio from the API Management angle you will need to create a Consumer Organization from the Developer Portal that we deployed before and then create a couple of Apps to register to each one of the Plans we created to show both paths in the API Gateway from the Developer Portal, but for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
+To complete the demonstration from the API Management angle you will need to create a Consumer Organization from the Developer Portal that we deployed before and then create a couple of Apps to register to each one of the Plans we created to show both paths in the API Gateway from the Developer Portal, but for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
 
 In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands
 
 ```
-oc apply -f instances/16-ace-is-esapi-scram-instance.yaml
-oc apply -f instances/17-ace-is-mqivt-instance.yaml
-oc apply -f instances/18-ace-is-aceivt-instance.yaml
+oc apply -f instances/2022.2/16-ace-is-esapi-scram-instance.yaml
+oc apply -f instances/2022.2/17-ace-is-mqivt-instance.yaml
+oc apply -f instances/2022.2/18-ace-is-aceivt-instance.yaml
 ```
 
 The micro-integration to expose a topic as API has been already enabled via GitOps, but you can add the other two to your environment.

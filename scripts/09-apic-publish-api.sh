@@ -22,6 +22,8 @@ echo "Login to APIC with CP4I Admin User using SSO..."
 apic login --server $APIC_MGMT_SERVER --sso --context provider
 #echo "Enter test apic command below..."
 #apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ORG
+#apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
+#echo $APIC_MGMT_SERVER
 #exit 0
 ########################################
 # PUBLISH NEW API AND PRODUCT TO DRAFT #
@@ -49,6 +51,7 @@ apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/
 ###########################################
 echo "Getting Poratl URL..."
 APIC_PORTAL_URL=$(apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG | awk '{print $4}')
+echo $APIC_PORTAL_URL
 echo "Getting Sandbox Catalog Settings..."
 apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
 echo "Updating Catalog Settings File..."
@@ -85,7 +88,7 @@ jq  --arg PORTAL_URL $APIC_PORTAL_URL \
         del(.created_at, .updated_at)' \
         catalog-setting.json > catalog-setting-demo.json
 echo "Enabling Portal in Catalog Demo..."
-apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-demo.json
+apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME catalog-setting-demo.json
 ###################################
 # PUBLISH PRODUCT TO DEMO CATALOG #
 ###################################
