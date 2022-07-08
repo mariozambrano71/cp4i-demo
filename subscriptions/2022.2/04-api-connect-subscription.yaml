@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v3.0
   name: ibm-apiconnect
-  source: ibm-operator-catalog
+  source: ibm-apiconnect-catalog
   sourceNamespace: openshift-marketplace

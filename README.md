@@ -60,7 +60,7 @@ scripts/01-cp4i-ns-key-config.sh
 Then we will continue with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
-oc apply -f artifacts/00-ibm-catalog-source.yaml
+oc apply -f artifacts/00-cp4i-catalog-sources.yaml
 ```
 
 Once the catalog source is available proceed to install the CP4I Platform UI operator running the following command:

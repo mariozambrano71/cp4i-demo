@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v5.0-lts
   name: ibm-appconnect
-  source: ibm-operator-catalog
+  source: appconnect-operator-catalogsource
   sourceNamespace: openshift-marketplace

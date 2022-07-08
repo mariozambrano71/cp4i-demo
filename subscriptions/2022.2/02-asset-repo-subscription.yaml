@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v1.5
   name: ibm-integration-asset-repository
-  source: ibm-operator-catalog
+  source: ibm-integration-asset-repository-catalog
   sourceNamespace: openshift-marketplace

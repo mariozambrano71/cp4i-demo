@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v2.6-lts
   name: ibm-integration-operations-dashboard
-  source: ibm-operator-catalog
+  source: ibm-integration-operations-dashboard-catalog
   sourceNamespace: openshift-marketplace

@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v6.0
   name: ibm-integration-platform-navigator
-  source: ibm-operator-catalog
+  source: ibm-integration-platform-navigator-catalog
   sourceNamespace: openshift-marketplace
