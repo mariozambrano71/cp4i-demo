@@ -47,7 +47,7 @@ Note some of the tools will be available after you deploy an instance of the cap
 
 And as part of the App Connect demosntration you will also need to have a SafesForce Developer Account.
 
-Lastly, this guide assumes you already have an OCP cluster with the right capacity (at least 48 vCPUs, i.e. 3 worker nodes 16 vCPUs each) up and running running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
+Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.10.x and at least 80 vCPUs, i.e. 5 worker nodes 16 vCPUs each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
 
 We'll follow the GitOps framework in the installation process, so you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
