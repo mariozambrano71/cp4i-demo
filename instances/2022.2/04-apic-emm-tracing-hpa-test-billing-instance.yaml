@@ -33,7 +33,6 @@ spec:
       imageCollector: >-
         cp.icr.io/cp/icp4i/od/icp4i-od-collector:2.6.0-amd64@sha256:7630f282f8f009d495963af3c0fe6368c827d2ff8125ccfb20c852afe2c523c5
       odTracingDataHostname: od-store-od.tools.svc
-      odTracingNamespace: tools
       odTracingRegistrationHostname: icp4i-od.tools.svc
     podAutoScaling:
       method: HPA
