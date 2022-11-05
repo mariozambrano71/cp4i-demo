@@ -153,7 +153,7 @@ oc apply -f instances/2022.2/08-ace-designer-local-ai-instance.yaml
 At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer.
 We will start creating the Queue Manager instance.
 
-In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note tt will include a trust store to be used by the MQ Explorer, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
+In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note it will include a trust store to be used by the MQ Explorer that you will need to install separately, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
 
 ```
 scripts/06-mq-pre-config.sh
