@@ -1,0 +1,24 @@
+#!/bin/sh
+echo "Preconfiguring Queue Manager..."
+##################################
+# QUEUE MANAGER PRECONFIGURATION #
+##################################
+openssl req -config artifacts/02-qmgr-tls.conf -newkey rsa -keyout artifacts/qmgr-server-tls.key -x509 -days 365 -out artifacts/qmgr-server-tls.crt
+oc create secret tls mq-demo-tls-secret -n tools --key="artifacts/qmgr-server-tls.key" --cert="artifacts/qmgr-server-tls.crt"
+oc create -f artifacts/03-qmgr-tls-route.yaml
+####################################################################
+# This section will create a Trust Store for MQ Explorer           #
+# You will need to install MQ Explorer separately if demo required #
+####################################################################
+openssl pkcs12 -export -in artifacts/qmgr-server-tls.crt -inkey artifacts/qmgr-server-tls.key -out artifacts/qmgr-server-tls.p12 -name "qmgr server pkcs12" -passout pass:password
+keytool -importkeystore -srckeystore artifacts/qmgr-server-tls.p12 -srcstoretype PKCS12 -srcstorepass password -destkeystore artifacts/mqexplorerts.jks -deststoretype JKS -deststorepass password
+#######################################################################################
+# Uncomment this section if you plan to demo an external app using the MQI API        #
+# Just be aware you need to have at least the MQ Client installed in your workstation #
+#
+# runmqakm -keydb -create -db artifacts/mqclientkey.kdb -pw password -type cms -stash
+# runmqakm -cert -add -db artifacts/mqclientkey.kdb -label mqservercert -file artifacts/qmgr-server-tls.crt -format ascii -stashed
+#
+#######################################################################################
+rm -f artifacts/qmgr-server-tls.*
+echo "Queue Manager preconfiguration completed."

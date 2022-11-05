@@ -37,6 +37,7 @@ Additionally you will need to have installed the following tools in your worksta
 * [cloudctl cli](https://www.ibm.com/docs/en/cloud-paks/cp-integration/2021.4?topic=SSGT7J_21.4/cloudctl/3.x.x/install_cli.html)
 * zip
 * keytool
+* openssl
 * [jq](https://stedolan.github.io/jq/)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 * [es cli](https://ibm.github.io/event-streams/installing/post-installation/)
@@ -152,10 +153,16 @@ oc apply -f instances/2022.2/08-ace-designer-local-ai-instance.yaml
 At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer.
 We will start creating the Queue Manager instance.
 
+In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note tt will include a trust store to be used by the MQ Explorer, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
+
+```
+scripts/06-mq-pre-config.sh
+```
+
 We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
 
 ```
-oc apply -f artifacts/02-qmgr-mqsc-config.yaml
+oc apply -f artifacts/04-qmgr-mqsc-config.yaml
 ```
 
 If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
@@ -168,26 +175,32 @@ oc apply -f instances/2022.2/09-qmgr-ace-native-ha-trace-instance.yaml
 
 Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
 
-Now that the queue manager is up and running and registered with the Operations Dashboard we can proceed to work with the Integrations we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
+Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation, otherwise you can skip this step, it won't affect the rest of the demo.
+
+```
+scripts/07-mq-post-config.sh
+```
+
+Now we can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
 
 For automation purposes we are going to deploy BAR files directly. They are located in a public repo since at the time of writting of this guide an enterprise repo is not supported by App Connect due to the authentication requirements. You do not to clone this repo, but if you want to take a look, the repo is located [here](https://github.com/gomezrjo/cp4idemo).
 
 Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
 
 ```
-scripts/06-ace-config-barauth-github.sh
+scripts/08-ace-config-barauth-github.sh
 ```
 
 Followed by the corresponding MQ Policy and Designer SalesForce account to allow the integrations to connect to the queue manager we deployed before as well as SalesForce. You can use the following scripts
 
 ```
-scripts/07-ace-config-policy-mq.sh
+scripts/09-ace-config-policy-mq.sh
 export SF_USER=<my-sf-user>
 export SF_PWD=<my-sf-pwd>
 export SF_CLIENT_ID=<my-sf-client-id>
 export SF_CLIENT_SECRET=<my-sf-client-secret>
 export SF_LOGIN_URL=<my-sf-login-url>
-scripts/08-ace-config-accounts-sf.sh
+scripts/10-ace-config-accounts-sf.sh
 ```
 
 Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
@@ -201,7 +214,7 @@ oc apply -f instances/2022.2/12-ace-is-designer-sfleads-instance.yaml
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
-scripts/09-apic-publish-api.sh
+scripts/11-apic-publish-api.sh
 ```
 
 Note the script will also enable the Developer Portal in the Sandbox Catalog. You will need to complete the Portal configuration manually once it is ready.
@@ -209,9 +222,9 @@ Note the script will also enable the Developer Portal in the Sandbox Catalog. Yo
 Since the demo scenario uses Event Streams we will need to create few additional *Configurations*, including a Policy, the Credentials (SetDBParms)  and a TrustStore since we are using a secure connection based on SCRAM to connect to Event Streams. To do so you can use the following scripts 
 
 ```
-scripts/10-ace-config-policy-es-scram.sh
-scripts/11-ace-config-setdbparms-es-scram.sh
-scripts/12-ace-config-truststore-es.sh
+scripts/12-ace-config-policy-es-scram.sh
+scripts/13-ace-config-setdbparms-es-scram.sh
+scripts/14-ace-config-truststore-es.sh
 ```
 
 Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario. To do so use the following scripts and commands
@@ -219,9 +232,9 @@ Now we'll deploy the rest of the micro-integrations and the required *Configurat
 ```
 oc apply -f instances/2022.2/13-ace-is-mqfwd-event-trace-instance.yaml
 oc apply -f instances/2022.2/14-ace-is-mock-backend-instance.yaml
-scripts/13-ace-config-policy-udp.sh
-scripts/14-ace-config-policy-email.sh
-scripts/15-ace-config-setdbparms-email.sh
+scripts/15-ace-config-policy-udp.sh
+scripts/16-ace-config-policy-email.sh
+scripts/17-ace-config-setdbparms-email.sh
 oc apply -f instances/2022.2/15-ace-is-kafka-email-trace-instance.yaml
 ```
 

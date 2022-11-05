@@ -45,7 +45,7 @@ ref='$ref' \
 sh > artifacts/jgrmqapi_1.2.0.yaml
 echo "Publishing API and Product in Draft mode..."
 apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/jgrmqapi_1.2.0.yaml
-apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/03-jgr-mqapi-product.yaml
+apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/05-jgr-mqapi-product.yaml
 ###########################################
 # UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
 ###########################################
@@ -93,7 +93,7 @@ apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalo
 # PUBLISH PRODUCT TO DEMO CATALOG #
 ###################################
 echo "Publishing Product in Demo Catalog..."
-apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME artifacts/03-jgr-mqapi-product.yaml
+apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME artifacts/05-jgr-mqapi-product.yaml
 echo "Cleaning up temp files..." 
 rm -f artifacts/jgrmqapi_1.2.0.yaml
 rm -f catalog-setting.json
