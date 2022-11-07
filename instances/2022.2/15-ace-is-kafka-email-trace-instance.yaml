@@ -10,7 +10,7 @@ spec:
   enableMetrics: true
   license:
     accept: true
-    license: L-APEH-C9NCK6
+    license: L-APEH-CFZE47
     use: CloudPakForIntegrationNonProduction
   pod:
     containers:
@@ -27,7 +27,7 @@ spec:
     timeout: 120s
   service:
     endpointType: http
-  version: '12.0'
+  version: 12.0-lts
   barURL: >-
     https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-kafka2mail.bar
   configurations:
