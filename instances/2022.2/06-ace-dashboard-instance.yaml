@@ -6,7 +6,7 @@ metadata:
 spec:
   license:
     accept: true
-    license: L-APEH-CCHL5W
+    license: L-APEH-CFZE47
     use: CloudPakForIntegrationNonProduction
   pod:
     containers:
@@ -21,10 +21,10 @@ spec:
       control-ui:
         resources:
           limits:
-            cpu: 500m
+            cpu: 1
             memory: 512Mi
           requests:
-            cpu: 50m
+            cpu: 100m
             memory: 125Mi
   replicas: 1
   storage:

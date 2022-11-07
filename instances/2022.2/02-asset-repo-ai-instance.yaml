@@ -8,11 +8,11 @@ spec:
     enabled: true
   license:
     accept: true
-    license: L-RJON-CD3JKX
+    license: L-RJON-CD3JJU
   replicas: 1
   storage:
     assetDataVolume:
       class: ibmc-file-gold-gid
     couchVolume:
       class: ibmc-block-gold
-  version: 2022.2.1-0
+  version: 2022.2.1-2

@@ -20,7 +20,7 @@ spec:
         class: ibmc-file-gold-gid
   license:
     accept: true
-    license: L-APEH-CCHL5W
+    license: L-APEH-CFZE47
     use: CloudPakForIntegrationNonProduction
   replicas: 1
   switchServer:

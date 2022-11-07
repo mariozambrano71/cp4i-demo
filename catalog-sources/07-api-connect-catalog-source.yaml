@@ -4,9 +4,9 @@ metadata:
   name: ibm-apiconnect-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-apiconnect-4.0.0
+  displayName: ibm-apiconnect-4.0.1
   publisher: IBM
-  image: icr.io/cpopen/ibm-apiconnect-catalog@sha256:2de0f6dcf02f1816e16a3bbc0fcdc3c367ee88d66de6a2139798422305b7f2e1
+  image: icr.io/cpopen/ibm-apiconnect-catalog@sha256:c303221755a4fd25e2fac524e602fdf93dccbfea87d0f7a6063ce8816c73bb4c
   sourceType: grpc
   updateStrategy:
     registryPoll:

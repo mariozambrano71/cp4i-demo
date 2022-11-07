@@ -6,6 +6,6 @@ metadata:
 spec:
   license:
     accept: true
-    license: L-APEH-CCHL5W
+    license: L-APEH-CFZE47
     use: CloudPakForIntegrationNonProduction
   version: 12.0-lts
