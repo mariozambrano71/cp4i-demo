@@ -1,2 +1,3 @@
-# Igone MQ certs
+# Igone MQ config files
 artifacts/mqexplorerts.jks
+artifacts/MQCCDT.JSON
