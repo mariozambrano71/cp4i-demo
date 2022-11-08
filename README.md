@@ -160,7 +160,7 @@ you can proceed to create the instance for each capability we will use in the de
 oc apply -f artifacts/01-monitoring-config.yaml
 ```
 
-The first service we will create is the Platform UI instance. You can use the following command which also install the License Service:
+The first service we will create is the Platform UI instance. You can use the following command which also installs the License Service:
 
 ```
 oc apply -f instances/2022.2/01-platform-navigator-instance.yaml
