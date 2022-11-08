@@ -268,19 +268,34 @@ scripts/03-apic-initial-config.sh
 scripts/04-apic-new-porg.sh
 ```
 
+Note: At the time of writting the APIC Operatir only supports DP v10.5.0.1, so will see a message saying that there is a newer version available for DP. You can ignore the message it won;t affect the demo.
+
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
 
 ```
 oc apply -f instances/2022.2/05-event-streams-instance.yaml
 ```
 
-Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following script
+You can check the progress of the deployment using the following command:
+
+```
+oc get eventstreams -n tools
+```
+
+After few minutes you will get a message like this:
+
+```
+NAME      STATUS
+es-demo   Ready
+```
+
+Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following script:
 
 ```
 scripts/05-es-initial-config.sh
 ```
 
-Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands
+Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands:
 
 ```
 oc apply -f instances/2022.2/06-ace-dashboard-instance.yaml
@@ -288,8 +303,31 @@ oc apply -f instances/2022.2/07-ace-switch-server-instance.yaml
 oc apply -f instances/2022.2/08-ace-designer-local-ai-instance.yaml
 ```
 
-At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer.
-We will start creating the Queue Manager instance.
+After few minutes you can run the following commands to confirm the deployments succeded:
+
+```
+oc get dashboard -n tools
+oc get switchserver -n tools
+```
+
+You will get responses like these showing a `Ready` status for each instance:
+
+```
+NAME            RESOLVEDVERSION   REPLICAS   CUSTOMIMAGES   STATUS   URL                                                                                                                                                                      AGE
+ace-dashboard   12.0.6.0-r1-lts   1          false          Ready    https://cpd-tools.itzroks-270007kcnp-k0rbj2-6ccd7f378ae819553d37d5f2ee142bd6-0000.us-east.containers.appdomain.cloud/integration/run/integrations/tools/ace-dashboard/   13m
+```
+
+```
+NAME                RESOLVEDVERSION   CUSTOMIMAGES   STATUS   AGENTCONFIGURATIONNAME     AGE
+ace-switch-server   12.0.6.0-r1-lts   false          Ready    ace-switch-server-agentx   98s
+```
+
+```
+NAME              RESOLVEDVERSION   URL                                                                                                                                                                           CUSTOMIMAGES   STATUS   AGE
+ace-designer-ai   12.0.6.0-r1-lts   https://cpd-tools.itzroks-270007kcnp-k0rbj2-6ccd7f378ae819553d37d5f2ee142bd6-0000.us-east.containers.appdomain.cloud/integration/design/integrations/tools/ace-designer-ai/   false          Ready    6m9s
+```
+
+At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer. We will start creating the Queue Manager instance.
 
 In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note it will include a trust store to be used by the MQ Explorer that you will need to install separately, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
 
