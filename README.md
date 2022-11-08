@@ -130,6 +130,7 @@ oc apply -f subscriptions/2022.2/04-api-connect-subscription.yaml
 oc apply -f subscriptions/2022.2/05-event-streams-subscription.yaml
 oc apply -f subscriptions/2022.2/06-mq-subscription.yaml
 oc apply -f subscriptions/2022.2/07-app-connect-subscription.yaml
+oc apply -f subscriptions/2022.2/subscriptions/2022.2/08-aspera-hsts-subscription.yaml
 ```
 
 You can use the following command again to confirm all the operators have been installed.
