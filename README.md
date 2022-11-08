@@ -364,7 +364,7 @@ NAME        PHASE
 qmgr-demo   Running
 ```
 
-Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation, otherwise you can skip this step, it won't affect the rest of the demo.
+Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation and you should have updated the pre configuration script to create the corresponding certificates, otherwise you can skip this step, it won't affect the rest of the demo.
 
 ```
 scripts/07-mq-post-config.sh
@@ -400,6 +400,22 @@ oc apply -f instances/2022.2/11-ace-is-mqapi-dflt-instance.yaml
 oc apply -f instances/2022.2/12-ace-is-designer-sfleads-instance.yaml
 ```
 
+After a few minutes you can use the following command to confirm the deployments completed successfully:
+
+```
+oc get integrationservers -n tools
+```
+
+And you should get a response like this shown the Integration Servers in `Readt` state:
+
+```
+NAME                       RESOLVEDVERSION   REPLICAS   AVAILABLEREPLICAS   CUSTOMIMAGES   STATUS   AGE
+ace-designer-ai-designer   12.0.6.0-r1-lts   1          1                   false          Ready    48m
+jgr-designer-sfleads       12.0.6.0-r1-lts   1          1                   false          Ready    10m
+jgr-mqapi-dflt             12.0.6.0-r1-lts   1          1                   false          Ready    10m
+jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   false          Ready    10m
+```
+
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
@@ -427,9 +443,28 @@ scripts/17-ace-config-setdbparms-email.sh
 oc apply -f instances/2022.2/15-ace-is-kafka-email-trace-instance.yaml
 ```
 
+To confirm the INtegration Servers have been deployed successfully you can use this command again:
+
+```
+oc get integrationserver -n tools
+```
+
+After a few minutes you will see all the Integration Servers in `Ready` status as shown below:
+
+```
+NAME                       RESOLVEDVERSION   REPLICAS   AVAILABLEREPLICAS   CUSTOMIMAGES   STATUS   AGE
+ace-designer-ai-designer   12.0.6.0-r1-lts   1          1                   false          Ready    60m
+jgr-designer-sfleads       12.0.6.0-r1-lts   1          1                   false          Ready    21m
+jgr-kafka-email            12.0.6.0-r1-lts   1          1                   false          Ready    3m7s
+jgr-mock-backend           12.0.6.0-r1-lts   1          1                   false          Ready    3m48s
+jgr-mqapi-dflt             12.0.6.0-r1-lts   1          1                   false          Ready    21m
+jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   false          Ready    21m
+jgr-mqfwd-event            12.0.6.0-r1-lts   1          1                   false          Ready    3m59s
+```
+
 To complete the demonstration from the API Management angle you will need to create a Consumer Organization from the Developer Portal that we deployed before and then create a couple of Apps to register to each one of the Plans we created to show both paths in the API Gateway from the Developer Portal, but for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
 
-In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands
+In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are not part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands:
 
 ```
 oc apply -f instances/2022.2/16-ace-is-esapi-scram-instance.yaml
