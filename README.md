@@ -214,7 +214,26 @@ Now you can go ahead and deploy API Connect using the following command:
 oc apply -f instances/2022.2/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 ```
 
-The deployment will take around 30 minutes, but since we have enabled tracing we will need to register the APIC Gateway with Operations Dashboard as part of the deployment process. After the registration request has been submitted execute the following command to create a secret template
+The deployment will take around 45 minutes. You can monitor the progress using the following command:
+
+```
+oc get apiconnectcluster -n tools
+```
+
+ But since we have enabled tracing the deployment won't finish until you register the APIC Gateway with Operations Dashboard. The registration request will be submitted as part of the API Gateway deployment.  You can check the status with the following command:
+
+ ```
+ oc get gatewaycluster -n tools
+ ```
+ 
+ Eventually you will get a response like this:
+
+ ```
+ NAME           READY   STATUS    VERSION    RECONCILED VERSION   AGE
+apim-demo-gw   1/2     Pending   10.0.5.1                        8m23s
+ ```
+ 
+ Once you get the previous response execute the following command to create a secret template:
 
 ```
 oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
@@ -226,7 +245,21 @@ And then run the following script to complete the registration
 scripts/02-od-registration-apic.sh
 ```
 
-Check the progress and once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
+Check the progress using the commands mentioned above. After sometime you will see the API Gateway in `Running` state as shown below.
+
+```
+NAME           READY   STATUS    VERSION    RECONCILED VERSION   AGE
+apim-demo-gw   2/2     Running   10.0.5.1   10.0.5.1-2248        16m
+```
+
+Few more minutes you should get the following response for the whole API Connect Cluster showing a `Ready` state:
+
+```
+NAME        READY   STATUS   VERSION    RECONCILED VERSION   AGE
+apim-demo   9/9     Ready    10.0.5.1   10.0.5.1-2248        69m
+```
+
+ Once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
 
 ```
 export MAILTRAP_USER=<my-mailtrap-user>
