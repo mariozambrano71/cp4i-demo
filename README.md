@@ -64,7 +64,35 @@ Then we will continue with the **Infrastructure** layer installing the operators
 oc apply -f artifacts/00-cp4i-catalog-sources.yaml
 ```
 
-Once the catalog source is available proceed to install the CP4I Platform UI operator running the following command:
+Validate the catalog sources have been added successfully using the following command:
+
+```
+oc get catalogsource -n openshift-marketplace
+```
+
+You should have response like this:
+
+```
+NAME                                           DISPLAY                                                  TYPE   PUBLISHER   AGE
+appconnect-operator-catalogsource              ibm-appconnect-5.0.1                                     grpc   IBM         21m
+aspera-operators                               ibm-aspera-hsts-operator-1.5.2                           grpc   IBM         21m
+certified-operators                            Certified Operators                                      grpc   Red Hat     76m
+cloud-native-postgresql-catalog                ibm-cloud-native-postgresql-4.0.9                        grpc   IBM         21m
+community-operators                            Community Operators                                      grpc   Red Hat     76m
+ibm-apiconnect-catalog                         ibm-apiconnect-4.0.1                                     grpc   IBM         21m
+ibm-cloud-databases-redis-operator-catalog     ibm-cloud-databases-redis-1.5.3                          grpc   IBM         21m
+ibm-datapower-operator-catalog                 ibm-datapower-operator-1.6.4-linux-amd64                 grpc   IBM         21m
+ibm-eventstreams-catalog                       ibm-eventstreams-1.6.6                                   grpc   IBM         21m
+ibm-integration-asset-repository-catalog       ibm-integration-asset-repository-1.5.2-linux-amd64       grpc   IBM         21m
+ibm-integration-operations-dashboard-catalog   ibm-integration-operations-dashboard-2.6.3-linux-amd64   grpc   IBM         21m
+ibm-integration-platform-navigator-catalog     ibm-integration-platform-navigator-1.7.3                 grpc   IBM         21m
+ibmmq-operator-catalogsource                   ibm-mq-2.0.4                                             grpc   IBM         21m
+opencloud-operators                            ibm-cp-common-services-1.15.5                            grpc   IBM         21m
+redhat-marketplace                             Red Hat Marketplace                                      grpc   Red Hat     76m
+redhat-operators                               Red Hat Operators                                        grpc   Red Hat     76m
+```
+
+Once the catalog sources are available you can proceed to install the CP4I Platform UI operator running the following command:
 
 ```
 oc apply -f subscriptions/2022.2/01-platform-navigator-subscription.yaml
