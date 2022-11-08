@@ -130,7 +130,7 @@ oc apply -f subscriptions/2022.2/04-api-connect-subscription.yaml
 oc apply -f subscriptions/2022.2/05-event-streams-subscription.yaml
 oc apply -f subscriptions/2022.2/06-mq-subscription.yaml
 oc apply -f subscriptions/2022.2/07-app-connect-subscription.yaml
-oc apply -f subscriptions/2022.2/subscriptions/2022.2/08-aspera-hsts-subscription.yaml
+oc apply -f subscriptions/2022.2/08-aspera-hsts-subscription.yaml
 ```
 
 You can use the following command again to confirm all the operators have been installed.
@@ -146,6 +146,8 @@ NAME                                          DISPLAY                           
 datapower-operator.v1.6.4                     IBM DataPower Gateway                                                                          1.6.4     datapower-operator.v1.6.3                     Succeeded
 ibm-apiconnect.v3.0.0                         IBM API Connect                                                                                3.0.0                                                   Succeeded
 ibm-appconnect.v5.0.1                         IBM App Connect                                                                                5.0.1     ibm-appconnect.v5.0.0                         Succeeded
+ibm-aspera-hsts-operator.v1.5.2               IBM Aspera HSTS                                                                                1.5.2     ibm-aspera-hsts-operator.v1.5.1               Succeeded
+ibm-cloud-databases-redis.v1.5.3              IBM Operator for Redis                                                                         1.5.3     ibm-cloud-databases-redis.v1.5.2              Succeeded
 ibm-common-service-operator.v3.19.5           IBM Cloud Pak foundational services                                                            3.19.5    ibm-common-service-operator.v3.19.4           Succeeded
 ibm-eventstreams.v3.0.5                       IBM Event Streams                                                                              3.0.5     ibm-eventstreams.v3.0.4                       Succeeded
 ibm-integration-asset-repository.v1.5.2       IBM Automation Foundation assets (previously IBM Cloud Pak for Integration Asset Repository)   1.5.2                                                   Succeeded
