@@ -351,6 +351,19 @@ oc apply -f instances/2022.2/09-qmgr-ace-native-ha-trace-instance.yaml
 
 Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
 
+To check the progress of the deployment you can use the following command:
+
+```
+oc get queuemanager -n tools
+```
+
+After a few miutes you should get the following response with phase in `Running` state:
+
+```
+NAME        PHASE
+qmgr-demo   Running
+```
+
 Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation, otherwise you can skip this step, it won't affect the rest of the demo.
 
 ```
