@@ -199,9 +199,13 @@ oc get operationsdashboard -n tools
 Once they have been installed successfully you will see the following response for each command and you can proceed to the next step.
 
 ```
+NAME            PHASE   VERSION      AGE
+asset-repo-ai   Ready   2022.2.1-2   21m
 ```
 
 ```
+NAME         PHASE   AGE   RESOLVEDVERSION   REPLICAS   CUSTOMIMAGES   READY
+od-tracing   Ready   13m   2022.2.1-3-lts    0          false
 ```
 
 Now you can go ahead and deploy API Connect using the following command:
