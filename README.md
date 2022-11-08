@@ -166,9 +166,20 @@ The first service we will create is the Platform UI instance. You can use the fo
 oc apply -f instances/2022.2/01-platform-navigator-instance.yaml
 ```
 
-Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready.
+Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready. To check the progress you can run the following command:
 
-Once you validate the Platform UI is ready you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
+```
+oc get platformnavigator -n tools
+```
+
+Once you get the following response you can move to the next step:
+
+```
+NAME             REPLICAS   VERSION      READY   LASTUPDATE   AGE
+cp4i-navigator   3          2022.2.1-3   True    33s          43m
+```
+
+Now that Platform UI is ready you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
 
 ```
 oc apply -f instances/2022.2/02-asset-repo-ai-instance.yaml
