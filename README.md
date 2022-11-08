@@ -70,7 +70,7 @@ Validate the catalog sources have been added successfully using the following co
 oc get catalogsource -n openshift-marketplace
 ```
 
-You should have response like this:
+You should have a response like this:
 
 ```
 NAME                                           DISPLAY                                                  TYPE   PUBLISHER   AGE
