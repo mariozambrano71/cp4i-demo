@@ -8,7 +8,7 @@ spec:
     enabled: true
   license:
     accept: true
-    license: L-RJON-CD3JJU
+    license: L-RJON-CD3JKX
   replicas: 1
   storage:
     assetDataVolume:
