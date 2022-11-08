@@ -98,7 +98,30 @@ Once you confirm the catalog sources are available you can proceed to install th
 oc apply -f subscriptions/2022.2/01-platform-navigator-subscription.yaml
 ```
 
-Validate the operator and all its prerequisites have been installed successfully and then proceed to install the rest of the operators using the following commands:
+Validate the operator and all its prerequisites have been installed successfully running the following commands:
+
+```
+oc get csv -n openshift-operators
+oc get csv -n ibm-common-services
+```
+
+You should get the following responses:
+
+```
+NAME                                        DISPLAY                               VERSION   REPLACES                                    PHASE
+ibm-common-service-operator.v3.19.5         IBM Cloud Pak foundational services   3.19.5    ibm-common-service-operator.v3.19.4         Succeeded
+ibm-integration-platform-navigator.v6.0.3   IBM Cloud Pak for Integration         6.0.3     ibm-integration-platform-navigator.v6.0.2   Succeeded
+```
+
+```
+NAME                                           DISPLAY                                VERSION   REPLACES                                       PHASE
+ibm-common-service-operator.v3.19.5            IBM Cloud Pak foundational services    3.19.5    ibm-common-service-operator.v3.19.4            Succeeded
+ibm-integration-platform-navigator.v6.0.3      IBM Cloud Pak for Integration          6.0.3     ibm-integration-platform-navigator.v6.0.2      Succeeded
+ibm-namespace-scope-operator.v1.13.4           IBM NamespaceScope Operator            1.13.4    ibm-namespace-scope-operator.v1.13.3           Succeeded
+operand-deployment-lifecycle-manager.v1.17.4   Operand Deployment Lifecycle Manager   1.17.4    operand-deployment-lifecycle-manager.v1.17.3   Succeeded
+```
+
+Now you can proceed to install the rest of the operators using the following commands:
 
 ```
 oc apply -f subscriptions/2022.2/02-asset-repo-subscription.yaml
