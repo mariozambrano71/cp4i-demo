@@ -186,7 +186,22 @@ oc apply -f instances/2022.2/02-asset-repo-ai-instance.yaml
 oc apply -f instances/2022.2/03-operations-dashboard-instance.yaml
 ```
 
-Once you confirm both components have been installed successfully you can proceed to deploy API Connect.
+To confirm both components have been installed successfully you can use the following commands:
+
+```
+oc get assetrepository -n tools
+oc get operationsdashboard -n tools
+```
+
+Once they have been installed successfully you will see the following response for each command and you can proceed to the next step.
+
+```
+```
+
+```
+```
+
+Now you can go ahead and deploy API Connect using the following command:
 
 ```
 oc apply -f instances/2022.2/04-apic-emm-tracing-hpa-test-billing-instance.yaml
