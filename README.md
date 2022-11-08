@@ -92,7 +92,7 @@ redhat-marketplace                             Red Hat Marketplace              
 redhat-operators                               Red Hat Operators                                        grpc   Red Hat     76m
 ```
 
-Once the catalog sources are available you can proceed to install the CP4I Platform UI operator running the following command:
+Once you confirm the catalog sources are available you can proceed to install the CP4I Platform UI operator running the following command:
 
 ```
 oc apply -f subscriptions/2022.2/01-platform-navigator-subscription.yaml
