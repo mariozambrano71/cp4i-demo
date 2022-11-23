@@ -1,3 +1,5 @@
 # Igone MQ config files
 artifacts/mqexplorerts.jks
 artifacts/MQCCDT.JSON
+# Ignore OS generated files
+.DS_Store
