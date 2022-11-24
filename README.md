@@ -308,6 +308,7 @@ After few minutes you can run the following commands to confirm the deployments 
 ```
 oc get dashboard -n tools
 oc get switchserver -n tools
+oc get designerauthoring -n tools
 ```
 
 You will get responses like these showing a `Ready` status for each instance:
@@ -419,7 +420,7 @@ jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   fals
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
 
 ```
-scripts/11-apic-publish-api.sh
+scripts/11-apic-publish-apis.sh
 ```
 
 Note the script will also enable the Developer Portal in the Sandbox Catalog. You will need to complete the Portal configuration manually once it is ready.

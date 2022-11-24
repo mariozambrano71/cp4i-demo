@@ -1,11 +1,14 @@
 #!/bin/sh
-echo "Publising API, Enabling Portal in Sandbox Catalog and Creating Catalog Demo with Portal enabled..."
+echo "Publising APIs, Enabling Portal in Sandbox Catalog and Creating Catalog Demo with Portal enabled..."
 ###################
 # INPUT VARIABLES #
 ###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
 APIC_ORG='cp4i-demo-org'
+ES_INST_NAME='es-demo'
+ES_NAMESPACE='tools'
+ES_USER_ID='ace-user'
 ######################
 # SET APIC VARIABLES #
 ######################
@@ -15,6 +18,11 @@ APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_N
 CATALOG_NAME="demo"
 CATALOG_TITLE="Demo"
 CATALOG_SUMMARY="Demo Catalog"
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
+ES_USER_PWD=`cat password`
+oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
+ES_CA_CERT_PEM=`awk '{print "            "$0}' ca.crt`
 #################
 # LOGIN TO APIC #
 #################
@@ -25,14 +33,15 @@ apic login --server $APIC_MGMT_SERVER --sso --context provider
 #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
 #echo $APIC_MGMT_SERVER
 #exit 0
-########################################
-# PUBLISH NEW API AND PRODUCT TO DRAFT #
-########################################
+##########################################
+# PUBLISH NEW APIS AND PRODUCTS TO DRAFT #
+##########################################
 echo "Getting Values to Publish API..."
 TARGET_URL=$(oc get integrationserver jgr-designer-sfleads -n tools -o jsonpath='{.status.endpoints[0].uri}')'/SFLeads/lead'
 PREMIUM_URL=$(oc get integrationserver jgr-mqapi-prem -n tools -o jsonpath='{.status.endpoints[0].uri}')
 DEFAULT_URL=$(oc get integrationserver jgr-mqapi-dflt -n tools -o jsonpath='{.status.endpoints[0].uri}')
 echo "Preparing API File..."
+# REST API
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-jgrmqapiv2.yaml ;) | \
 TARGET_URL=${TARGET_URL} \
 PREMIUM_URL=${PREMIUM_URL} \
@@ -43,9 +52,18 @@ INVOKE_URL_VAL2='$(default-url)$(my-path)' \
 INVOKE_URL_VAL3='$(premium-url)$(my-path)' \
 ref='$ref' \
 sh > artifacts/jgrmqapi_1.2.0.yaml
+# AsyncAPI
+( echo "cat <<EOF" ; cat templates/template-apic-api-def-asyncapi.yaml ;) | \
+ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+ES_USER_ID=${ES_USER_ID} \
+ES_USER_PWD=${ES_USER_PWD} \
+ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
+BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
+sh > artifacts/asyncapi_1.0.0.yaml
 echo "Publishing API and Product in Draft mode..."
 apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/jgrmqapi_1.2.0.yaml
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/05-jgr-mqapi-product.yaml
+apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/asyncapi_1.0.0.yaml
 ###########################################
 # UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
 ###########################################
@@ -63,9 +81,9 @@ jq  --arg PORTAL_URL $APIC_PORTAL_URL \
         catalog-setting.json > catalog-setting-sandbox.json
 echo "Enabling Portal in Catalog Sandbox..."
 apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-sandbox.json
-###########################################
+#########################################
 # CREATE DEMO CATALOG AND ENABLE PORTAL #
-###########################################
+#########################################
 apic catalogs:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json $APIC_CATALOG
 jq  --arg CATALOG_NAME $CATALOG_NAME \
     --arg CATALOG_TITLE $CATALOG_TITLE \
@@ -89,16 +107,19 @@ jq  --arg PORTAL_URL $APIC_PORTAL_URL \
         catalog-setting.json > catalog-setting-demo.json
 echo "Enabling Portal in Catalog Demo..."
 apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME catalog-setting-demo.json
-###################################
-# PUBLISH PRODUCT TO DEMO CATALOG #
-###################################
+####################################
+# PUBLISH PRODUCTS TO DEMO CATALOG #
+####################################
 echo "Publishing Product in Demo Catalog..."
 apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME artifacts/05-jgr-mqapi-product.yaml
 echo "Cleaning up temp files..." 
 rm -f artifacts/jgrmqapi_1.2.0.yaml
+rm -f artifacts/asyncapi_1.0.0.yaml
 rm -f catalog-setting.json
 rm -f catalog-setting-sandbox.json
 rm -f catalog-setting-demo.json
 rm -f sandbox.json
 rm -f demo.json
-echo "API has been published and Portal enabled"    
+rm -f password
+rm -f ca.crt
+echo "APIs have been published and Portal enabled"    
