@@ -473,7 +473,13 @@ oc apply -f instances/2022.2/17-ace-is-mqivt-instance.yaml
 oc apply -f instances/2022.2/18-ace-is-aceivt-instance.yaml
 ```
 
-The micro-integration to expose a topic as API has been already enabled via GitOps, but you can add the other two to your environment.
+The last one in partocular can be used to explain the `Horizontal Pod Autoscaling` functionality in ACE since it deploys two replicas as part of the initial deployment, and you can complementing with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
+
+```
+oc apply -f artifacts/06-ace-hpa-demo.yaml
+```
+
+At this point your CP4I demo environment is ready to be use. 
 
 ## Developer Experience
 
@@ -504,7 +510,7 @@ The followin Integreations are not part of ther main scenario, but they can be u
 
 * **JGRESAPISCRAM** this integration shows how to interact with Event Streams using the Kafka Producer node exposing a REST API.
 
-**JGRACEIVT** this integration is a self contained REST API and can be used to deploy independent Integration Servers.
+* **JGRACEIVT** this integration is a self contained REST API and can be used to deploy independent Integration Servers.
 
 * **JGRMQIVT** is a simple flow to demonstrate the basic ACE functionality with MQ that most "traditional" ACE users want to see.
 

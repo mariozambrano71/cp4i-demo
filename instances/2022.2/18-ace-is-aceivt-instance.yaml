@@ -22,7 +22,7 @@ spec:
           requests:
             cpu: 500m
             memory: 512Mi
-  replicas: 1
+  replicas: 2
   router:
     timeout: 120s
   service:
