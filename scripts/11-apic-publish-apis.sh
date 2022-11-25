@@ -28,11 +28,6 @@ ES_CA_CERT_PEM=`awk '{print "            "$0}' ca.crt`
 #################
 echo "Login to APIC with CP4I Admin User using SSO..."
 apic login --server $APIC_MGMT_SERVER --sso --context provider
-#echo "Enter test apic command below..."
-#apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ORG
-#apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
-#echo $APIC_MGMT_SERVER
-#exit 0
 ##########################################
 # PUBLISH NEW APIS AND PRODUCTS TO DRAFT #
 ##########################################
