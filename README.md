@@ -61,7 +61,7 @@ scripts/01-cp4i-ns-key-config.sh
 Then we will continue with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
-oc apply -f artifacts/00-cp4i-catalog-sources.yaml
+oc apply -f resources/00-cp4i-catalog-sources.yaml
 ```
 
 Validate the catalog sources have been added successfully using the following command:
@@ -160,7 +160,7 @@ Once you have verified all the operators have been installed we will work on the
 you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
-oc apply -f artifacts/01-monitoring-config.yaml
+oc apply -f resources/01-monitoring-config.yaml
 ```
 
 The first service we will create is the Platform UI instance. You can use the following command which also installs the License Service:
@@ -339,7 +339,7 @@ scripts/06-mq-pre-config.sh
 We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
 
 ```
-oc apply -f artifacts/04-qmgr-mqsc-config.yaml
+oc apply -f resources/04-qmgr-mqsc-config.yaml
 ```
 
 If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
@@ -476,7 +476,7 @@ oc apply -f instances/2022.2/18-ace-is-aceivt-instance.yaml
 The last one in partocular can be used to explain the `Horizontal Pod Autoscaling` functionality in ACE since it deploys two replicas as part of the initial deployment, and you can complementing with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 
 ```
-oc apply -f artifacts/06-ace-hpa-demo.yaml
+oc apply -f resources/06-ace-hpa-demo.yaml
 ```
 
 At this point your CP4I demo environment is ready to be use. 

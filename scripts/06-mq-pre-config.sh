@@ -3,9 +3,9 @@ echo "Preconfiguring Queue Manager..."
 ##################################
 # QUEUE MANAGER PRECONFIGURATION #
 ##################################
-openssl req -config artifacts/02-qmgr-tls.conf -newkey rsa -keyout artifacts/qmgr-server-tls.key -x509 -days 365 -out artifacts/qmgr-server-tls.crt
+openssl req -config resources/02-qmgr-tls.conf -newkey rsa -keyout artifacts/qmgr-server-tls.key -x509 -days 365 -out artifacts/qmgr-server-tls.crt
 oc create secret tls mq-demo-tls-secret -n tools --key="artifacts/qmgr-server-tls.key" --cert="artifacts/qmgr-server-tls.crt"
-oc create -f artifacts/03-qmgr-tls-route.yaml
+oc create -f resources/03-qmgr-tls-route.yaml
 ####################################################################
 # This section will create a Trust Store for MQ Explorer           #
 # You will need to install MQ Explorer separately if demo required #
