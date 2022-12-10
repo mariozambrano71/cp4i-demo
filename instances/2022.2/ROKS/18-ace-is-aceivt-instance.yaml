@@ -15,6 +15,7 @@ spec:
   pod:
     containers:
       runtime:
+        image: quay.io/jgomezr/jgrcp4i-aceivt:12.0.6.0-r1-lts
         resources:
           limits:
             cpu: 500m
@@ -27,8 +28,4 @@ spec:
     timeout: 120s
   service:
     endpointType: http
-  version: 12.0-lts
-  barURL: >-
-    https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-aceivt.bar
-  configurations:
-    - github-barauth
+  version: 12.0.6.0-r1-lts

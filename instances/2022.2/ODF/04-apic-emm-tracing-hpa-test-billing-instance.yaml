@@ -1,0 +1,42 @@
+apiVersion: apiconnect.ibm.com/v1beta1
+kind: APIConnectCluster
+metadata:
+  labels:
+    app.kubernetes.io/instance: apiconnect
+    app.kubernetes.io/managed-by: ibm-apiconnect
+    app.kubernetes.io/name: apiconnect-minimum
+  name: apim-demo
+  namespace: tools
+spec:
+  license:
+    accept: true
+    use: nonproduction
+    metric: VIRTUAL_PROCESSOR_CORE
+    license: L-RJON-CEBLEH
+  profile: n1xc7.m48
+  version: 10.0.5.1
+  storageClassName: ocs-storagecluster-ceph-rbd
+  endpointTypes:
+    - APIs
+    - Events
+  management:
+    billing:
+      enabled: true
+    testAndMonitor:
+      enabled: true
+  gateway:
+    openTracing:
+      enabled: true
+      odTracingNamespace: tools
+      imageAgent: >-
+        cp.icr.io/cp/icp4i/od/icp4i-od-agent:2.6.3-amd64@sha256:0740ccc4895e444afe7eb0486af8d4e3c6c5acf855387fe77a5e00fc5bd53ffd
+      imageCollector: >-
+        cp.icr.io/cp/icp4i/od/icp4i-od-collector:2.6.3-amd64@sha256:639dc27e1174c85d8817dbcfa7a075c835e061dc3812ce63eec488409939abd7
+      odTracingDataHostname: od-store-od.tools.svc
+      odTracingRegistrationHostname: icp4i-od.tools.svc
+    podAutoScaling:
+      method: HPA
+      hpa:
+        minReplicas: 1
+        maxReplicas: 3
+        targetCPUUtilizationPercentage: 50

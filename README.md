@@ -50,6 +50,11 @@ And as part of the App Connect demosntration you will also need to have a SafesF
 
 Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.10.x and at least 80 vCPUs, i.e. 5 worker nodes 16 vCPUs each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
 
+Based on where you have deployed your OCP cluster you will need to set up an environment vairiabe to use the proper `storage classes` when deploying the instances. The **ONLY** option available at the moment is ROKS, so use the following commnand:
+
+```
+export OCP_TYPE=ROKS
+```
 
 We'll follow the GitOps framework in the installation process, so you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
 
@@ -166,7 +171,7 @@ oc apply -f resources/01-monitoring-config.yaml
 The first service we will create is the Platform UI instance. You can use the following command which also installs the License Service:
 
 ```
-oc apply -f instances/2022.2/01-platform-navigator-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/01-platform-navigator-instance.yaml
 ```
 
 Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready. To check the progress you can run the following command:
@@ -185,8 +190,8 @@ cp4i-navigator   3          2022.2.1-3   True    33s          43m
 Now that Platform UI is ready you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
 
 ```
-oc apply -f instances/2022.2/02-asset-repo-ai-instance.yaml
-oc apply -f instances/2022.2/03-operations-dashboard-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/02-asset-repo-ai-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/03-operations-dashboard-instance.yaml
 ```
 
 To confirm both components have been installed successfully you can use the following commands:
@@ -211,7 +216,7 @@ od-tracing   Ready   13m   2022.2.1-3-lts    0          false
 Now you can go ahead and deploy API Connect using the following command:
 
 ```
-oc apply -f instances/2022.2/04-apic-emm-tracing-hpa-test-billing-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 ```
 
 The deployment will take around 45 minutes. You can monitor the progress using the following command:
@@ -273,7 +278,7 @@ Note: At the time of writting the APIC Operatir only supports DP v10.5.0.1, so w
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
 
 ```
-oc apply -f instances/2022.2/05-event-streams-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/05-event-streams-instance.yaml
 ```
 
 You can check the progress of the deployment using the following command:
@@ -298,9 +303,9 @@ scripts/05-es-initial-config.sh
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands:
 
 ```
-oc apply -f instances/2022.2/06-ace-dashboard-instance.yaml
-oc apply -f instances/2022.2/07-ace-switch-server-instance.yaml
-oc apply -f instances/2022.2/08-ace-designer-local-ai-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/06-ace-dashboard-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/07-ace-switch-server-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/08-ace-designer-local-ai-instance.yaml
 ```
 
 After few minutes you can run the following commands to confirm the deployments succeded:
@@ -347,7 +352,7 @@ If you review the ConfigMap you will notice we have disabled security for simpli
 Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
 
 ```
-oc apply -f instances/2022.2/09-qmgr-ace-native-ha-trace-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/09-qmgr-ace-native-ha-trace-instance.yaml
 ```
 
 Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
@@ -396,9 +401,9 @@ scripts/10-ace-config-accounts-sf.sh
 Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
 
 ```
-oc apply -f instances/2022.2/10-ace-is-mqapi-prem-trace-instance.yaml
-oc apply -f instances/2022.2/11-ace-is-mqapi-dflt-instance.yaml
-oc apply -f instances/2022.2/12-ace-is-designer-sfleads-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/10-ace-is-mqapi-prem-trace-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/11-ace-is-mqapi-dflt-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/12-ace-is-designer-sfleads-instance.yaml
 ```
 
 After a few minutes you can use the following command to confirm the deployments completed successfully:
@@ -417,31 +422,32 @@ jgr-mqapi-dflt             12.0.6.0-r1-lts   1          1                   fals
 jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   false          Ready    10m
 ```
 
-Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following script
+Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following commands:
 
 ```
+export APPDEV_PWD=<my-user-pwd>
 scripts/11-apic-publish-apis.sh
 ```
 
-Note the script will also enable the Developer Portal in the Sandbox Catalog. You will need to complete the Portal configuration manually once it is ready.
+Note the script will also enable the `Developer Portal` in the `Sandbox` catalog and it will create a second catalog called `Demo` with its corresponding `Developer Portal`. You will need to reset the password for the `admin` user in both catalogs once you receive the corresponding emails in your `mailtrap` inbox.
 
 Since the demo scenario uses Event Streams we will need to create few additional *Configurations*, including a Policy, the Credentials (SetDBParms)  and a TrustStore since we are using a secure connection based on SCRAM to connect to Event Streams. To do so you can use the following scripts 
 
 ```
-scripts/12-ace-config-policy-es-scram.sh
-scripts/13-ace-config-setdbparms-es-scram.sh
-scripts/14-ace-config-truststore-es.sh
+scripts/15-ace-config-policy-es-scram.sh
+scripts/16-ace-config-setdbparms-es-scram.sh
+scripts/17-ace-config-truststore-es.sh
 ```
 
 Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario. To do so use the following scripts and commands
 
 ```
-oc apply -f instances/2022.2/13-ace-is-mqfwd-event-trace-instance.yaml
-oc apply -f instances/2022.2/14-ace-is-mock-backend-instance.yaml
-scripts/15-ace-config-policy-udp.sh
-scripts/16-ace-config-policy-email.sh
-scripts/17-ace-config-setdbparms-email.sh
-oc apply -f instances/2022.2/15-ace-is-kafka-email-trace-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/13-ace-is-mqfwd-event-trace-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/14-ace-is-mock-backend-instance.yaml
+scripts/18-ace-config-policy-udp.sh
+scripts/19-ace-config-policy-email.sh
+scripts/20-ace-config-setdbparms-email.sh
+oc apply -f instances/2022.2/${OCP_TYPE}/15-ace-is-kafka-email-trace-instance.yaml
 ```
 
 To confirm the INtegration Servers have been deployed successfully you can use this command again:
@@ -468,12 +474,15 @@ To complete the demonstration from the API Management angle you will need to cre
 In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are not part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands:
 
 ```
-oc apply -f instances/2022.2/16-ace-is-esapi-scram-instance.yaml
-oc apply -f instances/2022.2/17-ace-is-mqivt-instance.yaml
-oc apply -f instances/2022.2/18-ace-is-aceivt-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/16-ace-is-esapi-scram-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/17-ace-is-mqivt-instance.yaml
+oc apply -f instances/2022.2/${OCP_TYPE}/18-ace-is-aceivt-instance.yaml
 ```
 
-The last one in partocular can be used to explain the `Horizontal Pod Autoscaling` functionality in ACE since it deploys two replicas as part of the initial deployment, and you can complementing with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
+The last one in partocular can be used to explain two concepts:
+
+* `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but this instance uses *Bake*. You can check the files in the *extra* folder to see how the image was built.
+* The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 
 ```
 oc apply -f resources/06-ace-hpa-demo.yaml

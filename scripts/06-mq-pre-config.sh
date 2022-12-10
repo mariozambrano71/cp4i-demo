@@ -16,8 +16,8 @@ keytool -importkeystore -srckeystore artifacts/qmgr-server-tls.p12 -srcstoretype
 # Uncomment this section if you plan to demo an external app using the MQI API        #
 # Just be aware you need to have at least the MQ Client installed in your workstation #
 #
-# runmqakm -keydb -create -db artifacts/mqclientkey.kdb -pw password -type cms -stash
-# runmqakm -cert -add -db artifacts/mqclientkey.kdb -label mqservercert -file artifacts/qmgr-server-tls.crt -format ascii -stashed
+runmqakm -keydb -create -db artifacts/mqclientkey.kdb -pw password -type cms -stash
+runmqakm -cert -add -db artifacts/mqclientkey.kdb -label mqservercert -file artifacts/qmgr-server-tls.crt -format ascii -stashed
 #
 #######################################################################################
 rm -f artifacts/qmgr-server-tls.*

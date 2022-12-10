@@ -1,4 +1,6 @@
 #!/bin/sh
+# This script requires the oc command being installed in your environment
+# And before running the script you need to set an environment variable call "APPDEV_PWD" with the user password, i.e. using this command: "export APPDEV_PWD=my-pwd"
 echo "Publising APIs, Enabling Portal in Sandbox Catalog and Creating Catalog Demo with Portal enabled..."
 ###################
 # INPUT VARIABLES #
@@ -46,7 +48,7 @@ INVOKE_URL_VAL1='$(target-url)' \
 INVOKE_URL_VAL2='$(default-url)$(my-path)' \
 INVOKE_URL_VAL3='$(premium-url)$(my-path)' \
 ref='$ref' \
-sh > artifacts/jgrmqapi_1.2.0.yaml
+sh > resources/jgrmqapi_1.2.0.yaml
 # AsyncAPI
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-asyncapi.yaml ;) | \
 ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
@@ -54,15 +56,15 @@ ES_USER_ID=${ES_USER_ID} \
 ES_USER_PWD=${ES_USER_PWD} \
 ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
 BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
-sh > artifacts/asyncapi_1.0.0.yaml
+sh > resources/asyncapi_1.0.0.yaml
 echo "Publishing API and Product in Draft mode..."
-apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/jgrmqapi_1.2.0.yaml
+apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/jgrmqapi_1.2.0.yaml
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/05-jgr-mqapi-product.yaml
-apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG artifacts/asyncapi_1.0.0.yaml
+apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/asyncapi_1.0.0.yaml | awk -F"/" '{print $NF}' > artifacts/asyncapi-cid.txt
 ###########################################
 # UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
 ###########################################
-echo "Getting Poratl URL..."
+echo "Getting Portal URL..."
 APIC_PORTAL_URL=$(apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG | awk '{print $4}')
 echo $APIC_PORTAL_URL
 echo "Getting Sandbox Catalog Settings..."
@@ -89,7 +91,7 @@ jq  --arg CATALOG_NAME $CATALOG_NAME \
         del(.id, .created_at, .updated_at, .url)' \
         sandbox.json > demo.json
 echo "Creating Demo Catalog..."
-apic catalogs:create --server $APIC_MGMT_SERVER --org $APIC_ORG demo.json
+CATALOG_URL=$(apic catalogs:create --server $APIC_MGMT_SERVER --org $APIC_ORG demo.json | awk '{print $2}')
 echo "Getting Demo Catalog Settings..."
 rm -f catalog-setting.json
 apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
@@ -107,14 +109,51 @@ apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalo
 ####################################
 echo "Publishing Product in Demo Catalog..."
 apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
+#######################################
+# CREATE CONSUMER ORG IN DEMO CATALOG #
+#######################################
+PORG_URL=$(jq -r '.org_url' "catalog-setting-demo.json")
+USER_REGISTRY_URL=$(apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}-catalog" '$1 == catname {print $2}')
+echo "Preparing Consumer Org User File"
+( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user.json ;) | \
+CATALOG_NAME=${CATALOG_NAME} \
+APPDEV_PWD=${APPDEV_PWD} \
+PORG_URL=${PORG_URL} \
+USER_REGISTRY_URL=${USER_REGISTRY_URL} \
+sh > consumer-org-user.json
+echo "Creating Consumer Org User"
+OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $4}')
+echo "Preparing Consumer Org File"
+( echo "cat <<EOF" ; cat templates/template-apic-consumer-org.json ;) | \
+OWNER_URL=${OWNER_URL} \
+PORG_URL=${PORG_URL} \
+CATALOG_URL=${CATALOG_URL} \
+sh > consumer-org.json
+echo "Creating Consumer Org..."
+CONSUMER_ORG_URL=$(apic consumer-orgs:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME consumer-org.json | awk '{print $4}')
+##############################################
+# CREATE APP IN CONSUMER ORG IN DEMO CATALOG #
+##############################################
+echo "Preparing App File"
+( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
+PORG_URL=${PORG_URL} \
+CATALOG_URL=${CATALOG_URL} \
+CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+sh > my-app.json
+echo "Creating App for Consumer Org in Catalog Demo..."
+apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org DevOrg my-app.json
+#######################################
 echo "Cleaning up temp files..." 
-rm -f artifacts/jgrmqapi_1.2.0.yaml
-rm -f artifacts/asyncapi_1.0.0.yaml
+rm -f resources/jgrmqapi_1.2.0.yaml
+rm -f resources/asyncapi_1.0.0.yaml
 rm -f catalog-setting.json
 rm -f catalog-setting-sandbox.json
 rm -f catalog-setting-demo.json
 rm -f sandbox.json
 rm -f demo.json
+rm -f consumer-org-user.json
+rm -f consumer-org.json
+rm -f my-app.json
 rm -f password
 rm -f ca.crt
 echo "APIs have been published and Portal enabled"    
