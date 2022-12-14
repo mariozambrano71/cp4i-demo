@@ -438,9 +438,9 @@ Additionally, the script will create a `Consumer Organization` called *AppDev* a
 Since the demo scenario uses Event Streams we will need to create few additional *Configurations*, including a Policy, the Credentials (SetDBParms)  and a TrustStore since we are using a secure connection based on SCRAM to connect to Event Streams. To do so you can use the following scripts 
 
 ```
-scripts/15-ace-config-policy-es-scram.sh
-scripts/16-ace-config-setdbparms-es-scram.sh
-scripts/17-ace-config-truststore-es.sh
+scripts/12-ace-config-policy-es-scram.sh
+scripts/13-ace-config-setdbparms-es-scram.sh
+scripts/14-ace-config-truststore-es.sh
 ```
 
 Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario. To do so use the following scripts and commands
@@ -454,7 +454,7 @@ scripts/20-ace-config-setdbparms-email.sh
 oc apply -f instances/2022.2/common/15-ace-is-kafka-email-trace-instance.yaml
 ```
 
-To confirm the INtegration Servers have been deployed successfully you can use this command again:
+To confirm the Integration Servers have been deployed successfully you can use this command again:
 
 ```
 oc get integrationserver -n tools
