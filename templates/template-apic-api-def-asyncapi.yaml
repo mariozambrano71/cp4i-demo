@@ -34,6 +34,7 @@ x-ibm-configuration:
           password: ${ES_USER_PWD}
           transport.cacert: |
 ${ES_CA_CERT_PEM}
+          clusterconfigid: ${GUUID}
   properties:
     bootstrapServerAddress:
       value: >-

@@ -25,6 +25,7 @@ oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
 ES_USER_PWD=`cat password`
 oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
 ES_CA_CERT_PEM=`awk '{print "            "$0}' ca.crt`
+GUUID=$(uuidgen | awk '{print tolower($0)}') 
 #################
 # LOGIN TO APIC #
 #################
@@ -37,7 +38,7 @@ echo "Getting Values to Publish API..."
 TARGET_URL=$(oc get integrationserver jgr-designer-sfleads -n tools -o jsonpath='{.status.endpoints[0].uri}')'/SFLeads/lead'
 PREMIUM_URL=$(oc get integrationserver jgr-mqapi-prem -n tools -o jsonpath='{.status.endpoints[0].uri}')
 DEFAULT_URL=$(oc get integrationserver jgr-mqapi-dflt -n tools -o jsonpath='{.status.endpoints[0].uri}')
-echo "Preparing API File..."
+echo "Preparing API Files..."
 # REST API
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-jgrmqapiv2.yaml ;) | \
 TARGET_URL=${TARGET_URL} \
@@ -55,12 +56,14 @@ ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
 ES_USER_ID=${ES_USER_ID} \
 ES_USER_PWD=${ES_USER_PWD} \
 ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
+GUUID=${GUUID} \
 BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
-sh > resources/asyncapi_1.0.0.yaml
-echo "Publishing API and Product in Draft mode..."
+sh > resources/jgrasyncapi_1.0.0.yaml
+echo "Publishing APIs and Products in Draft mode..."
 apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/jgrmqapi_1.2.0.yaml
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/05-jgr-mqapi-product.yaml
-apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/asyncapi_1.0.0.yaml | awk -F"/" '{print $NF}' > artifacts/asyncapi-cid.txt
+apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/jgrasyncapi_1.0.0.yaml | awk -F"/" '{print $NF}' > artifacts/asyncapi-cid.txt
+apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/06-jgr-asyncapi-product.yaml
 ###########################################
 # UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
 ###########################################
@@ -107,11 +110,13 @@ apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalo
 ####################################
 # PUBLISH PRODUCTS TO DEMO CATALOG #
 ####################################
-echo "Publishing Product in Demo Catalog..."
+echo "Publishing Products in Demo Catalog..."
 apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
+PRODUCT_URL=$(apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml | awk '{print $4}')
 #######################################
 # CREATE CONSUMER ORG IN DEMO CATALOG #
 #######################################
+CONSUMER_ORG_NAME='AppDevOrg'
 PORG_URL=$(jq -r '.org_url' "catalog-setting-demo.json")
 USER_REGISTRY_URL=$(apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}-catalog" '$1 == catname {print $2}')
 echo "Preparing Consumer Org User File"
@@ -125,6 +130,7 @@ echo "Creating Consumer Org User"
 OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $4}')
 echo "Preparing Consumer Org File"
 ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org.json ;) | \
+ORG_NAME=${CONSUMER_ORG_NAME} \
 OWNER_URL=${OWNER_URL} \
 PORG_URL=${PORG_URL} \
 CATALOG_URL=${CATALOG_URL} \
@@ -135,17 +141,57 @@ CONSUMER_ORG_URL=$(apic consumer-orgs:create --server $APIC_MGMT_SERVER --org $A
 # CREATE APP IN CONSUMER ORG IN DEMO CATALOG #
 ##############################################
 echo "Preparing App File"
+APP_NAME='CP4I-Demo-App'
+# Demo App
 ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
+APP_NAME=${APP_NAME} \
+APP_TITLE='CP4I Demo App' \
 PORG_URL=${PORG_URL} \
 CATALOG_URL=${CATALOG_URL} \
 CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
-sh > my-app.json
-echo "Creating App for Consumer Org in Catalog Demo..."
-apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org DevOrg my-app.json
+sh > demo-app.json
+echo "Creating Demo App for Consumer Org in Catalog Demo..."
+APP_URL=$(apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME demo-app.json | awk '{print $3}')
+# Dflt App
+( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
+APP_NAME='CP4I-Dflt-App' \
+APP_TITLE='CP4I Dflt App' \
+PORG_URL=${PORG_URL} \
+CATALOG_URL=${CATALOG_URL} \
+CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+sh > dflt-app.json
+echo "Creating Dflt App for Consumer Org in Catalog Demo..."
+apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME dflt-app.json
+# Prem App
+( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
+APP_NAME='CP4I-Prem-App' \
+APP_TITLE='CP4I Prem App' \
+PORG_URL=${PORG_URL} \
+CATALOG_URL=${CATALOG_URL} \
+CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+sh > prem-app.json
+echo "Creating Prem App for Consumer Org in Catalog Demo..."
+apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME prem-app.json
+#############################################
+# CREATE SUSCRIPTION TO ASYNC PROD FROM APP #
+#############################################
+echo "Preparing Subscription File"
+SUBSCRIPTION_NAME=$(uuidgen | awk '{print tolower($0)}') 
+( echo "cat <<EOF" ; cat templates/template-apic-subscription.json ;) | \
+PLAN_NAME='default-plan' \
+PLAN_TITLE='Default Plan' \
+SUBSCRIPTION_NAME=${SUBSCRIPTION_NAME} \
+PRODUCT_URL=${PRODUCT_URL} \
+PORG_URL=${PORG_URL} \
+CATALOG_URL=${CATALOG_URL} \
+CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+sh > subscription.json
+echo "Creating Subscription for Default Plan in AsyncAPI..."
+apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG --app $APP_NAME subscription.json
 #######################################
 echo "Cleaning up temp files..." 
 rm -f resources/jgrmqapi_1.2.0.yaml
-rm -f resources/asyncapi_1.0.0.yaml
+rm -f resources/jgrasyncapi_1.0.0.yaml
 rm -f catalog-setting.json
 rm -f catalog-setting-sandbox.json
 rm -f catalog-setting-demo.json
@@ -153,7 +199,9 @@ rm -f sandbox.json
 rm -f demo.json
 rm -f consumer-org-user.json
 rm -f consumer-org.json
-rm -f my-app.json
+rm -f demo-app.json
+rm -f dflt-app.json
+rm -f prem-app.json
 rm -f password
 rm -f ca.crt
 echo "APIs have been published and Portal enabled"    

@@ -1,8 +1,8 @@
 {
     "type": "app",
     "api_version": "2.0.0",
-    "name": "CP4I-Demo-App",
-    "title": "CP4I Demo App",
+    "name": "${APP_NAME}",
+    "title": "${APP_TITLE}",
     "summary": "",
     "state": "enabled",
     "lifecycle_state": "production",

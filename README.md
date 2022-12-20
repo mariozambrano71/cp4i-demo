@@ -46,9 +46,12 @@ Note some of the tools will be available after you deploy an instance of the cap
 
 * [mailtrap](https://mailtrap.io/)
 
-And as part of the App Connect demosntration you will also need to have a SafesForce Developer Account.
+And as part of the App Connect demosntration you will also need to have a SafesForce Developer Account. And in case you want to use the integration that uses the Event End Point Management Gateway you will also need the following tools in your workstation:
 
-Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.10.x and at least 80 vCPUs, i.e. 5 worker nodes 16 vCPUs each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments).
+* [ACE for Developers](https://www.ibm.com/docs/en/app-connect/12.0?topic=enterprise-download-ace-developer-edition-get-started)
+* [podman](https://podman.io/getting-started/installation)
+
+Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.10.x and at least 80 vCPUs, i.e. 5 worker nodes 16 vCPUs each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster.
 
 Based on where you have deployed your OCP cluster you will need to set up an environment vairiabe to use the proper `storage classes` when deploying the instances. The two option available at the moment are ROKS and ODF, so use one of the following commnands to set the environment variable to match your environment:
 
@@ -433,7 +436,7 @@ scripts/11-apic-publish-apis.sh
 
 Note the script will also enable the `Developer Portal` in the `Sandbox` catalog and it will create a second catalog called `Demo` with its corresponding `Developer Portal`. You will need to reset the password for the `admin` user in both catalogs once you receive the corresponding emails in your `mailtrap` inbox.
 
-Additionally, the script will create a `Consumer Organization` called *AppDev* and the assocoated user that you can use from the `Developer Portal` is *andre* with the password you defined in the environment variable *APPDEV_PWD*; and it also includes an `App` called *CP4I Demo App* that we will use with the `AsyncAPI`.  
+Additionally, the script will create a `Consumer Organization` called *AppDev* and the assocoated user that you can use from the `Developer Portal` is *andre* with the password you defined in the environment variable *APPDEV_PWD*; and it also includes two `Apps` called *CP4I Dflt App* and *CP4I Prem App* tht will be used with the Rest API and another `App` called *CP4I Demo App* that we will use with the `AsyncAPI`.  
 
 Since the demo scenario uses Event Streams we will need to create few additional *Configurations*, including a Policy, the Credentials (SetDBParms)  and a TrustStore since we are using a secure connection based on SCRAM to connect to Event Streams. To do so you can use the following scripts 
 
@@ -443,15 +446,40 @@ scripts/13-ace-config-setdbparms-es-scram.sh
 scripts/14-ace-config-truststore-es.sh
 ```
 
-Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario. To do so use the following scripts and commands
+Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario, including a `User Defined Policicy` and those needed to integrate with the *mailtrap* server. To do so use the following scripts and commands
 
 ```
 oc apply -f instances/2022.2/common/13-ace-is-mqfwd-event-trace-instance.yaml
 oc apply -f instances/2022.2/common/14-ace-is-mock-backend-instance.yaml
-scripts/18-ace-config-policy-udp.sh
-scripts/19-ace-config-policy-email.sh
-scripts/20-ace-config-setdbparms-email.sh
-oc apply -f instances/2022.2/common/15-ace-is-kafka-email-trace-instance.yaml
+scripts/15-ace-config-policy-udp.sh
+scripts/16-ace-config-policy-email.sh
+scripts/17-ace-config-setdbparms-email.sh
+```
+
+The last micro-integration involves a kafka consumer node to demonstrate event notification associated with a basic *Event Driven Architecture* scenario. In this case you have two options, connect to *Event Streams* directly or use the *Event Gateway* instead.
+
+If your demonstration wants to highlight *Event Endpoint Management* it is better if you use the *Event Gateway* even though it requires some extra work which is described below, otherwise just deploy the last micro-integration that is already configured to use Event Streams running the following command and skip the extra configuration and go straight to confirming the *Integration Servers* have been deployed successfully.
+
+```
+oc apply -f instances/2022.2/common/15a-ace-is-kafka-email-trace-instance.yaml
+```
+
+First you need to create the subscription to authorize the `CP4I Demo App` to use the AsyncAPI with the *Default Plan*. You have to do this step manually in the *Developer Portal*.
+
+Then we need to create an ACE custom image using the *bake* approach to inject the *client id* from the asyncapi into the integration flow we got from the previous step. To do so run the following commands
+
+```
+ASYNCAPI_CID=<asyncapi-cid>
+scripts/18-ace-bake-eem-image.sh
+```
+
+Now we can procede to deploy the required configurations and the corresponding integration server instance. To do so run the following commands
+
+```
+scripts/19-ace-config-policy-eem.sh
+scripts/20-ace-config-setdbparms-eem.sh
+scripts/21-ace-config-truststore-eem.sh
+oc apply -f instances/2022.2/common/15b-ace-is-kafka-email-trace-instance.yaml
 ```
 
 To confirm the Integration Servers have been deployed successfully you can use this command again:
@@ -473,7 +501,7 @@ jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   fals
 jgr-mqfwd-event            12.0.6.0-r1-lts   1          1                   false          Ready    3m59s
 ```
 
-To complete the demonstration from the API Management angle you will need to create a Consumer Organization from the Developer Portal that we deployed before and then create a couple of Apps to register to each one of the Plans we created to show both paths in the API Gateway from the Developer Portal, but for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
+To complete the demonstration from the API Management angle you will need to create the corresponding subscriptions from the Developer Portal to the plans associated with the products we published in previous steps. But for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
 
 In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are not part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands:
 
@@ -485,11 +513,12 @@ oc apply -f instances/2022.2/common/18-ace-is-aceivt-instance.yaml
 
 The last one in particular can be used to explain two concepts:
 
-* `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but this instance uses *Bake*. You can check the files in the *extra* folder to see how the image was built.
-* The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
+1. `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but this instance uses *Bake* to build the custom image. You can check the `DockerFile` in the *extras* folder to understand how I built the image. Note in this case I'm using [Quay](https://quay.io/) as the external image repository.
+
+2. The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 
 ```
-oc apply -f resources/06-ace-hpa-demo.yaml
+oc apply -f resources/08-ace-hpa-demo.yaml
 ```
 
 At this point your CP4I demo environment is ready to be use. 

@@ -1,5 +1,5 @@
 #!/bin/sh
-echo "Building MQ Policy Configuration"
+echo "Building ES Policy Configuration"
 ###################
 # INPUT VARIABLES #
 ###################

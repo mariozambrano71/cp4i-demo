@@ -4,9 +4,9 @@ metadata:
   name: ibm-integration-operations-dashboard-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-operations-dashboard-2.6.3-linux-amd64
+  displayName: ibm-integration-operations-dashboard-2.6.5-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-operations-dashboard-catalog@sha256:8ec23150ce0a7829a3166542337f5748227514a3588d7c904418a54d43a15ed1
+  image: icr.io/cpopen/ibm-integration-operations-dashboard-catalog@sha256:12e7be1060f015286a5b3e16054d08e09068d02fb16a95f03f581a9ce82b3ebe
   sourceType: grpc
   updateStrategy:
     registryPoll:

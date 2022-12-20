@@ -1,8 +1,8 @@
 {
     "type": "consumer_org",
     "api_version": "2.0.0",
-    "name": "DevOrg",
-    "title": "DevOrg",
+    "name": "${ORG_NAME}",
+    "title": "${ORG_NAME}",
     "summary": "Andre Apic",
     "state": "enabled",
     "owner_url": "${OWNER_URL}",
