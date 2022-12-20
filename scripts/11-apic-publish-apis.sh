@@ -51,12 +51,13 @@ INVOKE_URL_VAL3='$(premium-url)$(my-path)' \
 ref='$ref' \
 sh > resources/jgrmqapi_1.2.0.yaml
 # AsyncAPI
+echo $GUUID > 
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-asyncapi.yaml ;) | \
 ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
 ES_USER_ID=${ES_USER_ID} \
 ES_USER_PWD=${ES_USER_PWD} \
 ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
-GUUID=${GUUID} \
+GUUID=${GUUID} \ asyncapi-guuid.txt
 BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
 sh > resources/jgrasyncapi_1.0.0.yaml
 echo "Publishing APIs and Products in Draft mode..."
