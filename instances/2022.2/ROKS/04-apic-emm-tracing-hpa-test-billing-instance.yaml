@@ -4,7 +4,7 @@ metadata:
   labels:
     app.kubernetes.io/instance: apiconnect
     app.kubernetes.io/managed-by: ibm-apiconnect
-    app.kubernetes.io/name: apiconnect-minimum
+    app.kubernetes.io/name: apiconnect-small
   name: apim-demo
   namespace: tools
 spec:
@@ -12,9 +12,9 @@ spec:
     accept: true
     use: nonproduction
     metric: VIRTUAL_PROCESSOR_CORE
-    license: L-RJON-CEBLEH
+    license: L-GVEN-GFUPVE
   profile: n1xc7.m48
-  version: 10.0.5.1
+  version: 10.0.5.2
   storageClassName: ibmc-block-gold
   endpointTypes:
     - APIs
@@ -29,9 +29,9 @@ spec:
       enabled: true
       odTracingNamespace: tools
       imageAgent: >-
-        cp.icr.io/cp/icp4i/od/icp4i-od-agent:2.6.3-amd64@sha256:0740ccc4895e444afe7eb0486af8d4e3c6c5acf855387fe77a5e00fc5bd53ffd
+        cp.icr.io/cp/icp4i/od/icp4i-od-agent:2.6.6-amd64@sha256:c1d4c1af871e3acf03c58f3cc84e81bd605de6f03ceef94ec9d891694cc14037
       imageCollector: >-
-        cp.icr.io/cp/icp4i/od/icp4i-od-collector:2.6.3-amd64@sha256:639dc27e1174c85d8817dbcfa7a075c835e061dc3812ce63eec488409939abd7
+        cp.icr.io/cp/icp4i/od/icp4i-od-collector:2.6.6-amd64@sha256:c32850f264246937450415843e90da2fa222e53cc3b32897b6be0f5cc3d874b2
       odTracingDataHostname: od-store-od.tools.svc
       odTracingRegistrationHostname: icp4i-od.tools.svc
     podAutoScaling:

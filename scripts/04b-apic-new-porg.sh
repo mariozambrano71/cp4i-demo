@@ -5,11 +5,11 @@ echo "Creating new Provider Organization..."
 ###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
-PORG_NAME='cp4i-demo-org'
-PORG_TITLE='CP4I Demo Provider Org'
 ######################
 # SET APIC VARIABLES #
 ######################
+PORG_NAME='cp4i-demo-org'
+PORG_TITLE='CP4I Demo Provider Org'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'

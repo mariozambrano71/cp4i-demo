@@ -1,4 +1,4 @@
-FROM cp.icr.io/cp/appc/ace-server-prod:12.0.6.0-r1-lts
+FROM cp.icr.io/cp/appc/ace-server-prod:12.0.6.0-r2-lts
 
 USER root
 

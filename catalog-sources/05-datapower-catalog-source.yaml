@@ -4,9 +4,9 @@ metadata:
   name: ibm-datapower-operator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-datapower-operator-1.6.4-linux-amd64
+  displayName: ibm-datapower-operator-1.6.5-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/datapower-operator-catalog@sha256:aa1872bcebcc9912823821ff34376fddd016e2bcdd76e0298b51c3187669169f
+  image: icr.io/cpopen/datapower-operator-catalog@sha256:244827e90e194fc92e0d60d5da7ec434d2711139ea1392f816a05bde83da386a
   sourceType: grpc
   updateStrategy:
     registryPoll:

@@ -2,7 +2,7 @@
 
 This document describes multiple use cases that highlight the multi-style integration patterns needed by an Integration Specialist to implement a digital transformation initiative that showcase the value Cloud Pak for Integration can provide.
 
-In this case a customer has a system of record that has used for many years which ws designed to work with MQ to process requirements, and now they want to extend the application to expose an API in a asecure way as part of their mobile app.
+In this case a customer has a system of record that has used for many years which was designed to work with MQ to process requirements, and now they want to extend the application to expose an API in a asecure way as part of their mobile app.
 
 But the requirement doesn't end there, they are also implementing a new CRM system as a Service and they want to keep both systems in sync without having to modify the original system of record.
 
@@ -192,7 +192,13 @@ NAME             REPLICAS   VERSION      READY   LASTUPDATE   AGE
 cp4i-navigator   3          2022.2.1-3   True    33s          43m
 ```
 
-Now that Platform UI is ready you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
+The rest of the activities are executed from the *cli* but if you want to access the Platform UI to track the progress you can use the following script to get the URL and credentials.
+
+```
+scripts/02-cp4i-access-info.sh
+```
+
+Once the Platform UI is up and running you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
 
 ```
 oc apply -f instances/2022.2/${OCP_TYPE}/02-asset-repo-ai-instance.yaml
@@ -252,7 +258,7 @@ oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-ca
 And then run the following script to complete the registration
 
 ```
-scripts/02-od-registration-apic.sh
+scripts/03-od-registration-apic.sh
 ```
 
 Check the progress using the commands mentioned above. After sometime you will see the API Gateway in `Running` state as shown below.
@@ -274,8 +280,8 @@ apim-demo   9/9     Ready    10.0.5.1   10.0.5.1-2248        69m
 ```
 export MAILTRAP_USER=<my-mailtrap-user>
 export MAILTRAP_PWD=<my-mailtrap-pwd>
-scripts/03-apic-initial-config.sh
-scripts/04-apic-new-porg.sh
+scripts/04a-apic-initial-config.sh
+scripts/04b-apic-new-porg.sh
 ```
 
 Note: At the time of writting the APIC Operatir only supports DP v10.5.0.1, so will see a message saying that there is a newer version available for DP. You can ignore the message it won;t affect the demo.
@@ -343,7 +349,7 @@ At this point once the auxiliary App Connect capabilities have been deployed we 
 In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note it will include a trust store to be used by the MQ Explorer that you will need to install separately, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
 
 ```
-scripts/06-mq-pre-config.sh
+scripts/06a-mq-pre-config.sh
 ```
 
 We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
@@ -378,7 +384,7 @@ qmgr-demo   Running
 Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation and you should have updated the pre configuration script to create the corresponding certificates, otherwise you can skip this step, it won't affect the rest of the demo.
 
 ```
-scripts/07-mq-post-config.sh
+scripts/06b-mq-post-config.sh
 ```
 
 Now we can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
@@ -388,19 +394,19 @@ For automation purposes we are going to deploy BAR files directly. They are loca
 Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
 
 ```
-scripts/08-ace-config-barauth-github.sh
+scripts/07-ace-config-barauth-github.sh
 ```
 
 Followed by the corresponding MQ Policy and Designer SalesForce account to allow the integrations to connect to the queue manager we deployed before as well as SalesForce. You can use the following scripts
 
 ```
-scripts/09-ace-config-policy-mq.sh
+scripts/08-ace-config-policy-mq.sh
 export SF_USER=<my-sf-user>
 export SF_PWD=<my-sf-pwd>
 export SF_CLIENT_ID=<my-sf-client-id>
 export SF_CLIENT_SECRET=<my-sf-client-secret>
 export SF_LOGIN_URL=<my-sf-login-url>
-scripts/10-ace-config-accounts-sf.sh
+scripts/09-ace-config-accounts-sf.sh
 ```
 
 Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
@@ -430,20 +436,23 @@ jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   fals
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following commands:
 
 ```
+scripts/10a-apic-create-apis-draft.sh
+scripts/10b-apic-config-catalogs-publish-apis.sh
 export APPDEV_PWD=<my-user-pwd>
-scripts/11-apic-publish-apis.sh
+scripts/10c-apic-new-consumer-org.sh
+scripts/10d-apic-create-apps-subscription.sh
 ```
 
-Note the script will also enable the `Developer Portal` in the `Sandbox` catalog and it will create a second catalog called `Demo` with its corresponding `Developer Portal`. You will need to reset the password for the `admin` user in both catalogs once you receive the corresponding emails in your `mailtrap` inbox.
+Note the second script will also enable the `Developer Portal` in the `Sandbox` catalog and it will create a second catalog called `Demo` with its corresponding `Developer Portal`. You will need to reset the password for the `admin` user in both catalogs once you receive the corresponding emails in your `mailtrap` inbox.
 
-Additionally, the script will create a `Consumer Organization` called *AppDev* and the assocoated user that you can use from the `Developer Portal` is *andre* with the password you defined in the environment variable *APPDEV_PWD*; and it also includes two `Apps` called *CP4I Dflt App* and *CP4I Prem App* tht will be used with the Rest API and another `App` called *CP4I Demo App* that we will use with the `AsyncAPI`.  
+Additionally, the third script will create a `Consumer Organization` called *AppDev* and the associated user that you can use from the `Developer Portal`. The user is *andre* with the password you defined in the environment variable *APPDEV_PWD*. The fourth script will create  two `Apps` called *CP4I Dflt App* and *CP4I Prem App* tht will be used with the Rest API and another `App` called *CP4I Demo App* that we will use with the `AsyncAPI` and this will have the corresponding subscription.  
 
 Since the demo scenario uses Event Streams we will need to create few additional *Configurations*, including a Policy, the Credentials (SetDBParms)  and a TrustStore since we are using a secure connection based on SCRAM to connect to Event Streams. To do so you can use the following scripts 
 
 ```
-scripts/12-ace-config-policy-es-scram.sh
-scripts/13-ace-config-setdbparms-es-scram.sh
-scripts/14-ace-config-truststore-es.sh
+scripts/11-ace-config-policy-es-scram.sh
+scripts/12-ace-config-setdbparms-es-scram.sh
+scripts/13-ace-config-truststore-es.sh
 ```
 
 Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario, including a `User Defined Policicy` and those needed to integrate with the *mailtrap* server. To do so use the following scripts and commands
@@ -451,9 +460,9 @@ Now we'll deploy the rest of the micro-integrations and the required *Configurat
 ```
 oc apply -f instances/2022.2/common/13-ace-is-mqfwd-event-trace-instance.yaml
 oc apply -f instances/2022.2/common/14-ace-is-mock-backend-instance.yaml
-scripts/15-ace-config-policy-udp.sh
-scripts/16-ace-config-policy-email.sh
-scripts/17-ace-config-setdbparms-email.sh
+scripts/14-ace-config-policy-udp.sh
+scripts/15-ace-config-policy-email.sh
+scripts/16-ace-config-setdbparms-email.sh
 ```
 
 The last micro-integration involves a kafka consumer node to demonstrate event notification associated with a basic *Event Driven Architecture* scenario. In this case you have two options, connect to *Event Streams* directly or use the *Event Gateway* instead.
@@ -466,19 +475,18 @@ oc apply -f instances/2022.2/common/15a-ace-is-kafka-email-trace-instance.yaml
 
 First you need to create the subscription to authorize the `CP4I Demo App` to use the AsyncAPI with the *Default Plan*. You have to do this step manually in the *Developer Portal*.
 
-Then we need to create an ACE custom image using the *bake* approach to inject the *client id* from the asyncapi into the integration flow we got from the previous step. To do so run the following commands
+Then we need to create an ACE custom image using the *bake* approach to inject the *client id* from the asyncapi into the integration flow we got from the previous step. To do so run the following command
 
 ```
-ASYNCAPI_CID=<asyncapi-cid>
-scripts/18-ace-bake-eem-image.sh
+scripts/17-ace-bake-eem-image.sh
 ```
 
 Now we can procede to deploy the required configurations and the corresponding integration server instance. To do so run the following commands
 
 ```
-scripts/19-ace-config-policy-eem.sh
-scripts/20-ace-config-setdbparms-eem.sh
-scripts/21-ace-config-truststore-eem.sh
+scripts/18-ace-config-policy-eem.sh
+scripts/19-ace-config-setdbparms-eem.sh
+scripts/20-ace-config-truststore-eem.sh
 oc apply -f instances/2022.2/common/15b-ace-is-kafka-email-trace-instance.yaml
 ```
 
@@ -513,7 +521,7 @@ oc apply -f instances/2022.2/common/18-ace-is-aceivt-instance.yaml
 
 The last one in particular can be used to explain two concepts:
 
-1. `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but this instance uses *Bake* to build the custom image. You can check the `DockerFile` in the *extras* folder to understand how I built the image. Note in this case I'm using [Quay](https://quay.io/) as the external image repository.
+1. `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but this instance uses *Bake* to build the custom image using a specific ACEcc version. You can check the `DockerFile` in the *extras* folder to understand how I built the image. Note in this case I'm using [Quay](https://quay.io/) as the external image repository.
 
 2. The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 
@@ -521,7 +529,7 @@ The last one in particular can be used to explain two concepts:
 oc apply -f resources/08-ace-hpa-demo.yaml
 ```
 
-At this point your CP4I demo environment is ready to be use. 
+At this point your CP4I demo environment is ready to be used. 
 
 ## Developer Experience
 

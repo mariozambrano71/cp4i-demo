@@ -1,0 +1,85 @@
+#!/bin/sh
+# This script requires the oc command being installed in your environment
+# And before running the script you need to set an environment variable call "APPDEV_PWD" with the user password, i.e. using this command: "export APPDEV_PWD=my-pwd"
+echo "Configuring Catalogs..."
+###################
+# INPUT VARIABLES #
+###################
+APIC_INST_NAME='apim-demo'
+APIC_NAMESPACE='tools'
+APIC_ORG='cp4i-demo-org'
+######################
+# SET APIC VARIABLES #
+######################
+APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
+APIC_CATALOG='sandbox'
+APIC_PORTAL_TYPE='drupal'
+CATALOG_NAME="demo"
+CATALOG_TITLE="Demo"
+CATALOG_SUMMARY="Demo Catalog"
+#################
+# LOGIN TO APIC #
+#################
+echo "Login to APIC with CP4I Admin User using SSO..."
+apic login --server $APIC_MGMT_SERVER --sso --context provider
+###########################################
+# UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
+###########################################
+echo "Getting Portal URL..."
+APIC_PORTAL_URL=$(apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG | awk '{print $4}')
+echo $APIC_PORTAL_URL
+echo "Getting Sandbox Catalog Settings..."
+apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
+echo "Updating Catalog Settings File..."
+jq  --arg PORTAL_URL $APIC_PORTAL_URL \
+    --arg APIC_PORTAL_TYPE $APIC_PORTAL_TYPE \
+        '.portal.type=$APIC_PORTAL_TYPE |
+        .portal.portal_service_url=$PORTAL_URL |
+        del(.created_at, .updated_at)' \
+        catalog-setting.json > catalog-setting-sandbox.json
+echo "Enabling Portal in Catalog Sandbox..."
+apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-sandbox.json
+#########################################
+# CREATE DEMO CATALOG AND ENABLE PORTAL #
+#########################################
+apic catalogs:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json $APIC_CATALOG
+jq  --arg CATALOG_NAME $CATALOG_NAME \
+    --arg CATALOG_TITLE $CATALOG_TITLE \
+    --arg CATALOG_SUMMARY "$CATALOG_SUMMARY" \
+        '.name=$CATALOG_NAME |
+        .title=$CATALOG_TITLE |
+        .summary=$CATALOG_SUMMARY |
+        del(.id, .created_at, .updated_at, .url)' \
+        sandbox.json > demo.json
+echo "Creating Demo Catalog..."
+CATALOG_URL=$(apic catalogs:create --server $APIC_MGMT_SERVER --org $APIC_ORG demo.json | awk '{print $2}')
+echo "Getting Demo Catalog Settings..."
+rm -f catalog-setting.json
+apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
+echo "Updating Catalog Settings File..."
+jq  --arg PORTAL_URL $APIC_PORTAL_URL \
+    --arg APIC_PORTAL_TYPE $APIC_PORTAL_TYPE \
+        '.portal.type=$APIC_PORTAL_TYPE |
+        .portal.portal_service_url=$PORTAL_URL |
+        del(.created_at, .updated_at)' \
+        catalog-setting.json > catalog-setting-demo.json
+echo "Enabling Portal in Catalog Demo..."
+apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME catalog-setting-demo.json
+####################################
+# PUBLISH PRODUCTS TO DEMO CATALOG #
+####################################
+echo "Publishing Products in Demo Catalog..."
+apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
+apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
+apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
+#######################################
+echo "Cleaning up temp files..." 
+rm -f catalog-setting.json
+rm -f catalog-setting-sandbox.json
+rm -f catalog-setting-demo.json
+rm -f sandbox.json
+rm -f demo.json
+rm -f resources/jgrmqapi_1.2.0.yaml
+rm -f resources/jgrasyncapi_1.0.0.yaml
+rm -f artifacts/jgrasyncapi-product_1.0.0.json
+echo "Catalogs have been configured"    

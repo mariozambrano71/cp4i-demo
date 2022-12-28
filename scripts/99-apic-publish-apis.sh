@@ -51,20 +51,18 @@ INVOKE_URL_VAL3='$(premium-url)$(my-path)' \
 ref='$ref' \
 sh > resources/jgrmqapi_1.2.0.yaml
 # AsyncAPI
-echo $GUUID > 
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-asyncapi.yaml ;) | \
 ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
 ES_USER_ID=${ES_USER_ID} \
 ES_USER_PWD=${ES_USER_PWD} \
 ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
-GUUID=${GUUID} \ asyncapi-guuid.txt
+GUUID=${GUUID} \
 BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
 sh > resources/jgrasyncapi_1.0.0.yaml
 echo "Publishing APIs and Products in Draft mode..."
-apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/jgrmqapi_1.2.0.yaml
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/05-jgr-mqapi-product.yaml
-apic draft-apis:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/jgrasyncapi_1.0.0.yaml | awk -F"/" '{print $NF}' > artifacts/asyncapi-cid.txt
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/06-jgr-asyncapi-product.yaml
+apic draft-apis:get --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG jgrasyncapi:1.0.0
 ###########################################
 # UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
 ###########################################
@@ -152,7 +150,8 @@ CATALOG_URL=${CATALOG_URL} \
 CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
 sh > demo-app.json
 echo "Creating Demo App for Consumer Org in Catalog Demo..."
-APP_URL=$(apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME demo-app.json | awk '{print $3}')
+apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME demo-app.json
+APP_URL=$(jq -r '.url' "artifacts/CP4I-Demo-App.json")
 # Dflt App
 ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
 APP_NAME='CP4I-Dflt-App' \
@@ -203,6 +202,7 @@ rm -f consumer-org.json
 rm -f demo-app.json
 rm -f dflt-app.json
 rm -f prem-app.json
+rm -f subscription.json
 rm -f password
 rm -f ca.crt
 echo "APIs have been published and Portal enabled"    

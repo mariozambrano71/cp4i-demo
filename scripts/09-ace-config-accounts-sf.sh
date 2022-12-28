@@ -1,12 +1,22 @@
 #!/bin/sh
 # Before running the script you need to set up the following environment variables related to your SF account:
 # "SF_USER", "SF_PWD", "SF_CLIENT_ID", "SF_CLIENT_SECRET", "SF_LOGIN_URL" using these commands: 
-# "export SF_ACCOUNT_NAME=sf-account-name-used-in-designer"
 # "export SF_USER=my-sf-user-id"
 # "export SF_PWD=my-sf-password"
 # "export SF_CLIENT_ID=my-sf-client-id"
 # "export SF_CLIENT_SECRET=my-sf-client-secret"
 # "export SF_LOGIN_URL=my-sf-login-url"
+if [ -z "$SF_USER" ]; then echo "SF_USER not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$SF_PWD" ]; then echo "SF_PWD not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$SF_CLIENT_ID" ]; then echo "SF_CLIENT_ID not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$SF_CLIENT_SECRET" ]; then echo "SF_CLIENT_SECRET not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$SF_LOGIN_URL" ]; then echo "SF_LOGIN_URL not set, it must be provided on the command line."; exit 1; fi;
+echo "SF_USER is set to" $SF_USER
+echo "SF_PWD is set to" $SF_PWD
+echo "SF_CLIENT_ID is set to" $SF_CLIENT_ID
+echo "SF_CLIENT_SECRET is set to" $SF_CLIENT_SECRET
+echo "SF_LOGIN_URL is set to" $SF_LOGIN_URL
+read -p "Press <Enter> to execute script..."
 echo "Building Account Configuration for SalesForce"
 ###################
 # INPUT VARIABLES #
