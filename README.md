@@ -192,6 +192,14 @@ NAME             REPLICAS   VERSION      READY   LASTUPDATE   AGE
 cp4i-navigator   3          2022.2.1-3   True    33s          43m
 ```
 
+If you prefer, you can use the following script to track the progress and you will receive an email into your `mailtrap` inbox confirming the deployment has completed
+
+```
+export MAILTRAP_USER=<my-mailtrap-user>
+export MAILTRAP_PWD=<my-mailtrap-pwd>
+scripts/00-cp4i-platform-navigator-progress.sh
+```
+
 The rest of the activities are executed from the *cli* but if you want to access the Platform UI to track the progress you can use the following script to get the URL and credentials.
 
 ```
@@ -224,6 +232,13 @@ NAME         PHASE   AGE   RESOLVEDVERSION   REPLICAS   CUSTOMIMAGES   READY
 od-tracing   Ready   13m   2022.2.1-3-lts    0          false
 ```
 
+If you prefer you can use the following commands to track the progress of each capability:
+
+```
+scripts/00-cp4i-asset-repo-progress.sh
+scripts/00-cp4i-operations-dashboard-progress.sh
+```
+
 Now you can go ahead and deploy API Connect using the following command:
 
 ```
@@ -249,7 +264,13 @@ oc get apiconnectcluster -n tools
 apim-demo-gw   1/2     Pending   10.0.5.1                        8m23s
  ```
  
- Once you get the previous response execute the following command to create a secret template:
+ Alternative you can use the following command to track the progress until the API Gateway is ready to be configured with Operations Dashboard:
+
+ ```
+ scripts/00-cp4i-apic-progress-1.sh
+ ```
+
+ Once you get the previous response or you get the email notification execute the following command to create a secret template:
 
 ```
 oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
@@ -275,16 +296,20 @@ NAME        READY   STATUS   VERSION    RECONCILED VERSION   AGE
 apim-demo   9/9     Ready    10.0.5.1   10.0.5.1-2248        69m
 ```
 
+If you prefer you can use the following command to track the progress:
+
+```
+scripts/00-cp4i-apic-progress-2.sh
+```
+
  Once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
 
 ```
-export MAILTRAP_USER=<my-mailtrap-user>
-export MAILTRAP_PWD=<my-mailtrap-pwd>
 scripts/04a-apic-initial-config.sh
 scripts/04b-apic-new-porg.sh
 ```
 
-Note: At the time of writting the APIC Operatir only supports DP v10.5.0.1, so will see a message saying that there is a newer version available for DP. You can ignore the message it won;t affect the demo.
+Note: At the time of writting the APIC Operatir only supports DP v10.5.0.2, so you will see a message saying that there is a newer version available for DP. You can ignore the message it won't affect the demo.
 
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
 
@@ -303,6 +328,12 @@ After few minutes you will get a message like this:
 ```
 NAME      STATUS
 es-demo   Ready
+```
+
+You can also use the following command to track the deployment progress.
+
+```
+scripts/00-cp4i-event-streams-progress.sh
 ```
 
 Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following script:
@@ -344,6 +375,14 @@ NAME              RESOLVEDVERSION   URL                                         
 ace-designer-ai   12.0.6.0-r1-lts   https://cpd-tools.itzroks-270007kcnp-k0rbj2-6ccd7f378ae819553d37d5f2ee142bd6-0000.us-east.containers.appdomain.cloud/integration/design/integrations/tools/ace-designer-ai/   false          Ready    6m9s
 ```
 
+If you prefer you can use the following commands to track the progress of each capability:
+
+```
+scripts/00-cp4i-ace-dashboard-progress.sh
+scripts/00-cp4i-ace-switch-server-progress.sh
+scripts/00-cp4i-ace-designer-progress.sh
+```
+
 At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer. We will start creating the Queue Manager instance.
 
 In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note it will include a trust store to be used by the MQ Explorer that you will need to install separately, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
@@ -379,6 +418,12 @@ After a few miutes you should get the following response with phase in `Running`
 ```
 NAME        PHASE
 qmgr-demo   Running
+```
+
+You can also use the following command to track the progress:
+
+```
+scripts/00-cp4i-qmgr-progress.sh
 ```
 
 Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation and you should have updated the pre configuration script to create the corresponding certificates, otherwise you can skip this step, it won't affect the rest of the demo.

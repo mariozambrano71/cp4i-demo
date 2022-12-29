@@ -22,7 +22,7 @@ source '/Applications/IBM App Connect Enterprise.app/Contents/mqsi/server/bin/mq
 ibmint apply overrides 'eemOverridesFile' --input-bar-file 'resources/07-jgr-cp4i-kafka2mail.bar' --output-bar-file 'jgr-cp4i-kafka2mail.bar'
 #
 oc patch configs.imageregistry.operator.openshift.io/cluster --patch '{"spec":{"defaultRoute":true}}' --type=merge
-sleep 20
+sleep 10
 HOST=$(oc get route default-route -n openshift-image-registry --template='{{ .spec.host }}')
 podman login cp.icr.io -u cp -p $ENT_KEY
 podman pull cp.icr.io/cp/appc/ace-server-prod@sha256:1f8e0d52d5ffb68232c9b6aa361bd1abe6617ef290469c3d99a0a67fc2cdc1bd
