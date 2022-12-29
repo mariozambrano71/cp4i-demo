@@ -8,8 +8,10 @@ if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided 
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
-if [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $3}') != "Ready" ]
+if [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $3}') = "Ready" ]
 then
+echo "API Connect is Ready."
+else
 while [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $2}') != "6/9" ]
 do
 echo "Checking status..."
@@ -22,7 +24,6 @@ echo "Checking status..."
 echo "Sleeping for one minute..."
 sleep 60
 done
-fi
 echo "API Connect is Ready for OD Configuration."
 curl --ssl-reqd \
 --url "smtp://smtp.mailtrap.io:2525" \
@@ -50,3 +51,4 @@ Good luck!
 --boundary-string
 EOF
 echo "Done!"
+fi
