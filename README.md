@@ -34,13 +34,11 @@ To use this guide you will need to clone this repo to your workstation alongside
 Additionally you will need to have installed the following tools in your workstation:
 
 * [oc cli](https://docs.openshift.com/container-platform/4.8/cli_reference/openshift_cli/getting-started-cli.html)
-* [cloudctl cli](https://www.ibm.com/docs/en/cloud-paks/cp-integration/2021.4?topic=SSGT7J_21.4/cloudctl/3.x.x/install_cli.html)
 * zip
 * keytool
 * openssl
 * [jq](https://stedolan.github.io/jq/)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
-* [es cli](https://ibm.github.io/event-streams/installing/post-installation/)
 
 Note some of the tools will be available after you deploy an instance of the capability you are workimng on. And you also need an account in the folllowing email service to configure APIC:
 
@@ -59,6 +57,12 @@ Based on where you have deployed your OCP cluster you will need to set up an env
 export OCP_TYPE=ROKS
 or 
 export OCP_TYPE=ODF
+```
+
+Before you start you can check you have the tools used by this repo running the following script:
+
+```
+scripts/00-cp4i-prereq-vaidation.sh
 ```
 
 We'll follow the GitOps framework in the installation process, so you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
@@ -336,10 +340,10 @@ You can also use the following command to track the deployment progress.
 scripts/00-cp4i-event-streams-progress.sh
 ```
 
-Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following script:
+Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following command:
 
 ```
-scripts/05-es-initial-config.sh
+oc apply -f resources/99-es-initial-config.yaml
 ```
 
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands:

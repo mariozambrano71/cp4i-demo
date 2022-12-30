@@ -8,7 +8,7 @@ if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided 
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
-while [ $(oc get dashboard --no-headers -n tools | awk '{print $5}') != "Ready" ]
+while [ "$(oc get dashboard --no-headers -n tools | awk '{print $5}')" != "Ready" ]
 do
 echo "Checking status..."
 echo "Sleeping for two minute..."
