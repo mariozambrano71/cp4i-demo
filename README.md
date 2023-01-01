@@ -75,7 +75,7 @@ scripts/01-cp4i-ns-key-config.sh
 Then we will continue with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
-oc apply -f resources/00-cp4i-catalog-sources.yaml
+oc apply -f catalog-sources/2022.2/00-cp4i-catalog-sources.yaml
 ```
 
 Validate the catalog sources have been added successfully using the following command:
@@ -174,7 +174,7 @@ Once you have verified all the operators have been installed we will work on the
 you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
-oc apply -f resources/01-monitoring-config.yaml
+oc apply -f resources/00-monitoring-config.yaml
 ```
 
 The first service we will create is the Platform UI instance. You can use the following command which also installs the License Service:
@@ -343,7 +343,7 @@ scripts/00-cp4i-event-streams-progress.sh
 Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following command:
 
 ```
-oc apply -f resources/99-es-initial-config.yaml
+oc apply -f resources/01-es-initial-config.yaml
 ```
 
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands:

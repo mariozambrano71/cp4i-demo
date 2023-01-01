@@ -8,12 +8,80 @@ if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided 
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
-while [ $(oc get eventstreams --no-headers -n tools | awk '{print $2}') != "Ready" ]
+i=0
+while [ -z $(oc get eventstreams --no-headers -n tools | awk '{print $2}') ] && [ $i -lt 15 ]
 do
-echo "Checking status..."
+echo "Checking status... " $i
 echo "Sleeping for two minute..."
 sleep 120
+let "i++"
 done
+if [ -z $(oc get eventstreams --no-headers -n tools | awk '{print $2}') ] 
+then
+echo "Something is wrong!"
+curl --ssl-reqd \
+--url "smtp://smtp.mailtrap.io:2525" \
+--user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+--mail-from cp4i-admin@ibm.com \
+--mail-rcpt cp4i-user@ibm.com \
+--upload-file - <<EOF
+From: CP4I Admin <cp4i-admin@ibm.com>
+To: Mailtrap Inbox <cp4i-user@ibm.com>
+Subject: Event Streams hasn't been deployed yet!
+Content-Type: multipart/alternative; boundary="boundary-string"
+
+--boundary-string
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+Content-Disposition: inline
+
+Something is wrong!
+
+Inspect the Event Streams status.
+Take corrective actions to complete the deployment.
+
+Good luck! 
+
+--boundary-string
+EOF
+else
+i=0
+while [ $(oc get eventstreams --no-headers -n tools | awk '{print $2}') != "Ready" ] && [ $i -lt 15 ]
+do
+echo "Checking status... " $i
+echo "Sleeping for two minute..."
+sleep 120
+let "i++"
+done
+if [ $(oc get eventstreams --no-headers -n tools | awk '{print $2}') != "Ready" ]
+then
+echo "Something is wrong!"
+curl --ssl-reqd \
+--url "smtp://smtp.mailtrap.io:2525" \
+--user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+--mail-from cp4i-admin@ibm.com \
+--mail-rcpt cp4i-user@ibm.com \
+--upload-file - <<EOF
+From: CP4I Admin <cp4i-admin@ibm.com>
+To: Mailtrap Inbox <cp4i-user@ibm.com>
+Subject: Event Streams hasn't been deployed yet!
+Content-Type: multipart/alternative; boundary="boundary-string"
+
+--boundary-string
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+Content-Disposition: inline
+
+Something is wrong!
+
+Inspect the Event Streams status.
+Take corrective actions to complete the deployment.
+
+Good luck! 
+
+--boundary-string
+EOF
+else
 echo "Event Streams is Ready."
 curl --ssl-reqd \
 --url "smtp://smtp.mailtrap.io:2525" \
@@ -40,4 +108,6 @@ Good luck!
 
 --boundary-string
 EOF
+fi
+fi
 echo "Done!"
