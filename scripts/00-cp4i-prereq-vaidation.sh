@@ -9,6 +9,7 @@ if [ ! command -v awk &> /dev/null ]; then echo "awk could not be found"; exit 1
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 echo "The minimum Pre-requisites are met to use this repo."
 if [ ! command -v podman &> /dev/null ]; then echo "podman could not be found"; exit 1; fi;
+if [ ! command -v runmqakm &> /dev/null ]; then echo "runmqakm could not be found"; exit 1; fi;
 echo "The optional pre-requisites are met as well, you can use the EEM section if you want to."
 if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
 echo "OCP_TYPE has been set to " $OCP_TYPE
