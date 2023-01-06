@@ -61,6 +61,14 @@ or
 export OCP_TYPE=ODF
 ```
 
+To select which version you want to deploy set up the correspponding environment variable. The options available are the latest LTS and CD versions, so use one of the following commands:
+
+```
+export CP4I_VER=2022.2
+or
+export CP4I_VER=2022.4
+```
+
 Before you start you can check you have the tools used by this repo running the following script:
 
 ```
@@ -77,7 +85,7 @@ scripts/01-cp4i-ns-key-config.sh
 Then we will continue with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
 
 ```
-oc apply -f catalog-sources/2022.2/00-cp4i-catalog-sources.yaml
+oc apply -f catalog-sources/${CP4I_VER}/00-cp4i-catalog-sources.yaml
 ```
 
 Validate the catalog sources have been added successfully using the following command:
@@ -108,48 +116,15 @@ redhat-marketplace                             Red Hat Marketplace              
 redhat-operators                               Red Hat Operators                                        grpc   Red Hat     76m
 ```
 
-Once you confirm the catalog sources are available you can proceed to install the CP4I Platform UI operator running the following command:
+Once you confirm the catalog sources are available you can proceed to install the CP4I operators running the following script. The script will track the progress and it will send you an email to your *mailtrap* inbox when the operators are ready or in case any problem is detected, for that you need to set the environment variables with your *mailtrap* account as shown below.
 
 ```
-oc apply -f subscriptions/2022.2/01-platform-navigator-subscription.yaml
+export MAILTRAP_USER=<my-mailtrap-user>
+export MAILTRAP_PWD=<my-mailtrap-pwd>
+scripts/02-cp4i-apply-subscriptions.sh
 ```
 
-Validate the operator and all its prerequisites have been installed successfully running the following commands:
-
-```
-oc get csv -n openshift-operators
-oc get csv -n ibm-common-services
-```
-
-You should get the following responses:
-
-```
-NAME                                        DISPLAY                               VERSION   REPLACES                                    PHASE
-ibm-common-service-operator.v3.19.5         IBM Cloud Pak foundational services   3.19.5    ibm-common-service-operator.v3.19.4         Succeeded
-ibm-integration-platform-navigator.v6.0.3   IBM Cloud Pak for Integration         6.0.3     ibm-integration-platform-navigator.v6.0.2   Succeeded
-```
-
-```
-NAME                                           DISPLAY                                VERSION   REPLACES                                       PHASE
-ibm-common-service-operator.v3.19.5            IBM Cloud Pak foundational services    3.19.5    ibm-common-service-operator.v3.19.4            Succeeded
-ibm-integration-platform-navigator.v6.0.3      IBM Cloud Pak for Integration          6.0.3     ibm-integration-platform-navigator.v6.0.2      Succeeded
-ibm-namespace-scope-operator.v1.13.4           IBM NamespaceScope Operator            1.13.4    ibm-namespace-scope-operator.v1.13.3           Succeeded
-operand-deployment-lifecycle-manager.v1.17.4   Operand Deployment Lifecycle Manager   1.17.4    operand-deployment-lifecycle-manager.v1.17.3   Succeeded
-```
-
-Now you can proceed to install the rest of the operators using the following commands:
-
-```
-oc apply -f subscriptions/2022.2/02-asset-repo-subscription.yaml
-oc apply -f subscriptions/2022.2/03-operations-dashboard-subscription.yaml
-oc apply -f subscriptions/2022.2/04-api-connect-subscription.yaml
-oc apply -f subscriptions/2022.2/05-event-streams-subscription.yaml
-oc apply -f subscriptions/2022.2/06-mq-subscription.yaml
-oc apply -f subscriptions/2022.2/07-app-connect-subscription.yaml
-oc apply -f subscriptions/2022.2/08-aspera-hsts-subscription.yaml
-```
-
-You can use the following command again to confirm all the operators have been installed.
+Once you get the email or if you want to check manually run the following command:
 
 ```
 oc get csv -n openshift-operators
@@ -179,47 +154,41 @@ you can proceed to create the instance for each capability we will use in the de
 oc apply -f resources/00-monitoring-config.yaml
 ```
 
-The first service we will create is the Platform UI instance. You can use the following command which also installs the License Service:
+The first service we will create is the Platform UI instance. You can use the following script which also installs the License Service. 
 
 ```
-oc apply -f instances/2022.2/${OCP_TYPE}/01-platform-navigator-instance.yaml
+scripts/03-platform-navigator-inst-deploy.sh
 ```
 
-Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready. To check the progress you can run the following command:
+Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready. 
+
+If you want to check the progress manually you can run the following command:
 
 ```
 oc get platformnavigator -n tools
 ```
 
-Once you get the following response you can move to the next step:
+Once you receive the email or you get the following response from the previous command you can move to the next step:
 
 ```
 NAME             REPLICAS   VERSION      READY   LASTUPDATE   AGE
 cp4i-navigator   3          2022.2.1-3   True    33s          43m
 ```
 
-If you prefer, you can use the following script to track the progress and you will receive an email into your `mailtrap` inbox confirming the deployment has completed
-
-```
-export MAILTRAP_USER=<my-mailtrap-user>
-export MAILTRAP_PWD=<my-mailtrap-pwd>
-scripts/00-cp4i-platform-navigator-progress.sh
-```
-
 The rest of the activities are executed from the *cli* but if you want to access the Platform UI to track the progress you can use the following script to get the URL and credentials.
 
 ```
-scripts/02-cp4i-access-info.sh
+scripts/04-cp4i-access-info.sh
 ```
 
-Once the Platform UI is up and running you can deploy an instance of the Asset Repository and Operations Dashboard using the following commands:
+Once the Platform UI is up and running you can deploy an instance of the Asset Repository and Operations Dashboard using the following scripts:
 
 ```
-oc apply -f instances/2022.2/${OCP_TYPE}/02-asset-repo-ai-instance.yaml
-oc apply -f instances/2022.2/${OCP_TYPE}/03-operations-dashboard-instance.yaml
+scripts/05-asset-repo-inst-deploy.sh
+scripts/06-operations-dashboard-inst-deploy.sh
 ```
 
-To confirm both components have been installed successfully you can use the following commands:
+Once each instance is deployed you will get an email. To confirm both components have been installed successfully you can use the following commands:
 
 ```
 oc get assetrepository -n tools
@@ -238,45 +207,32 @@ NAME         PHASE   AGE   RESOLVEDVERSION   REPLICAS   CUSTOMIMAGES   READY
 od-tracing   Ready   13m   2022.2.1-3-lts    0          false
 ```
 
-If you prefer you can use the following commands to track the progress of each capability:
+Now you can go ahead and deploy API Connect using the following script:
 
 ```
-scripts/00-cp4i-asset-repo-progress.sh
-scripts/00-cp4i-operations-dashboard-progress.sh
+scripts/07a-apic-inst-deploy.sh
 ```
 
-Now you can go ahead and deploy API Connect using the following command:
-
-```
-oc apply -f instances/2022.2/${OCP_TYPE}/04-apic-emm-tracing-hpa-test-billing-instance.yaml
-```
-
-The deployment will take around 45 minutes. You can monitor the progress using the following command:
+The deployment will take around 45 minutes, and once again you will receive an email when things are ready to continue. You can also monitor the progress using the following command:
 
 ```
 oc get apiconnectcluster -n tools
 ```
 
- But since we have enabled tracing the deployment won't finish until you register the APIC Gateway with Operations Dashboard. The registration request will be submitted as part of the API Gateway deployment.  You can check the status with the following command:
+Since we have enabled tracing the deployment won't finish until you register the APIC Gateway with Operations Dashboard. The registration request will be submitted as part of the API Gateway deployment.  You can check the status with the following command:
 
- ```
- oc get gatewaycluster -n tools
- ```
+```
+oc get gatewaycluster -n tools
+```
  
- Eventually you will get a response like this:
+And you will get a response like this:
 
- ```
- NAME           READY   STATUS    VERSION    RECONCILED VERSION   AGE
+```
+NAME           READY   STATUS    VERSION    RECONCILED VERSION   AGE
 apim-demo-gw   1/2     Pending   10.0.5.1                        8m23s
- ```
+```
  
- Alternative you can use the following command to track the progress until the API Gateway is ready to be configured with Operations Dashboard:
-
- ```
- scripts/00-cp4i-apic-progress-1.sh
- ```
-
- Once you get the previous response or you get the email notification execute the following command to create a secret template:
+Once you get the previous response or you get the email notification, execute the following command to create a secret template:
 
 ```
 oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
@@ -285,61 +241,55 @@ oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-ca
 And then run the following script to complete the registration
 
 ```
-scripts/03-od-registration-apic.sh
+scripts/07b-apic-od-registration.sh
 ```
 
-Check the progress using the commands mentioned above. After sometime you will see the API Gateway in `Running` state as shown below.
+Now you can use the following script to monitor the progress and get an email when APIC is ready:
+
+```
+scripts/07c-apic-deploy-progress.sh
+```
+
+You can also check the progress manually using the commands mentioned above. After sometime when you receive the new email, you will see the API Gateway in `Running` state as shown below.
 
 ```
 NAME           READY   STATUS    VERSION    RECONCILED VERSION   AGE
 apim-demo-gw   2/2     Running   10.0.5.1   10.0.5.1-2248        16m
 ```
 
-Few more minutes you should get the following response for the whole API Connect Cluster showing a `Ready` state:
+And you should also get the following response for the whole API Connect Cluster showing a `Ready` state:
 
 ```
 NAME        READY   STATUS   VERSION    RECONCILED VERSION   AGE
 apim-demo   9/9     Ready    10.0.5.1   10.0.5.1-2248        69m
 ```
 
-If you prefer you can use the following command to track the progress:
+Once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
 
 ```
-scripts/00-cp4i-apic-progress-2.sh
-```
-
- Once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
-
-```
-scripts/04a-apic-initial-config.sh
-scripts/04b-apic-new-porg.sh
+scripts/07d-apic-initial-config.sh
+scripts/07e-apic-new-porg.sh
 ```
 
 Note: At the time of writting the APIC Operatir only supports DP v10.5.0.2, so you will see a message saying that there is a newer version available for DP. You can ignore the message it won't affect the demo.
 
-Now that APIC is up and running, let's proceed to install Event Streams. Use the following commnand
+Now that APIC is up and running, let's proceed to install Event Streams. Use the following script:
 
 ```
-oc apply -f instances/2022.2/${OCP_TYPE}/05-event-streams-instance.yaml
+scripts/08a-event-streams-inst-deploy.sh
 ```
 
-You can check the progress of the deployment using the following command:
+You will receive an email when the instance is ready, or you can check the progress of the deployment manually using the following command:
 
 ```
 oc get eventstreams -n tools
 ```
 
-After few minutes you will get a message like this:
+After few minutes you will receive an email and you can confirm with a message like this:
 
 ```
 NAME      STATUS
 es-demo   Ready
-```
-
-You can also use the following command to track the deployment progress.
-
-```
-scripts/00-cp4i-event-streams-progress.sh
 ```
 
 Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following command:
@@ -348,15 +298,15 @@ Once Event Streams is up and running we will perform the initial configuration t
 oc apply -f resources/01-es-initial-config.yaml
 ```
 
-Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following commands:
+Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following scripts:
 
 ```
-oc apply -f instances/2022.2/${OCP_TYPE}/06-ace-dashboard-instance.yaml
-oc apply -f instances/2022.2/common/07-ace-switch-server-instance.yaml
-oc apply -f instances/2022.2/${OCP_TYPE}/08-ace-designer-local-ai-instance.yaml
+scripts/09a-ace-dashboard-inst-deploy.sh
+scripts/09b-ace-switch-server-inst-deploy.sh
+scripts/09c-ace-designer-inst-deploy.sh
 ```
 
-After few minutes you can run the following commands to confirm the deployments succeded:
+After few minutes you will receive the corresponding emial, or you can run the following commands manually to confirm the deployments succeded:
 
 ```
 oc get dashboard -n tools
@@ -381,20 +331,12 @@ NAME              RESOLVEDVERSION   URL                                         
 ace-designer-ai   12.0.6.0-r1-lts   https://cpd-tools.itzroks-270007kcnp-k0rbj2-6ccd7f378ae819553d37d5f2ee142bd6-0000.us-east.containers.appdomain.cloud/integration/design/integrations/tools/ace-designer-ai/   false          Ready    6m9s
 ```
 
-If you prefer you can use the following commands to track the progress of each capability:
-
-```
-scripts/00-cp4i-ace-dashboard-progress.sh
-scripts/00-cp4i-ace-switch-server-progress.sh
-scripts/00-cp4i-ace-designer-progress.sh
-```
-
 At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer. We will start creating the Queue Manager instance.
 
 In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note it will include a trust store to be used by the MQ Explorer that you will need to install separately, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
 
 ```
-scripts/06a-mq-pre-config.sh
+scripts/10a-qmgr-pre-config.sh
 ```
 
 We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
@@ -405,37 +347,31 @@ oc apply -f resources/04-qmgr-mqsc-config.yaml
 
 If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
 
-Once the ConfigMap has been created you can deploy the Queue Manager instance with the following command:
+Once the ConfigMap has been created you can deploy the Queue Manager instance with the following script:
 
 ```
-oc apply -f instances/2022.2/${OCP_TYPE}/09-qmgr-ace-native-ha-trace-instance.yaml
+scripts/10b-qmgr-inst-deploy.sh
 ```
 
 Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
 
-To check the progress of the deployment you can use the following command:
+To manually check the progress of the deployment you can use the following command:
 
 ```
 oc get queuemanager -n tools
 ```
 
-After a few miutes you should get the following response with phase in `Running` state:
+After a few miutes you should receive an email that you can validate checking you get the following response with phase in `Running` state:
 
 ```
 NAME        PHASE
 qmgr-demo   Running
 ```
 
-You can also use the following command to track the progress:
-
-```
-scripts/00-cp4i-qmgr-progress.sh
-```
-
 Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation and you should have updated the pre configuration script to create the corresponding certificates, otherwise you can skip this step, it won't affect the rest of the demo.
 
 ```
-scripts/06b-mq-post-config.sh
+scripts/10c-qmgr-post-config.sh
 ```
 
 Now we can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
@@ -445,27 +381,27 @@ For automation purposes we are going to deploy BAR files directly. They are loca
 Let's start creating the BARAuth Configuration that we will use for each deployment running the following script
 
 ```
-scripts/07-ace-config-barauth-github.sh
+scripts/11-ace-config-barauth-github.sh
 ```
 
 Followed by the corresponding MQ Policy and Designer SalesForce account to allow the integrations to connect to the queue manager we deployed before as well as SalesForce. You can use the following scripts
 
 ```
-scripts/08-ace-config-policy-mq.sh
+scripts/12-ace-config-policy-mq.sh
 export SF_USER=<my-sf-user>
 export SF_PWD=<my-sf-pwd>
 export SF_CLIENT_ID=<my-sf-client-id>
 export SF_CLIENT_SECRET=<my-sf-client-secret>
 export SF_LOGIN_URL=<my-sf-login-url>
-scripts/09-ace-config-accounts-sf.sh
+scripts/13-ace-config-accounts-sf.sh
 ```
 
 Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
 
 ```
-oc apply -f instances/2022.2/common/10-ace-is-mqapi-prem-trace-instance.yaml
-oc apply -f instances/2022.2/common/11-ace-is-mqapi-dflt-instance.yaml
-oc apply -f instances/2022.2/common/12-ace-is-designer-sfleads-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/10-ace-is-mqapi-prem-trace-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/11-ace-is-mqapi-dflt-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/12-ace-is-designer-sfleads-instance.yaml
 ```
 
 After a few minutes you can use the following command to confirm the deployments completed successfully:
@@ -487,11 +423,11 @@ jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   fals
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following commands:
 
 ```
-scripts/10a-apic-create-apis-draft.sh
-scripts/10b-apic-config-catalogs-publish-apis.sh
+scripts/14a-apic-create-apis-draft.sh
+scripts/14b-apic-config-catalogs-publish-apis.sh
 export APPDEV_PWD=<my-user-pwd>
-scripts/10c-apic-new-consumer-org.sh
-scripts/10d-apic-create-apps-subscription.sh
+scripts/14c-apic-new-consumer-org.sh
+scripts/14d-apic-create-apps-subscription.sh
 ```
 
 Note the second script will also enable the `Developer Portal` in the `Sandbox` catalog and it will create a second catalog called `Demo` with its corresponding `Developer Portal`. You will need to reset the password for the `admin` user in both catalogs once you receive the corresponding emails in your `mailtrap` inbox.
@@ -501,19 +437,19 @@ Additionally, the third script will create a `Consumer Organization` called *App
 Since the demo scenario uses Event Streams we will need to create few additional *Configurations*, including a Policy, the Credentials (SetDBParms)  and a TrustStore since we are using a secure connection based on SCRAM to connect to Event Streams. To do so you can use the following scripts 
 
 ```
-scripts/11-ace-config-policy-es-scram.sh
-scripts/12-ace-config-setdbparms-es-scram.sh
-scripts/13-ace-config-truststore-es.sh
+scripts/15a-ace-config-policy-es-scram.sh
+scripts/15b-ace-config-setdbparms-es-scram.sh
+scripts/15c-ace-config-truststore-es.sh
 ```
 
 Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario, including a `User Defined Policicy` and those needed to integrate with the *mailtrap* server. To do so use the following scripts and commands
 
 ```
-oc apply -f instances/2022.2/common/13-ace-is-mqfwd-event-trace-instance.yaml
-oc apply -f instances/2022.2/common/14-ace-is-mock-backend-instance.yaml
-scripts/14-ace-config-policy-udp.sh
-scripts/15-ace-config-policy-email.sh
-scripts/16-ace-config-setdbparms-email.sh
+oc apply -f instances/${CP4I_VER}/common/13-ace-is-mqfwd-event-trace-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/14-ace-is-mock-backend-instance.yaml
+scripts/16-ace-config-policy-udp.sh
+scripts/17a-ace-config-policy-email.sh
+scripts/17b-ace-config-setdbparms-email.sh
 ```
 
 The last micro-integration involves a kafka consumer node to demonstrate event notification associated with a basic *Event Driven Architecture* scenario. In this case you have two options, connect to *Event Streams* directly or use the *Event Gateway* instead.
@@ -521,24 +457,37 @@ The last micro-integration involves a kafka consumer node to demonstrate event n
 If your demonstration wants to highlight *Event Endpoint Management* it is better if you use the *Event Gateway* even though it requires some extra work which is described below, otherwise just deploy the last micro-integration that is already configured to use Event Streams running the following command and skip the extra configuration and go straight to confirming the *Integration Servers* have been deployed successfully.
 
 ```
-oc apply -f instances/2022.2/common/15a-ace-is-kafka-email-trace-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/15a-ace-is-kafka-email-trace-instance.yaml
 ```
 
 First you need to create the subscription to authorize the `CP4I Demo App` to use the AsyncAPI with the *Default Plan*. You have to do this step manually in the *Developer Portal*.
 
-Then we need to create an ACE custom image using the *bake* approach to inject the *client id* from the asyncapi into the integration flow we got from the previous step. To do so run the following command
+Then we need to create an ACE custom image using the *bake* approach to inject the *client id* from the asyncapi into the integration flow we got from the previous step. To do so run the following script
 
 ```
-scripts/17-ace-bake-eem-image.sh
+scripts/18a-ace-bake-eem-image.sh
+```
+
+Check the process completed ssuccessfully running the following command:
+
+```
+oc get imagestreams -n tools
+```
+
+You should get a response like this:
+
+```
+NAME                              IMAGE REPOSITORY                                                                         TAGS    UPDATED
+ace-12.0.6.0-r2-lts-kafka2email   image-registry.openshift-image-registry.svc:5000/tools/ace-12.0.6.0-r2-lts-kafka2email   1.0.0   4 minutes ago
 ```
 
 Now we can procede to deploy the required configurations and the corresponding integration server instance. To do so run the following commands
 
 ```
-scripts/18-ace-config-policy-eem.sh
-scripts/19-ace-config-setdbparms-eem.sh
-scripts/20-ace-config-truststore-eem.sh
-oc apply -f instances/2022.2/common/15b-ace-is-kafka-email-trace-instance.yaml
+scripts/18b-ace-config-policy-eem.sh
+scripts/18c-ace-config-setdbparms-eem.sh
+scripts/18d-ace-config-truststore-eem.sh
+oc apply -f instances/${CP4I_VER}/common/15b-ace-is-kafka-email-trace-instance.yaml
 ```
 
 To confirm the Integration Servers have been deployed successfully you can use this command again:
@@ -565,9 +514,9 @@ To complete the demonstration from the API Management angle you will need to cre
 In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are not part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands:
 
 ```
-oc apply -f instances/2022.2/common/16-ace-is-esapi-scram-instance.yaml
-oc apply -f instances/2022.2/common/17-ace-is-mqivt-instance.yaml
-oc apply -f instances/2022.2/common/18-ace-is-aceivt-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/16-ace-is-esapi-scram-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/17-ace-is-mqivt-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/18-ace-is-aceivt-instance.yaml
 ```
 
 The last one in particular can be used to explain two concepts:

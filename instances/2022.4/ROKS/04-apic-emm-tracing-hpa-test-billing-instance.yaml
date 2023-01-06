@@ -1,0 +1,47 @@
+apiVersion: apiconnect.ibm.com/v1beta1
+kind: APIConnectCluster
+metadata:
+  labels:
+    app.kubernetes.io/instance: apiconnect
+    app.kubernetes.io/managed-by: ibm-apiconnect
+    app.kubernetes.io/name: apiconnect-small
+  name: apim-demo
+  namespace: tools
+spec:
+  template:
+  - name: gw-datapower
+    containers:
+    - name: gateway
+      image: cp.icr.io/cp/datapower/datapower-cp4i@sha256:dc2a59354b376caf10b71c6d9a21fcbd4af1d7b659df2a7ddd940d1b94157e74
+  license:
+    accept: true
+    use: nonproduction
+    metric: VIRTUAL_PROCESSOR_CORE
+    license: L-GVEN-GFUPVE
+  profile: n1xc7.m48
+  version: 10.0.5.2
+  storageClassName: ibmc-block-gold
+  endpointTypes:
+    - APIs
+    - Events
+  management:
+    billing:
+      enabled: true
+    testAndMonitor:
+      enabled: true
+  gateway:
+    openTracing:
+      enabled: true
+      odTracingNamespace: tools
+      imageAgent: >-
+        cp.icr.io/cp/icp4i/od/icp4i-od-agent:2.6.6-amd64@sha256:c1d4c1af871e3acf03c58f3cc84e81bd605de6f03ceef94ec9d891694cc14037
+      imageCollector: >-
+        cp.icr.io/cp/icp4i/od/icp4i-od-collector:2.6.6-amd64@sha256:c32850f264246937450415843e90da2fa222e53cc3b32897b6be0f5cc3d874b2
+      odTracingDataHostname: od-store-od.tools.svc
+      odTracingRegistrationHostname: icp4i-od.tools.svc
+    podAutoScaling:
+      method: HPA
+      hpa:
+        minReplicas: 1
+        maxReplicas: 3
+        targetCPUUtilizationPercentage: 50

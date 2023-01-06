@@ -12,12 +12,17 @@ oc create -f resources/03-qmgr-tls-route.yaml
 ####################################################################
 openssl pkcs12 -export -in artifacts/qmgr-server-tls.crt -inkey artifacts/qmgr-server-tls.key -out artifacts/qmgr-server-tls.p12 -name "qmgr server pkcs12" -passout pass:password
 keytool -importkeystore -srckeystore artifacts/qmgr-server-tls.p12 -srcstoretype PKCS12 -srcstorepass password -destkeystore artifacts/mqexplorerts.jks -deststoretype JKS -deststorepass password
-#######################################################################################
-# Uncomment this section if you plan to demo an external app using the MQI API        #
-# Just be aware you need to have at least the MQ Client installed in your workstation #
+##############################################################################################
+# This section will create a key store if you plan to demo an external app using the MQI API #
+# Just be aware you need to have at least the MQ Client installed in your workstation        #
 #
+if [ command -v runmqakm &> /dev/null ]
+then 
 runmqakm -keydb -create -db artifacts/mqclientkey.kdb -pw password -type cms -stash
 runmqakm -cert -add -db artifacts/mqclientkey.kdb -label mqservercert -file artifacts/qmgr-server-tls.crt -format ascii -stashed
+else
+echo "runmqakm could not be found"; exit 1; 
+fi
 #
 #######################################################################################
 rm -f artifacts/qmgr-server-tls.*

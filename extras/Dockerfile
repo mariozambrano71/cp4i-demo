@@ -1,4 +1,5 @@
-FROM cp.icr.io/cp/appc/ace-server-prod:12.0.6.0-r2-lts
+ARG ACEVER
+FROM cp.icr.io/cp/appc/ace-server-prod:${ACEVER}
 
 USER root
 

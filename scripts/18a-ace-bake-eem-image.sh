@@ -1,4 +1,6 @@
 #!/bin/sh
+if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
+echo "CP4I_VER is set to" $CP4I_VER
 echo "Building Custom ACE Image"
 ###################
 # INPUT VARIABLES #
@@ -25,15 +27,24 @@ oc patch configs.imageregistry.operator.openshift.io/cluster --patch '{"spec":{"
 sleep 10
 HOST=$(oc get route default-route -n openshift-image-registry --template='{{ .spec.host }}')
 podman login cp.icr.io -u cp -p $ENT_KEY
-podman pull cp.icr.io/cp/appc/ace-server-prod@sha256:1f8e0d52d5ffb68232c9b6aa361bd1abe6617ef290469c3d99a0a67fc2cdc1bd
+case $CP4I_VER in
+    2022.2 )
+        IMG_VER="12.0.6.0-r2-lts"
+        podman pull cp.icr.io/cp/appc/ace-server-prod@sha256:1f8e0d52d5ffb68232c9b6aa361bd1abe6617ef290469c3d99a0a67fc2cdc1bd
+        ;;
+    2022.4 )
+        IMG_VER="12.0.7.0-r2"
+        podman pull cp.icr.io/cp/appc/ace-server-prod@sha256:9b679f0b1784d04e23796c25894763b26546b0966c93f82b504a260370e2be35
+        ;;
+esac
 IMG_NAME="cp.icr.io/cp/appc/ace-server-prod"
 IMG_ID=$(podman images | awk -v img_name=$IMG_NAME '$1 == img_name {print $3}')
-podman tag $IMG_ID $IMG_NAME:12.0.6.0-r2-lts
+podman tag $IMG_ID $IMG_NAME:$IMG_VER
 #
 cp extras/Dockerfile .
-podman build -t $HOST/tools/ace-12.0.6.0-r2-lts-kafka2email:1.0.0 .
+podman build -t $HOST/tools/ace-${IMG_VER}-kafka2email:1.0.0 --build-arg ACEVER=${IMG_VER} .
 podman login -u $(oc whoami) -p $(oc whoami -t) $HOST
-podman push $HOST/tools/ace-12.0.6.0-r2-lts-kafka2email:1.0.0
+podman push $HOST/tools/ace-${IMG_VER}-kafka2email:1.0.0
 #
 echo "Cleaning up temp files..."
 rm -f Dockerfile
