@@ -21,7 +21,7 @@ In order to implement this demo you will need to deploy an instance of each one 
 
 The following diagram provides a high level implementation view of the scenario with the core capabilities:
 
-![CP4I Demo Image 0](images/CP4I_MultiStyle_HighLevelView.png)
+![CP4I Demo Image 1](images/CP4I_MultiStyle_HighLevelView.png)
 
 To demonstrate the added value capabilities provided by CP4I you will deploy an instance of the following components in your OCP Cluster:
 
@@ -569,7 +569,11 @@ The last one in particular can be used to explain two concepts:
 oc apply -f resources/08-ace-hpa-demo.yaml
 ```
 
-At this point your CP4I demo environment is ready to be used. 
+At this point your CP4I demo environment is ready to be used. Your can start checking the Platform UI to confirm you have all the *Integration Instances* up and running as shown in the following image:
+
+![CP4I Demo Image 2](images/CP4I_IntegrationInstances.png)
+
+Good luck with your demo!
 
 ## Developer Experience
 
