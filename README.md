@@ -151,7 +151,7 @@ Once you have verified all the operators have been installed we will work on the
 you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
-oc apply -f resources/00-monitoring-config.yaml
+oc apply -f resources/01-monitoring-config.yaml
 ```
 
 The first service we will create is the Platform UI instance. You can use the following script which also installs the License Service. 
@@ -295,8 +295,29 @@ es-demo   Ready
 Once Event Streams is up and running we will perform the initial configuration to define the `topics` and `user` we will use in the demonstration. Run the following command:
 
 ```
-oc apply -f resources/01-es-initial-config.yaml
+oc apply -f resources/02a-es-initial-config.yaml
 ```
+
+Now we will enable `Kafka Connect` to show the integration between *Event Streams* and *MQ* running the following script:
+
+```
+scripts/08c-event-streams-kafka-connect-config.sh
+```
+
+Confirm the instance is up and running executuing the following command
+
+```
+oc get kafkaconnects -n tools
+```
+
+You will get a response like this:
+
+```
+NAME                  DESIRED REPLICAS   READY
+jgr-connect-cluster   1                  True
+```
+
+In this case I have preconfigured the `Kafka Connect` instance with the *MQ Source* plugin that we will configure once the *Queue Manager* is ready and I have uploaded the image to [Quay](https://quay.io/) for simplicity, but if you want to create your own image I have included the Docker file as well as the *MQ Source* plugin in the *Extras* folder.
 
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following scripts:
 
@@ -342,7 +363,7 @@ scripts/10a-qmgr-pre-config.sh
 We will use a ConfigMap to inject the objects needed for the demo environment. Use the following command to create the corresponding object:
 
 ```
-oc apply -f resources/04-qmgr-mqsc-config.yaml
+oc apply -f resources/03c-qmgr-mqsc-config.yaml
 ```
 
 If you review the ConfigMap you will notice we have disabled security for simplicity, but most importantly we have enabled `mq streaming` to highlight this new feature during the demonstration.
@@ -374,7 +395,26 @@ Once the queue manager is up and running and registered with the Operations Dash
 scripts/10c-qmgr-post-config.sh
 ```
 
-Now we can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
+Now that the queue manager is ready we will complete the configuration of the *MQ Source* connector as part of `Kafka Connect` running the following command:
+
+```
+oc apply -f resources/02b-es-mq-source.yaml
+```
+
+You can check the connector is ready running the following command:
+
+```
+oc get kafkaconnector -n tools
+```
+
+And you will get a response like this:
+
+```
+NAME        CLUSTER               CONNECTOR CLASS                                           MAX TASKS   READY
+mq-source   jgr-connect-cluster   com.ibm.eventstreams.connect.mqsource.MQSourceConnector   1           True
+```
+
+We can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
 
 For automation purposes we are going to deploy BAR files directly. They are located in a public repo since at the time of writting of this guide an enterprise repo is not supported by App Connect due to the authentication requirements. You do not to clone this repo, but if you want to take a look, the repo is located [here](https://github.com/gomezrjo/cp4idemo).
 
@@ -410,7 +450,7 @@ After a few minutes you can use the following command to confirm the deployments
 oc get integrationservers -n tools
 ```
 
-And you should get a response like this shown the Integration Servers in `Readt` state:
+And you should get a response like this shown the Integration Servers in `Ready` state:
 
 ```
 NAME                       RESOLVEDVERSION   REPLICAS   AVAILABLEREPLICAS   CUSTOMIMAGES   STATUS   AGE
@@ -442,7 +482,7 @@ scripts/15b-ace-config-setdbparms-es-scram.sh
 scripts/15c-ace-config-truststore-es.sh
 ```
 
-Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario, including a `User Defined Policicy` and those needed to integrate with the *mailtrap* server. To do so use the following scripts and commands
+Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario, including a `User Defined Policy` and those needed to integrate with the *mailtrap* server. To do so use the following scripts and commands
 
 ```
 oc apply -f instances/${CP4I_VER}/common/13-ace-is-mqfwd-event-trace-instance.yaml

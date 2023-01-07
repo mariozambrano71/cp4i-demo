@@ -3,7 +3,7 @@ kind: ConsoleNotification
 metadata:
   name: my-title
 spec:
-  text: Cluster JGR-CP4I-TEST-37 with CP4I v2022.2 - Test Subscriptions Script
+  text: Cluster JGR-CP4I-TEST-38 with CP4I v2022.2 - Test Subscriptions Script
   location: BannerTop
   link:
     href: 'https://techzone.ibm.com/my/reservations'

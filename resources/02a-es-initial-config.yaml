@@ -25,12 +25,83 @@ spec:
     retention.ms: '86400000'
 ---
 apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: cp4i-mq-2-es-demo-topic
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  partitions: 1
+  replicas: 3
+  config:
+    retention.ms: '86400000'
+---
+apiVersion: eventstreams.ibm.com/v1beta2
 kind: KafkaUser
 metadata:
   labels:
     app.kubernetes.io/instance: es-demo
     eventstreams.ibm.com/cluster: es-demo
   name: ace-user
+  namespace: tools
+spec:
+  authentication:
+    type: scram-sha-512
+  authorization:
+    acls:
+    acls:
+      - host: '*'
+        operation: Read
+        resource:
+          name: '*'
+          patternType: literal
+          type: topic
+      - host: '*'
+        operation: Read
+        resource:
+          name: __schema_
+          patternType: prefix
+          type: topic
+      - host: '*'
+        operation: Write
+        resource:
+          name: '*'
+          patternType: literal
+          type: topic
+      - host: '*'
+        operation: Create
+        resource:
+          name: '*'
+          patternType: literal
+          type: topic
+      - host: '*'
+        operation: Alter
+        resource:
+          name: __schema_
+          patternType: prefix
+          type: topic
+      - host: '*'
+        operation: Read
+        resource:
+          name: '*'
+          patternType: literal
+          type: group
+      - host: '*'
+        operation: Write
+        resource:
+          name: '*'
+          patternType: literal
+          type: transactionalId
+    type: simple
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaUser
+metadata:
+  labels:
+    app.kubernetes.io/instance: es-demo
+    eventstreams.ibm.com/cluster: es-demo
+  name: kafka-connect-user
   namespace: tools
 spec:
   authentication:

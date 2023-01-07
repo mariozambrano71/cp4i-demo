@@ -41,7 +41,7 @@ IMG_NAME="cp.icr.io/cp/appc/ace-server-prod"
 IMG_ID=$(podman images | awk -v img_name=$IMG_NAME '$1 == img_name {print $3}')
 podman tag $IMG_ID $IMG_NAME:$IMG_VER
 #
-cp extras/Dockerfile .
+cp extras/ACE-IS-Dockerfile Dockerfile
 podman build -t $HOST/tools/ace-${IMG_VER}-kafka2email:1.0.0 --build-arg ACEVER=${IMG_VER} .
 podman login -u $(oc whoami) -p $(oc whoami -t) $HOST
 podman push $HOST/tools/ace-${IMG_VER}-kafka2email:1.0.0
