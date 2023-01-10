@@ -555,6 +555,7 @@ In addition to the Integration Servers needed for the demonstration I have inclu
 
 ```
 oc apply -f instances/${CP4I_VER}/common/16-ace-is-esapi-scram-instance.yaml
+oc apply -f resources/08-ace-mount-volume-demo.yaml
 oc apply -f instances/${CP4I_VER}/common/17-ace-is-mqivt-instance.yaml
 oc apply -f instances/${CP4I_VER}/common/18-ace-is-aceivt-instance.yaml
 ```
@@ -566,7 +567,7 @@ The last one in particular can be used to explain two concepts:
 2. The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 
 ```
-oc apply -f resources/08-ace-hpa-demo.yaml
+oc apply -f resources/09-ace-hpa-demo.yaml
 ```
 
 At this point your CP4I demo environment is ready to be used. Your can start checking the Platform UI to confirm you have all the *Integration Instances* up and running as shown in the following image:
