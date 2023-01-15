@@ -337,6 +337,25 @@ jgr-connect-cluster   1                  True
 
 In this case I have preconfigured the `Kafka Connect` instance with the *MQ Source* plugin that we will configure once the *Queue Manager* is ready and I have uploaded the image to [Quay](https://quay.io/) for simplicity, but if you want to create your own image I have included the Docker file as well as the *MQ Source* plugin in the *Extras* folder.
 
+If you want to provide a REST API for integrating HTTP based client applications with your Event Streams cluster run the following script to enable the Kafka Bridge otherwise go to the next step.
+
+```
+scripts/08d-event-streams-kafka-bridge-config.sh
+```
+
+Confirm the Kafka Bridge was successfully deploy running the following commnd:
+
+```
+oc get kafkabridge -n tools
+```
+
+You will get a response like this:
+
+```
+NAME                 DESIRED REPLICAS   READY
+jgr-es-demo-bridge   1                  True
+```
+
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following scripts:
 
 ```
