@@ -157,7 +157,7 @@ oc apply -f resources/01-monitoring-config.yaml
 The first service we will create is the Platform UI instance. You can use the following script which also installs the License Service. 
 
 ```
-scripts/03-platform-navigator-inst-deploy.sh
+scripts/03a-platform-navigator-inst-deploy.sh
 ```
 
 Note that this step will also install the required common services, so it can take up to one hour to get the Platform UI ready. 
@@ -178,10 +178,28 @@ cp4i-navigator   3          2022.2.1-3   True    33s          43m
 The rest of the activities are executed from the *cli* but if you want to access the Platform UI to track the progress you can use the following script to get the URL and credentials.
 
 ```
-scripts/04-cp4i-access-info.sh
+scripts/03b-cp4i-access-info.sh
 ```
 
-Once the Platform UI is up and running you can deploy an instance of the Asset Repository and Operations Dashboard using the following scripts:
+If you plan to demo License Service you will need to deploy an instance of License Reporter in order to show data via the dashboard. To do so, run the following script once Platform UI is up and running, otherwise go to the next step.
+
+```
+scripts/04-license-reporter-inst-deploy.sh
+```
+
+Confirm License Reported has been deployed successfully running the following commnand:
+
+```
+oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance
+```
+
+You will get a response like this:
+
+```
+ibm-license-service-reporter-instance-85dd967d7-bfr8m   3/3     Running     0             17h
+```
+
+Now you can deploy an instance of the Asset Repository and Operations Dashboard using the following scripts:
 
 ```
 scripts/05-asset-repo-inst-deploy.sh
