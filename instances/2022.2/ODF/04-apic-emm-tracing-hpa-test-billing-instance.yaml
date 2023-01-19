@@ -29,6 +29,7 @@ spec:
       enabled: true
     testAndMonitor:
       enabled: true
+      autoTestEnabled: true
   gateway:
     openTracing:
       enabled: true

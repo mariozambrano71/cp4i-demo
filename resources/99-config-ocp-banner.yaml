@@ -3,7 +3,7 @@ kind: ConsoleNotification
 metadata:
   name: my-title
 spec:
-  text: Cluster JGR-CP4I-TEST-42 with CP4I v2022.4 - Test License Reporter Script
+  text: Cluster JGR-CP4I-TEST-45 with CP4I v2022.4 - Test APIC Testing feature(s)
   location: BannerTop
   link:
     href: 'https://techzone.ibm.com/my/reservations'
