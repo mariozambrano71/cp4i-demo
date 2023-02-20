@@ -1,6 +1,9 @@
 #!/bin/sh
 # This script requires the oc command being installed in your environment
 # And before running the script you need to set an environment variable call "APPDEV_PWD" with the user password, i.e. using this command: "export APPDEV_PWD=my-pwd"
+if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
+echo "CP4I_VER is set to" $CP4I_VER
+read -p "Press <Enter> to execute script..."
 echo "Publising APIs in Draft mode..."
 ###################
 # INPUT VARIABLES #
@@ -30,9 +33,18 @@ apic login --server $APIC_MGMT_SERVER --sso --context provider
 # PUBLISH NEW APIS AND PRODUCTS TO DRAFT #
 ##########################################
 echo "Getting Values to Publish API..."
+case "$CP4I_VER" in
+"2022.2")
 TARGET_URL=$(oc get integrationserver jgr-designer-sfleads -n tools -o jsonpath='{.status.endpoints[0].uri}')'/SFLeads/lead'
 PREMIUM_URL=$(oc get integrationserver jgr-mqapi-prem -n tools -o jsonpath='{.status.endpoints[0].uri}')
 DEFAULT_URL=$(oc get integrationserver jgr-mqapi-dflt -n tools -o jsonpath='{.status.endpoints[0].uri}')
+;;
+"2022.4")
+TARGET_URL=$(oc get integrationruntime jgr-designer-sfleads -n tools -o jsonpath='{.status.endpoints[0].uri}')'/SFLeads/lead'
+PREMIUM_URL=$(oc get integrationruntime jgr-mqapi-prem -n tools -o jsonpath='{.status.endpoints[0].uri}')
+DEFAULT_URL=$(oc get integrationruntime jgr-mqapi-dflt -n tools -o jsonpath='{.status.endpoints[0].uri}')
+;;
+esac
 echo "Preparing API Files..."
 # REST API
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-jgrmqapiv2.yaml ;) | \

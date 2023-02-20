@@ -31,6 +31,7 @@ then
 oc get OperandConfig common-service -n ibm-common-services -o json > opconfig.json
 jq '.spec.services |= map(select(.name=="ibm-licensing-operator").spec.IBMLicenseServiceReporter = {})' \
     opconfig.json > opconfig-updated.json
+echo "Update Common-Service Operand Configuration..."
 oc apply -f opconfig-updated.json
 echo "Cleaning up temp files..." 
 rm -f opconfig.json

@@ -13,7 +13,7 @@ CONFIG_DESCRIPTION="Policy to configure default values for CP4I Demo"
 echo "Packaging Policy..."
 mkdir CP4IEMAIL && cp -a ../cp4i-ace-artifacts/CP4IEMAIL/. CP4IEMAIL/
 zip -r CP4IEMAIL.zip CP4IEMAIL
-CONFIG_CONTENT_BASE64=$(base64 CP4IEMAIL.zip)
+CONFIG_CONTENT_BASE64=$(base64 -i CP4IEMAIL.zip)
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
 CONFIG_NAME=${CONFIG_NAME} \
 CONFIG_TYPE=${CONFIG_TYPE} \

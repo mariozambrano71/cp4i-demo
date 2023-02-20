@@ -16,13 +16,9 @@ keytool -importkeystore -srckeystore artifacts/qmgr-server-tls.p12 -srcstoretype
 # This section will create a key store if you plan to demo an external app using the MQI API #
 # Just be aware you need to have at least the MQ Client installed in your workstation        #
 #
-if [ command -v runmqakm &> /dev/null ]
-then 
+if [ ! command -v runmqakm &> /dev/null ]; then echo "runmqakm could not be found"; exit 1; fi;
 runmqakm -keydb -create -db artifacts/mqclientkey.kdb -pw password -type cms -stash
 runmqakm -cert -add -db artifacts/mqclientkey.kdb -label mqservercert -file artifacts/qmgr-server-tls.crt -format ascii -stashed
-else
-echo "runmqakm could not be found"; exit 1; 
-fi
 #
 #######################################################################################
 rm -f artifacts/qmgr-server-tls.*

@@ -33,6 +33,3 @@ spec:
   configurations:
     - github-barauth
     - ace-qmgr-demo-policy
-  tracing:
-    enabled: true
-    namespace: tools

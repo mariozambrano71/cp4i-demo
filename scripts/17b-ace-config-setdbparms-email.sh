@@ -21,7 +21,7 @@ CONFIG_DESCRIPTION="Credentials to connect to eMail Server MailTrap"
 cat <<EOF >ace-setdbparms-data-email.txt
 smtp::mailtrapsecid $MAILTRAP_USER $MAILTRAP_PWD
 EOF
-CONFIG_DATA_BASE64=$(base64 ace-setdbparms-data-email.txt)
+CONFIG_DATA_BASE64=$(base64 -i ace-setdbparms-data-email.txt)
 ########################
 # CREATE CONFIGURATION #
 ########################

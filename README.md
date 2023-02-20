@@ -69,17 +69,128 @@ or
 export CP4I_VER=2022.4
 ```
 
+By default tracing will be enabled when possible to show this functionality. If your demo does not require this option you can disable it setting the environment variable `CP4I_TRACING` to any value and simplify the deployment process. You can use the following command as a reference if needed.
+
+```
+export CP4I_TRACING=NO
+```
+
 Before you start you can check you have the tools used by this repo running the following script:
 
 ```
-scripts/00-cp4i-prereq-vaidation.sh
+scripts/00a-cp4i-prereq-vaidation.sh
 ```
 
-We'll follow the GitOps framework in the installation process, so you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
+We will start installing the overall prerequisites that will help to demonstrate the integration with OCP. To do so, run the following command to install the logging functionality. The script will track the progress and it will send you an email to your *mailtrap* inbox when the operators and logging instance are ready or in case any problem is detected, for that you need to set the environment variables with your *mailtrap* account as shown below.
+
+```
+export MAILTRAP_USER=<my-mailtrap-user>
+export MAILTRAP_PWD=<my-mailtrap-pwd>
+scripts/00b-logging-install.sh
+```
+
+To confirm the installation completed successfully after receiving the email you can run the following commands:
+
+```
+oc get csv -n openshift-logging
+oc get pods -n openshift-logging
+```
+
+You should receive a response like this for each command respectively.
+
+```
+NAME                            DISPLAY                            VERSION   REPLACES   PHASE
+cluster-logging.v5.6.1          Red Hat OpenShift Logging          5.6.1                Succeeded
+elasticsearch-operator.v5.6.1   OpenShift Elasticsearch Operator   5.6.1                Succeeded
+```
+
+```
+NAME                                            READY   STATUS      RESTARTS   AGE
+cluster-logging-operator-756b4c48cc-lhkzs       1/1     Running     0          6m41s
+collector-njm62                                 2/2     Running     0          5m36s
+collector-nxpmd                                 2/2     Running     0          5m36s
+collector-xjl96                                 2/2     Running     0          5m36s
+collector-xsv6b                                 2/2     Running     0          5m36s
+collector-z9k9l                                 2/2     Running     0          5m36s
+elasticsearch-cdm-dxgp4gmf-1-577dc997c-sk7kg    2/2     Running     0          5m36s
+elasticsearch-cdm-dxgp4gmf-2-5f5d564466-cgk6x   2/2     Running     0          5m35s
+elasticsearch-cdm-dxgp4gmf-3-8695d6658c-lxblf   2/2     Running     0          5m33s
+elasticsearch-im-app-27947625-m6qd9             0/1     Completed   0          2m58s
+elasticsearch-im-audit-27947625-ht4jj           0/1     Completed   0          2m58s
+elasticsearch-im-infra-27947625-r9j8c           0/1     Completed   0          2m58s
+kibana-746f699cc-72qfk                          2/2     Running     0          5m34s
+```
+
+Next we will install the prerequisites for observability (aka Instana). To do so, run the following script.
+
+```
+scripts/01a-tracing-install.sh
+```
+
+To confirm the installation completed successfully after receiving the email you can run the following commands:
+
+```
+oc get csv -n openshift-distributed-tracing
+oc get jaeger -n openshift-distributed-tracing
+```
+
+You should receive a response like this for each command respectively.
+
+```
+NAME                               DISPLAY                                                 VERSION    REPLACES                           PHASE
+elasticsearch-operator.v5.6.1      OpenShift Elasticsearch Operator                        5.6.1                                         Succeeded
+jaeger-operator.v1.39.0-3          Red Hat OpenShift distributed tracing platform          1.39.0-3   jaeger-operator.v1.34.1-5          Succeeded
+opentelemetry-operator.v0.63.1-4   Red Hat OpenShift distributed tracing data collection   0.63.1-4   opentelemetry-operator.v0.60.0-2   Succeeded
+```
+
+```
+NAME                         STATUS    VERSION   STRATEGY   STORAGE   AGE
+jaeger-all-in-one-inmemory   Running   1.39.0    allinone   memory    18m
+```
+
+Next we will install and configure the Instana agent. To do so, you need to set the following environment variables based on the information you got from the Instana instance you will be connected to and then run the script.
+
+```
+export ZONE_NAME=<my-zone-name>
+export CLUSTER_NAME=<my-cluster-name>
+export INSTANA_APP_KEY=<instana-app-key>
+export INSTANA_SVC_ENDPOINT=<instana-service-endpoint>
+export INSTANA_SVC_PORT=<instana-service-port>
+scripts/01b-instana-install.sh
+```
+
+To confirm the installation completed successfully after receiving the email you can run the following commands:
+
+```
+oc get csv -n instana-agent
+oc get pods -n instana-agent
+```
+
+You should receive a response like this for each command respectively.
+
+```
+NAME                               DISPLAY                                                 VERSION    REPLACES                           PHASE
+cert-manager.v1.11.0               cert-manager                                            1.11.0     cert-manager.v1.10.2               Succeeded
+elasticsearch-operator.v5.6.2      OpenShift Elasticsearch Operator                        5.6.2      elasticsearch-operator.v5.6.1      Succeeded
+instana-agent-operator.v2.0.9      Instana Agent Operator                                  2.0.9      instana-agent-operator.v2.0.8      Succeeded
+jaeger-operator.v1.39.0-3          Red Hat OpenShift distributed tracing platform          1.39.0-3   jaeger-operator.v1.34.1-5          Succeeded
+opentelemetry-operator.v0.63.1-4   Red Hat OpenShift distributed tracing data collection   0.63.1-4   opentelemetry-operator.v0.60.0-2   Succeeded
+```
+
+```
+NAME                  READY   STATUS    RESTARTS   AGE
+instana-agent-75dkm   1/1     Running   0          5m6s
+instana-agent-8gr46   1/1     Running   0          5m6s
+instana-agent-xpj95   1/1     Running   0          5m6s
+instana-agent-xxncc   1/1     Running   0          5m6s
+instana-agent-zvflw   1/1     Running   0          5m6s
+```
+
+Now we can proceed with the CP4I installation. We'll follow the GitOps framework in the installation process, so you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
 
 ```
 export ENT_KEY=<my-key>
-scripts/01-cp4i-ns-key-config.sh
+scripts/02a-cp4i-ns-key-config.sh
 ```
 
 Then we will continue with the **Infrastructure** layer installing the operators we will use for the demo. To do so, you will enable the IBM Catalog Source in your cluster. Once you login into the cluster run the following command:
@@ -91,7 +202,7 @@ oc apply -f catalog-sources/${CP4I_VER}/00-cp4i-catalog-sources.yaml
 Validate the catalog sources have been added successfully using the following command:
 
 ```
-oc get catalogsource -n openshift-marketplace
+oc get catalogsources -n openshift-marketplace
 ```
 
 You should have a response like this:
@@ -116,12 +227,10 @@ redhat-marketplace                             Red Hat Marketplace              
 redhat-operators                               Red Hat Operators                                        grpc   Red Hat     76m
 ```
 
-Once you confirm the catalog sources are available you can proceed to install the CP4I operators running the following script. The script will track the progress and it will send you an email to your *mailtrap* inbox when the operators are ready or in case any problem is detected, for that you need to set the environment variables with your *mailtrap* account as shown below.
+Once you confirm the catalog sources are available you can proceed to install the CP4I operators running the following script.
 
 ```
-export MAILTRAP_USER=<my-mailtrap-user>
-export MAILTRAP_PWD=<my-mailtrap-pwd>
-scripts/02-cp4i-apply-subscriptions.sh
+scripts/02b-cp4i-apply-subscriptions.sh
 ```
 
 Once you get the email or if you want to check manually run the following command:
@@ -151,7 +260,7 @@ Once you have verified all the operators have been installed we will work on the
 you can proceed to create the instance for each capability we will use in the demo, but before you do that, you may want to enable monitoring for the CP4I capabilities in your cluster. If you want to do that use the following command, otherwise go to the next step.
 
 ```
-oc apply -f resources/01-monitoring-config.yaml
+oc apply -f resources/01g-monitoring-config.yaml
 ```
 
 The first service we will create is the Platform UI instance. You can use the following script which also installs the License Service. 
@@ -199,33 +308,45 @@ You will get a response like this:
 ibm-license-service-reporter-instance-85dd967d7-bfr8m   3/3     Running     0             17h
 ```
 
-Now you can deploy an instance of the Asset Repository and Operations Dashboard using the following scripts:
+Now you can deploy an instance of the Asset Repository using the following script:
 
 ```
 scripts/05-asset-repo-inst-deploy.sh
-scripts/06-operations-dashboard-inst-deploy.sh
 ```
 
-Once each instance is deployed you will get an email. To confirm both components have been installed successfully you can use the following commands:
+Once the instance is deployed you will get an email. To confirm Asset Repo has been installed successfully you can use the following command:
 
 ```
 oc get assetrepository -n tools
-oc get operationsdashboard -n tools
 ```
 
-Once they have been installed successfully you will see the following response for each command and you can proceed to the next step.
+Once it has been installed successfully you will see the following response for the command and you can proceed to the next step.
 
 ```
 NAME            PHASE   VERSION      AGE
 asset-repo-ai   Ready   2022.2.1-2   21m
 ```
 
+If you are deploying CP4I v2022.2 then you need to deploy an instance of Operations Dashboard. To do so, run the following script, otherwise skip this step and proceed to the next one.
+
+```
+scripts/06-operations-dashboard-inst-deploy.sh
+```
+
+Once the instance is deployed you will get an email. To confirm Operations Dashboard has been installed successfully you can use the following command:
+
+```
+oc get operationsdashboard -n tools
+```
+
+Once it has been installed successfully you will see the following response for the command and you can proceed to the next step.
+
 ```
 NAME         PHASE   AGE   RESOLVEDVERSION   REPLICAS   CUSTOMIMAGES   READY
 od-tracing   Ready   13m   2022.2.1-3-lts    0          false
 ```
 
-Now you can go ahead and deploy API Connect using the following script:
+Now you can go ahead and deploy API Connect. If you are working with CP4I v2022.2 use the following section starting with this script, otherwise go to the next section.
 
 ```
 scripts/07a-apic-inst-deploy.sh
@@ -237,7 +358,7 @@ The deployment will take around 45 minutes, and once again you will receive an e
 oc get apiconnectcluster -n tools
 ```
 
-Since we have enabled tracing the deployment won't finish until you register the APIC Gateway with Operations Dashboard. The registration request will be submitted as part of the API Gateway deployment.  You can check the status with the following command:
+Since we have enabled tracing with Operations Dashboard the deployment won't finish until you register the APIC Gateway. The registration request will be submitted as part of the API Gateway deployment.  You can check the status with the following command:
 
 ```
 oc get gatewaycluster -n tools
@@ -256,7 +377,7 @@ Once you get the previous response or you get the email notification, execute th
 oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
 ```
 
-And then run the following script to complete the registration
+And then run the following script to complete the registration with Operations Dashboard.
 
 ```
 scripts/07b-apic-od-registration.sh
@@ -282,11 +403,23 @@ NAME        READY   STATUS   VERSION    RECONCILED VERSION   AGE
 apim-demo   9/9     Ready    10.0.5.1   10.0.5.1-2248        69m
 ```
 
-Once the instance is up and running execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
+If you are working with CP4I v2022.4 then this section describes how to deploy APIC with Instana. Start executing the following script.
 
 ```
-scripts/07d-apic-initial-config.sh
-scripts/07e-apic-new-porg.sh
+scripts/07d-apic-inst-deploy-full.sh
+```
+
+Then run the following script once you confirm the APIC instance is ready.
+
+```
+scripts/07e-apic-instana-config.sh
+```
+
+Once the APIC instance is up and running regardless of the CP4I version you are using, execute the following commands to complete the inital configuration and the creation of the Provider Organization associated with the `admin` user.
+
+```
+scripts/07f-apic-initial-config.sh
+scripts/07g-apic-new-porg.sh
 ```
 
 Note: At the time of writting the APIC Operatir only supports DP v10.5.0.2, so you will see a message saying that there is a newer version available for DP. You can ignore the message it won't affect the demo.
@@ -391,7 +524,7 @@ ace-designer-ai   12.0.6.0-r1-lts   https://cpd-tools.itzroks-270007kcnp-k0rbj2-
 
 At this point once the auxiliary App Connect capabilities have been deployed we have the **Infrastructure** and **Services** layers ready, so we can proceed to work on the **Application** layer. We will start creating the Queue Manager instance.
 
-In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note it will include a trust store to be used by the MQ Explorer that you will need to install separately, but you will need to uncomment some commands if you plan to use an application using the MQI before running the script.
+In order to enable external communication to the Queue Manager we will create the minimum required objects running the following script. Note it will include a trust store to be used by the MQ Explorer that you will need to install separately. Additionally the script will check if you have the MQ Client installed and if so, it will create another key store you can use with an application that used the MQI if you want to demo external integration with MQ. The artifacts will be stores in the `artifacts` folder.
 
 ```
 scripts/10a-qmgr-pre-config.sh
@@ -461,33 +594,39 @@ Let's start creating the BARAuth Configuration that we will use for each deploym
 scripts/11-ace-config-barauth-github.sh
 ```
 
-Followed by the corresponding MQ Policy and Designer SalesForce account to allow the integrations to connect to the queue manager we deployed before as well as SalesForce. You can use the following scripts
+Followed by the corresponding MQ Policy and Designer SalesForce account to allow the integrations to connect to the queue manager we deployed before as well as SalesForce. You can use the following scripts.
 
 ```
-scripts/12-ace-config-policy-mq.sh
+scripts/12a-ace-config-policy-mq.sh
 export SF_USER=<my-sf-user>
 export SF_PWD=<my-sf-pwd>
 export SF_CLIENT_ID=<my-sf-client-id>
 export SF_CLIENT_SECRET=<my-sf-client-secret>
 export SF_LOGIN_URL=<my-sf-login-url>
-scripts/13-ace-config-accounts-sf.sh
+scripts/12b-ace-config-accounts-sf.sh
 ```
 
-Now that we have the dependencies we can deploy the Integration Servers with the Integrations directly related with the API. Run the following commands
+Now that we have the dependencies we can deploy the Integrations directly related with the API. Run the following script.
 
 ```
-oc apply -f instances/${CP4I_VER}/common/10-ace-is-mqapi-prem-trace-instance.yaml
-oc apply -f instances/${CP4I_VER}/common/11-ace-is-mqapi-dflt-instance.yaml
-oc apply -f instances/${CP4I_VER}/common/12-ace-is-designer-sfleads-instance.yaml
+scripts/12c-ace-is-apis-inst-deploy.sh
 ```
 
-After a few minutes you can use the following command to confirm the deployments completed successfully:
+After a few minutes you can use one of the following commands to confirm the deployments completed successfully.
+
+If deploying CP4I v2022.2:
 
 ```
 oc get integrationservers -n tools
 ```
 
-And you should get a response like this shown the Integration Servers in `Ready` state:
+Otherwise use:
+
+```
+oc get integrationruntimes -n tools
+```
+
+And you should get a response like this showing the Integration Servers or Integration Runtimes are in `Ready` state:
 
 ```
 NAME                       RESOLVEDVERSION   REPLICAS   AVAILABLEREPLICAS   CUSTOMIMAGES   STATUS   AGE
@@ -495,6 +634,13 @@ ace-designer-ai-designer   12.0.6.0-r1-lts   1          1                   fals
 jgr-designer-sfleads       12.0.6.0-r1-lts   1          1                   false          Ready    10m
 jgr-mqapi-dflt             12.0.6.0-r1-lts   1          1                   false          Ready    10m
 jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   false          Ready    10m
+```
+
+```
+NAME                   RESOLVEDVERSION   STATUS   REPLICAS   AVAILABLEREPLICAS   URL                                                                                                                                          AGE     CUSTOMIMAGES
+jgr-designer-sfleads   12.0.7.0-r2       Ready    1          1                   http://jgr-designer-sfleads-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud   4h49m   false
+jgr-mqapi-dflt         12.0.7.0-r2       Ready    1          1                   http://jgr-mqapi-dflt-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud         4h49m   false
+jgr-mqapi-prem         12.0.7.0-r2       Ready    1          1                   http://jgr-mqapi-prem-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud         4h49m   false
 ```
 
 Now that the Integration end points are ready we can proceed to publish the Product and API associated with the Integration in APIC to demonstrate the API Management capabilities. Run the following commands:
@@ -522,8 +668,7 @@ scripts/15c-ace-config-truststore-es.sh
 Now we'll deploy the rest of the micro-integrations and the required *Configurations* to complete the demo scenario, including a `User Defined Policy` and those needed to integrate with the *mailtrap* server. To do so use the following scripts and commands
 
 ```
-oc apply -f instances/${CP4I_VER}/common/13-ace-is-mqfwd-event-trace-instance.yaml
-oc apply -f instances/${CP4I_VER}/common/14-ace-is-mock-backend-instance.yaml
+scripts/15d-ace-is-extra-inst-deploy.sh
 scripts/16-ace-config-policy-udp.sh
 scripts/17a-ace-config-policy-email.sh
 scripts/17b-ace-config-setdbparms-email.sh
@@ -531,18 +676,16 @@ scripts/17b-ace-config-setdbparms-email.sh
 
 The last micro-integration involves a kafka consumer node to demonstrate event notification associated with a basic *Event Driven Architecture* scenario. In this case you have two options, connect to *Event Streams* directly or use the *Event Gateway* instead.
 
-If your demonstration wants to highlight *Event Endpoint Management* it is better if you use the *Event Gateway* even though it requires some extra work which is described below, otherwise just deploy the last micro-integration that is already configured to use Event Streams running the following command and skip the extra configuration and go straight to confirming the *Integration Servers* have been deployed successfully.
+If your demonstration wants to highlight *Event Endpoint Management* it is better if you use the *Event Gateway* even though it requires some extra work which is described below, otherwise just deploy the last micro-integration that is already configured to use Event Streams running the following script and skip the extra configuration and go straight to confirming the *Integrations* have been deployed successfully.
 
 ```
-oc apply -f instances/${CP4I_VER}/common/15a-ace-is-kafka-email-trace-instance.yaml
+scripts/18a-ace-is-kafka-inst-deploy.sh
 ```
 
-First you need to create the subscription to authorize the `CP4I Demo App` to use the AsyncAPI with the *Default Plan*. You have to do this step manually in the *Developer Portal*.
-
-Then we need to create an ACE custom image using the *bake* approach to inject the *client id* from the asyncapi into the integration flow we got from the previous step. To do so run the following script
+During the APIC configuration we created a subscription to the `AsyncAPI` using the *Default Plan* for the `CP4I Demo App`. In order to use the *client id* generated at that time, we need to create an ACE custom image using the *bake* approach to inject the *client id* into the integration flow we got from the previous step. To do so run the following script
 
 ```
-scripts/18a-ace-bake-eem-image.sh
+scripts/18b-ace-bake-eem-image.sh
 ```
 
 Check the process completed ssuccessfully running the following command:
@@ -561,19 +704,25 @@ ace-12.0.6.0-r2-lts-kafka2email   image-registry.openshift-image-registry.svc:50
 Now we can procede to deploy the required configurations and the corresponding integration server instance. To do so run the following commands
 
 ```
-scripts/18b-ace-config-policy-eem.sh
-scripts/18c-ace-config-setdbparms-eem.sh
-scripts/18d-ace-config-truststore-eem.sh
-oc apply -f instances/${CP4I_VER}/common/15b-ace-is-kafka-email-trace-instance.yaml
+scripts/18c-ace-config-policy-eem.sh
+scripts/18d-ace-config-setdbparms-eem.sh
+scripts/18e-ace-config-truststore-eem.sh
+scripts/18f-ace-is-eem-inst-deploy.sh
 ```
 
-To confirm the Integration Servers have been deployed successfully you can use this command again:
+To confirm the Integrations have been deployed successfully you can use one of the following commands again.
 
+If deploying CP4I v2022.2:
 ```
 oc get integrationserver -n tools
 ```
 
-After a few minutes you will see all the Integration Servers in `Ready` status as shown below:
+Otherwise:
+```
+oc get integrationruntimes -n tools
+```
+
+After a few minutes you will see all the Integrations in `Ready` status as shown below:
 
 ```
 NAME                       RESOLVEDVERSION   REPLICAS   AVAILABLEREPLICAS   CUSTOMIMAGES   STATUS   AGE
@@ -584,6 +733,16 @@ jgr-mock-backend           12.0.6.0-r1-lts   1          1                   fals
 jgr-mqapi-dflt             12.0.6.0-r1-lts   1          1                   false          Ready    21m
 jgr-mqapi-prem             12.0.6.0-r1-lts   1          1                   false          Ready    21m
 jgr-mqfwd-event            12.0.6.0-r1-lts   1          1                   false          Ready    3m59s
+```
+
+```
+NAME                   RESOLVEDVERSION   STATUS   REPLICAS   AVAILABLEREPLICAS   URL                                                                                                                                          AGE     CUSTOMIMAGES
+jgr-designer-sfleads   12.0.7.0-r2       Ready    1          1                   http://jgr-designer-sfleads-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud   4h59m   false
+jgr-kafka-email        12.0.7.0-r2       Ready    1          1                   http://jgr-kafka-email-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud        105s    false
+jgr-mock-backend       12.0.7.0-r2       Ready    1          1                   http://jgr-mock-backend-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud       2m27s   false
+jgr-mqapi-dflt         12.0.7.0-r2       Ready    1          1                   http://jgr-mqapi-dflt-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud         4h59m   false
+jgr-mqapi-prem         12.0.7.0-r2       Ready    1          1                   http://jgr-mqapi-prem-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud         4h59m   false
+jgr-mqfwd-event        12.0.7.0-r2       Ready    1          1                   http://jgr-mqfwd-event-http-tools.itzroks-270007kcnp-vg64r1-4b4a324f027aea19c5cbc0c3275c4656-0000.us-south.containers.appdomain.cloud        2m37s   false
 ```
 
 To complete the demonstration from the API Management angle you will need to create the corresponding subscriptions from the Developer Portal to the plans associated with the products we published in previous steps. But for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.

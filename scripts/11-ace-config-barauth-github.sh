@@ -7,7 +7,7 @@ CONFIG_NAME="github-barauth"
 CONFIG_TYPE="barauth"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Authentication for GitHub"
-CONFIG_DATA_BASE64=$(base64 templates/template-ace-barauth-data.json)
+CONFIG_DATA_BASE64=$(base64 -i templates/template-ace-barauth-data.json)
 ########################
 # CREATE CONFIGURATION #
 ########################

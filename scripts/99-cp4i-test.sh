@@ -3,6 +3,36 @@
 # Before running the script you need to set two environment variables called "MAILTRAP_USER" and "MAILTRAP_PWD" with your maintrap info, using these command: 
 # "export MAILTRAP_USER=my-mailtrap-user"
 # "export MAILTRAP_PWD=my-mailtrap-pwd"
+if [ ! -z "$CP4I_TRACING" ]
+then
+echo "with NO tracing"
+else
+echo "with tracing"
+fi
+exit 1
+if [ command -v runmqakm ]
+then 
+echo "All Good!"
+else
+echo "Something is wrong!"
+fi
+exit 1
+APIC_INST_NAME='apim-demo'
+APIC_NAMESPACE='tools'
+ADMIN_PWD="$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)"
+echo $ADMIN_PWD
+exit 1
+n=$(oc get nodes  | awk '$2=="Ready" { ++count } END { print count }')
+echo $n
+exit 1
+b=$(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }')
+if [ -z $b ]; then b=0; fi;
+echo $b
+let "b+=2"
+echo $b
+l=$b
+echo $l
+exit 1
 i=0
 while [ -z "$MY_ENV_VAR" ] && [ $i -lt 15 ]
 do

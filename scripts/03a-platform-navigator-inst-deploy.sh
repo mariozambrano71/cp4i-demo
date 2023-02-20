@@ -13,16 +13,19 @@ echo "OCP_TYPE is set to" $OCP_TYPE
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
+b=$(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }')
+if [ -z $b ]; then b=0; fi;
+let "b+=9"
 oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/01-platform-navigator-instance.yaml
 i=0
-while [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt 23 ] && [ $i -lt 7 ]
+while [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $b ] && [ $i -lt 7 ]
 do
 echo "Checking status... " $i
 echo "Sleeping for two minute..."
 sleep 120
 let "i++"
 done
-if [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt 23 ]
+if [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $b ]
 then
 echo "Something is wrong!"
 curl --ssl-reqd \

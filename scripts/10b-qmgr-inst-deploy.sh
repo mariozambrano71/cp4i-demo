@@ -5,13 +5,21 @@
 # "export MAILTRAP_PWD=my-mailtrap-pwd"
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
+echo "OCP_TYPE is set to" $OCP_TYPE
+if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is enabled"; else echo "CP4I Tracing is NOT eabled"; fi;
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/09-qmgr-ace-native-ha-trace-instance.yaml
+if [ -z "$CP4I_TRACING" ]
+then
+oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/tracing/09-qmgr-ace-native-ha-tracing-instance.yaml
+else
+oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/09-qmgr-ace-native-ha-instance.yaml
+fi
 i=0
 while [ $(oc get queuemanager --no-headers -n tools | awk '{print $2}') != "Running" ] && [ $i -lt 15 ]
 do

@@ -20,7 +20,7 @@ ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
 sh > es-demo.policyxml
 mv -f es-demo.policyxml CP4IESDEMOSCRAM/es-demo.policyxml
 zip -r CP4IESDEMOSCRAM.zip CP4IESDEMOSCRAM
-CONFIG_CONTENT_BASE64=$(base64 CP4IESDEMOSCRAM.zip)
+CONFIG_CONTENT_BASE64=$(base64 -i CP4IESDEMOSCRAM.zip)
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
 CONFIG_NAME=${CONFIG_NAME} \
 CONFIG_TYPE=${CONFIG_TYPE} \
