@@ -35,12 +35,8 @@ PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o js
 # LOGIN TO APIC #
 #################
 echo "Login to APIC with CMC Admin User..."
-echo $APIC_MGMT_SERVER
-echo $APIC_REALM
-echo $APIC_ADMIN_USER
-echo $PWD
+apic client-creds:clear
 apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $PWD
-exit
 ##################################################
 # INITIAL APIC CONFIGURATION RIGHT AFTER INSTALL #
 # UPDATE EMAIL SERVER WITH MAILTRAP INFO AND     #
