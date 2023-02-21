@@ -1,7 +1,12 @@
 #!/bin/sh
+# This script requires the oc command being installed in your environment
+# This script requires the apic command being installed in your environment
 # Before running the script you need to set two environment variables called "MAILTRAP_USER" and "MAILTRAP_PWD" with your maintrap info, using these command: 
 # "export MAILTRAP_USER=my-mailtrap-user"
 # "export MAILTRAP_PWD=my-mailtrap-pwd"
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
+if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
 if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
@@ -30,7 +35,12 @@ PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o js
 # LOGIN TO APIC #
 #################
 echo "Login to APIC with CMC Admin User..."
+echo $APIC_MGMT_SERVER
+echo $APIC_REALM
+echo $APIC_ADMIN_USER
+echo $PWD
 apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $PWD
+exit
 ##################################################
 # INITIAL APIC CONFIGURATION RIGHT AFTER INSTALL #
 # UPDATE EMAIL SERVER WITH MAILTRAP INFO AND     #

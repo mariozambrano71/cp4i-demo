@@ -1,4 +1,8 @@
 #!/bin/sh
+# This script requires the oc command being installed in your environment
+# This script requires the apic command being installed in your environment
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 echo "Creating new Provider Organization..."
 ###################
 # INPUT VARIABLES #

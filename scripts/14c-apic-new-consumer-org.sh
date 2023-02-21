@@ -1,6 +1,9 @@
 #!/bin/sh
 # This script requires the oc command being installed in your environment
+# This script requires the apic command being installed in your environment
 # And before running the script you need to set an environment variable call "APPDEV_PWD" with the user password, i.e. using this command: "export APPDEV_PWD=my-pwd"
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 if [ -z "$APPDEV_PWD" ]; then echo "APPDEV_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "APPDEV_PWD is set to" $APPDEV_PWD
 read -p "Press <Enter> to execute script..."
