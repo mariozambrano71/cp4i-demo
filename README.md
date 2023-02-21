@@ -349,7 +349,7 @@ od-tracing   Ready   13m   2022.2.1-3-lts    0          false
 Now you can go ahead and deploy API Connect. If you are working with CP4I v2022.2 use the following section starting with this script, otherwise go to the next section.
 
 ```
-scripts/07a-apic-inst-deploy.sh
+scripts/07a-apic-inst-deploy-od.sh
 ```
 
 The deployment will take around 45 minutes, and once again you will receive an email when things are ready to continue. You can also monitor the progress using the following command:
@@ -380,7 +380,7 @@ scripts/07b-apic-od-registration.sh
 Now you can use the following script to monitor the progress and get an email when APIC is ready:
 
 ```
-scripts/07c-apic-deploy-progress.sh
+scripts/07c-apic-deploy-progress-od.sh
 ```
 
 You can also check the progress manually using the commands mentioned above. After sometime when you receive the new email, you will see the API Gateway in `Running` state as shown below.
@@ -400,7 +400,7 @@ apim-demo   9/9     Ready    10.0.5.1   10.0.5.1-2248        69m
 If you are working with CP4I v2022.4 then this section describes how to deploy APIC with Instana. Start executing the following script.
 
 ```
-scripts/07d-apic-inst-deploy-full.sh
+scripts/07d-apic-inst-deploy-instana.sh
 ```
 
 Then run the following script once you confirm the APIC instance is ready.
