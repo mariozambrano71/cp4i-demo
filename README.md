@@ -371,13 +371,7 @@ NAME           READY   STATUS    VERSION    RECONCILED VERSION   AGE
 apim-demo-gw   1/2     Pending   10.0.5.1                        8m23s
 ```
  
-Once you get the previous response or you get the email notification, execute the following command to create a secret template:
-
-```
-oc create secret generic icp4i-od-store-cred -n tools --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
-```
-
-And then run the following script to complete the registration with Operations Dashboard.
+Once you get the previous response or you get the email notification, execute the following script to complete the registration with Operations Dashboard.
 
 ```
 scripts/07b-apic-od-registration.sh
