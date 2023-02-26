@@ -14,7 +14,27 @@ read -p "Press <Enter> to execute script..."
 b=$(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }')
 if [ -z $b ]; then b=0; fi;
 let "b+=1"
-scripts/00x-elastic-install $b
+oc apply -f resources/00a-elasticsearch-namespace.yaml
+oc apply -f resources/00b-elasticsearch-operatorgroup.yaml
+oc apply -f resources/00c-elasticsearch-subscription.yaml
+i=0
+while [ -z $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }') ] && [ $i -lt 5 ]
+do
+echo "Checking status... " $i
+echo "Sleeping for one minute..."
+sleep 60
+let "i++"
+done
+if [ ! -z $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
+then
+i=0
+while [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $b ] && [ $i -lt 5 ]
+do
+echo "Checking status... " $i
+echo "Sleeping for one minute..."
+sleep 60
+let "i++"
+done
 if [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
 then
 oc apply -f resources/00d-logging-namespace.yaml
