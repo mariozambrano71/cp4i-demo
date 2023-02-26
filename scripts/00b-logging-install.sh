@@ -11,6 +11,9 @@ echo "OCP_TYPE is set to" $OCP_TYPE
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
+b=$(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }')
+if [ -z $b ]; then b=0; fi;
+let "b+=1"
 oc apply -f resources/00a-elasticsearch-namespace.yaml
 oc apply -f resources/00b-elasticsearch-operatorgroup.yaml
 oc apply -f resources/00c-elasticsearch-subscription.yaml
@@ -25,27 +28,28 @@ done
 if [ ! -z $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
 then
 i=0
-while [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt 1 ] && [ $i -lt 5 ]
+while [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $b ] && [ $i -lt 5 ]
 do
 echo "Checking status... " $i
 echo "Sleeping for one minute..."
 sleep 60
 let "i++"
 done
-if [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge 1 ]
+if [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
 then
 oc apply -f resources/00d-logging-namespace.yaml
 oc apply -f resources/00e-logging-operatorgroup.yaml
 oc apply -f resources/00f-logging-subscription.yaml
+let "b+=1"
 i=0
-while [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt 2 ] && [ $i -lt 5 ]
+while [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $b ] && [ $i -lt 5 ]
 do
 echo "Checking status... " $i
 echo "Sleeping for one minute..."
 sleep 60
 let "i++"
 done
-if [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge 2 ]
+if [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $b ]
 then
 case "$OCP_TYPE" in
 "ROKS") oc apply -f resources/00g-logging-instance-roks.yaml
