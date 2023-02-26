@@ -69,7 +69,7 @@ or
 export CP4I_VER=2022.4
 ```
 
-By default tracing will be enabled when possible to show this functionality. If your demo does not require this option you can disable it setting the environment variable `CP4I_TRACING` to any value and simplify the deployment process. You can use the following command as a reference if needed.
+By default tracing will be enabled when possible to show this functionality. For clarify, when you are deploying CP4I v2022.2 tracing means **Operations Dashbaord**, and when using v2022.4 it is **Instana**. If your demo does not require this option you can disable it setting the environment variable `CP4I_TRACING` to any value and simplify the deployment process. You can use the following command as a reference if needed.
 
 ```
 export CP4I_TRACING=NO
