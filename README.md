@@ -327,7 +327,7 @@ NAME            PHASE   VERSION      AGE
 asset-repo-ai   Ready   2022.2.1-2   21m
 ```
 
-If you are deploying CP4I v2022.2 then you need to deploy an instance of Operations Dashboard. To do so, run the following script, otherwise skip this step and proceed to the next one.
+If you are deploying CP4I v2022.2 and you have decided to enable tracing, then you need to deploy an instance of Operations Dashboard. To do so, run the following script, otherwise skip this step and proceed to the next one.
 
 ```
 scripts/06-operations-dashboard-inst-deploy.sh
