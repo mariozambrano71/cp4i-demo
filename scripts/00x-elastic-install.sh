@@ -1,4 +1,5 @@
 #!/bin/sh
+if [ -z $1 ]; then echo "Argument is missing"; exit 1; fi;
 oc apply -f resources/00a-elasticsearch-namespace.yaml
 oc apply -f resources/00b-elasticsearch-operatorgroup.yaml
 oc apply -f resources/00c-elasticsearch-subscription.yaml
@@ -13,7 +14,7 @@ done
 if [ ! -z $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
 then
 i=0
-while [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt 1 ] && [ $i -lt 5 ]
+while [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $1 ] && [ $i -lt 5 ]
 do
 echo "Checking status... " $i
 echo "Sleeping for one minute..."

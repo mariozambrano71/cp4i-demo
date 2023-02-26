@@ -11,7 +11,7 @@ echo "OCP_TYPE is set to" $OCP_TYPE
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
-b=$(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }')
+b=$(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }')
 if [ -z $b ]; then b=0; fi;
 let "b+=1"
 oc apply -f resources/00a-elasticsearch-namespace.yaml
