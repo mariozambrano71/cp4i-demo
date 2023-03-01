@@ -9,6 +9,15 @@ if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided 
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
+b=$(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }')
+if [ -z $b ]; then b=0; fi;
+if [ -z "$(oc get csv --no-headers -n openshift-operators-redhat | grep elasticsearch-operator)" ]
+then
+let "b+=1"
+scripts/00x-elastic-install.sh $b
+fi
+if [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
+then
 b=$(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }')
 if [ -z $b ]; then b=0; fi;
 let "b+=1"
@@ -96,6 +105,7 @@ Good luck!
 EOF
 echo "Done!"
 exit
+fi
 fi
 fi
 fi
