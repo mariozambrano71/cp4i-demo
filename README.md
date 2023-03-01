@@ -588,10 +588,21 @@ Let's start creating the BARAuth Configuration that we will use for each deploym
 scripts/11-ace-config-barauth-github.sh
 ```
 
-Followed by the corresponding MQ Policy and Designer SalesForce account to allow the integrations to connect to the queue manager we deployed before as well as SalesForce. You can use the following scripts.
+Followed by the corresponding MQ Policy for those integrations interaction with the Queue Manager we deployed before using the following script. 
 
 ```
 scripts/12a-ace-config-policy-mq.sh
+```
+
+Then we will configure the Designer SalesForce account that will allow us to connect with SalesForce. However, if showing the SalesForce connector is not relevant to you set the following environment variable to use a flow that doesn't use the SalesForce connector, otherwise proceed to configure the SalesForce account.
+
+```
+export SF_CONNECTOR=NO
+```
+
+You can use the following instructions to configure the SalesForce account.
+
+```
 export SF_USER=<my-sf-user>
 export SF_PWD=<my-sf-pwd>
 export SF_CLIENT_ID=<my-sf-client-id>
