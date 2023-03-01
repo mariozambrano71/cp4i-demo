@@ -4,6 +4,7 @@
 # "export MAILTRAP_USER=my-mailtrap-user"
 # "export MAILTRAP_PWD=my-mailtrap-pwd"
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+if [ -z "$CP4I_TRACING" ]; then echo "Tracing is disabled."; exit; fi;
 if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
