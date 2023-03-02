@@ -8,8 +8,8 @@
 # "export INSTANA_SVC_ENDPOINT=<instana-service-endpoint>"
 # "export INSTANA_SVC_PORT=<instana-service-port>"
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ -z "$CP4I_TRACING" ]; then echo "Tracing is disabled."; exit; fi;
-if [ -z $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '$2=="Running" { ++count } END { print count }') ]; then echo "Jaegar instance is NOR running. Check tracing installation."; exit 1; fi; 
+if [ ! -z "$CP4I_TRACING" ]; then echo "Tracing is disabled."; exit; fi;
+if [ -z $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '$2=="Running" { ++count } END { print count }') ]; then echo "Jaegar instance is NOT running. Check tracing installation."; exit 1; fi; 
 if [ -z "$ZONE_NAME" ]; then echo "ZONE_NAME not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$CLUSTER_NAME" ]; then echo "CLUSTER_NAME not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$INSTANA_APP_KEY" ]; then echo "INSTANA_APP_KEY not set, it must be provided on the command line."; exit 1; fi;
