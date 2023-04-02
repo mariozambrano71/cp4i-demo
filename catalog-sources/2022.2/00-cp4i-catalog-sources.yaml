@@ -4,9 +4,9 @@ metadata:
   name: opencloud-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cp-common-services-1.15.7
+  displayName: ibm-cp-common-services-1.15.9
   publisher: IBM
-  image: icr.io/cpopen/ibm-common-service-catalog@sha256:91503614f5cac3bcac8b89c915dd01b7cb02058a84b53ce7c976cd1b6c1e435a
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:aec71d767011399764c01abbed4c30861121b30520318c001a29959ef5b7bf89
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -18,9 +18,9 @@ metadata:
   name: ibm-integration-platform-navigator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-platform-navigator-1.7.5
+  displayName: ibm-integration-platform-navigator-1.7.7
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:83eb9556382535e953b4d976b6355adec95c089ff88178fc2b1fdac1bf5734c4
+  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:46315e2b6a34541faf29fdb61df81392495d4c1d4412ff0e6a5aa4cd5abc6603
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -32,9 +32,9 @@ metadata:
   name: ibm-integration-asset-repository-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-asset-repository-1.5.4-linux-amd64
+  displayName: ibm-integration-asset-repository-1.5.6-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:89cd0b2bfc66241cfaf542de906982434c23d1c6391db72fc6ef99d851568abe
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:28377a5d5d29987a4bf452d5a276222637f9219449c7785fcb1634120144dbec
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -46,9 +46,9 @@ metadata:
   name: ibm-integration-operations-dashboard-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-operations-dashboard-2.6.6-linux-amd64
+  displayName: ibm-integration-operations-dashboard-2.6.8-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-operations-dashboard-catalog@sha256:adca1ed1a029ec648c665e9e839da3a7d20e533809706b72e7e676c665d2d7b3
+  image: icr.io/cpopen/ibm-integration-operations-dashboard-catalog@sha256:417f0055e4a3f77642c5a2abec8be587804340d526dfa7ea2cc77e4504061004
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -60,9 +60,9 @@ metadata:
   name: ibm-datapower-operator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-datapower-operator-1.6.5-linux-amd64
+  displayName: ibm-datapower-operator-1.6.6-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/datapower-operator-catalog@sha256:244827e90e194fc92e0d60d5da7ec434d2711139ea1392f816a05bde83da386a
+  image: icr.io/cpopen/datapower-operator-catalog@sha256:6f2289e5d54acc62b10e1bd632a5ba45e8348c7f3b352996188e524fb2639b9b
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -88,9 +88,9 @@ metadata:
   name: ibm-apiconnect-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-apiconnect-4.0.2
+  displayName: ibm-apiconnect-4.0.3
   publisher: IBM
-  image: icr.io/cpopen/ibm-apiconnect-catalog@sha256:c2f0a17fc961aea46ed4ed4a485da9f64a9efa523e4b8e08fed7154386633dd1
+  image: icr.io/cpopen/ibm-apiconnect-catalog@sha256:4d066a9211baec06869a5d8b4ac53d80faaace3a802deeddf6cad0c50f9b1059
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -102,9 +102,9 @@ metadata:
   name: ibm-eventstreams-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventstreams-1.7.3
+  displayName: ibm-eventstreams-1.7.4
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:5be38e2d015da662d9892428959c5ed288f0c89805fd7c1d3a57fef6cdc0ddd6
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:101a7f4a1e35dc6e019c7e5e396b0a2781a2602a76b5f303b80f186dc3d2c7af
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -116,9 +116,9 @@ metadata:
   name: ibmmq-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-mq-2.0.5
+  displayName: ibm-mq-2.0.8
   publisher: IBM
-  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:546cf3b86b77a7c655a81d3241aefe619f8a044e174fe438c219f06f1e2e90c1
+  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:670e63e6d4a89151b2ae0290612cb4df8dcf6d8ee20037df0efc78a15fc690eb
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -130,9 +130,9 @@ metadata:
   name: appconnect-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-appconnect-5.0.2
+  displayName: ibm-appconnect-5.0.4
   publisher: IBM
-  image: icr.io/cpopen/appconnect-operator-catalog@sha256:5a29b6b4c83b4a9ba1038e1a21dc16895f7f11a46ce4f26e0c60362b1d88b5bc
+  image: icr.io/cpopen/appconnect-operator-catalog@sha256:74e089761eb6c53f5bdf753145393860db3ae3cea9b4299b4f3e66a3355b1b04
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -144,9 +144,9 @@ metadata:
   name: ibm-cloud-databases-redis-operator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cloud-databases-redis-1.6.2
+  displayName: ibm-cloud-databases-redis-1.6.4
   publisher: IBM
-  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:f7125e46c322421067a70a00227b3244f86c111e301d2695ba9e30e12ec19955
+  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:708f4ba1545b2c7476165064f28b0c481b2a3077ef2208f3d24fd02941f9d6d0
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -158,9 +158,9 @@ metadata:
   name: aspera-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-aspera-hsts-operator-1.5.3
+  displayName: ibm-aspera-hsts-operator-1.5.5
   publisher: IBM
-  image: icr.io/cpopen/aspera-hsts-catalog@sha256:fd5cd7ce64300ebc8e96ee6c5ad5eeee0c5d675b5a12f6ef6cd398301a68bc4c
+  image: icr.io/cpopen/aspera-hsts-catalog@sha256:beae9dd4eb8d69c4e480652cfd8a97117f15b7bf6b86d2a76a87c75f1102df32
   sourceType: grpc
   updateStrategy:
     registryPoll:

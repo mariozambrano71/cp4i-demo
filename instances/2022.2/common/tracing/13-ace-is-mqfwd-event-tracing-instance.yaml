@@ -10,7 +10,7 @@ spec:
   enableMetrics: true
   license:
     accept: true
-    license: L-APEH-CFZE47
+    license: L-APEH-CJUCNR
     use: CloudPakForIntegrationNonProduction
   pod:
     containers:

@@ -4,6 +4,7 @@ metadata:
   name: ace-dashboard
   namespace: tools
 spec:
+  displayMode: IntegrationRuntimes
   license:
     accept: true
     license: L-APEH-CJUCNR

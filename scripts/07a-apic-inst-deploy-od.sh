@@ -98,4 +98,5 @@ Good luck!
 --boundary-string
 EOF
 fi
+fi
 echo "Done!"

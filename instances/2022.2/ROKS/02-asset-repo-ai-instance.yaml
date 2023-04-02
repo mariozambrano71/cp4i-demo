@@ -15,4 +15,4 @@ spec:
       class: ibmc-file-gold-gid
     couchVolume:
       class: ibmc-block-gold
-  version: 2022.2.1-4
+  version: 2022.2.1-6
