@@ -19,192 +19,154 @@ oc apply -f subscriptions/${CP4I_VER}/01-platform-navigator-subscription.yaml
 i=0
 while [ -z $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') ] && [ $i -lt 5 ]
 do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
+    echo "Checking status... " $i
+    echo "Sleeping for one minute..."
+    sleep 60
+    let "i++"
 done
 if [ ! -z $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
 then
-let "loo+=2"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $loo ]
-then
-i=0
-while [ -z $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ ! -z $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
-then
-let "lics+=4"
-i=0
-while [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $lics ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $lics ]
-then
-oc apply -f subscriptions/${CP4I_VER}/02-asset-repo-subscription.yaml
-let "loo+=1"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
-then
-oc apply -f subscriptions/${CP4I_VER}/03-operations-dashboard-subscription.yaml
-let "loo+=1"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
-then
-oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml
-let "loo+=2"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
-then
-oc apply -f subscriptions/${CP4I_VER}/05-event-streams-subscription.yaml
-let "loo+=1"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
-then
-oc apply -f subscriptions/${CP4I_VER}/06-mq-subscription.yaml
-let "loo+=1"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
-then
-oc apply -f subscriptions/${CP4I_VER}/07-app-connect-subscription.yaml
-let "loo+=1"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
-then
-oc apply -f subscriptions/${CP4I_VER}/08-aspera-hsts-subscription.yaml
-let "loo+=2"
-i=0
-while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
-then
-echo "CP4I Subscriptios are Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: CP4I Operators have been installed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats CP4I Operators have been installed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to configure Monitoring.
-
-Good luck! 
-
---boundary-string
-EOF
-echo "Done!"
-exit
-fi
-fi
-fi
-fi
-fi
-fi
-fi
-fi
-fi
-fi
+    let "loo+=2"
+    i=0
+    while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $loo ] && [ $i -lt 5 ]
+    do
+        echo "Checking status... " $i
+        echo "Sleeping for one minute..."
+        sleep 60
+        let "i++"
+    done
+    if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $loo ]
+    then
+        i=0
+        while [ -z $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') ] && [ $i -lt 5 ]
+        do
+            echo "Checking status... " $i
+            echo "Sleeping for one minute..."
+            sleep 60
+            let "i++"
+        done
+        if [ ! -z $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
+        then
+            let "lics+=4"
+            i=0
+            while [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $lics ] && [ $i -lt 5 ]
+            do
+                echo "Checking status... " $i
+                echo "Sleeping for one minute..."
+                sleep 60
+                let "i++"
+            done
+            if [ $(oc get csv --no-headers -n ibm-common-services | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $lics ]
+            then
+                oc apply -f subscriptions/${CP4I_VER}/02-asset-repo-subscription.yaml
+                let "loo+=1"
+                i=0
+                while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                do
+                    echo "Checking status... " $i
+                    echo "Sleeping for two minute..."
+                    sleep 120
+                    let "i++"
+                done
+                if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                then
+                    oc apply -f subscriptions/${CP4I_VER}/03-operations-dashboard-subscription.yaml
+                    let "loo+=1"
+                    i=0
+                    while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                    do
+                        echo "Checking status... " $i
+                        echo "Sleeping for two minute..."
+                        sleep 120
+                        let "i++"
+                    done
+                    if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                    then
+                        oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml
+                        let "loo+=2"
+                        i=0
+                        while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                        do
+                            echo "Checking status... " $i
+                            echo "Sleeping for two minute..."
+                            sleep 120
+                            let "i++"
+                        done
+                        if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                        then
+                            oc apply -f subscriptions/${CP4I_VER}/05-event-streams-subscription.yaml
+                            let "loo+=1"
+                            i=0
+                            while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                            do
+                                echo "Checking status... " $i
+                                echo "Sleeping for two minute..."
+                                sleep 120
+                                let "i++"
+                            done
+                            if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                            then
+                                oc apply -f subscriptions/${CP4I_VER}/06-mq-subscription.yaml
+                                let "loo+=1"
+                                i=0
+                                while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                                do
+                                    echo "Checking status... " $i
+                                    echo "Sleeping for two minute..."
+                                    sleep 120
+                                    let "i++"
+                                done
+                                if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                                then
+                                    oc apply -f subscriptions/${CP4I_VER}/07-app-connect-subscription.yaml
+                                    let "loo+=1"
+                                    i=0
+                                    while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                                    do
+                                        echo "Checking status... " $i
+                                        echo "Sleeping for two minute..."
+                                        sleep 120
+                                        let "i++"
+                                    done
+                                    if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                                    then
+                                        oc apply -f subscriptions/${CP4I_VER}/08-aspera-hsts-subscription.yaml
+                                        let "loo+=2"
+                                        i=0
+                                        while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                                        do
+                                            echo "Checking status... " $i
+                                            echo "Sleeping for two minute..."
+                                            sleep 120
+                                            let "i++"
+                                        done
+                                        if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                                        then
+                                            echo "CP4I Subscriptios are Ready."
+                                            curl --ssl-reqd \
+                                                 --url "smtp://smtp.mailtrap.io:2525" \
+                                                 --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+                                                 --mail-from cp4i-admin@ibm.com \
+                                                 --mail-rcpt cp4i-user@ibm.com \
+                                                 --upload-file email-files/02b-cp4i-apply-subscriptions-success.txt
+                                            echo "Done!"
+                                            exit
+                                        fi
+                                    fi
+                                fi
+                            fi
+                        fi
+                    fi
+                fi
+            fi
+        fi
+    fi
 fi
 echo "Something is wrong!"
 curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: CP4I Operators haven't been fully installed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the CP4I Operators status.
-Take corrective actions to complete the installation.
-
-Good luck! 
-
---boundary-string
-EOF
+     --url "smtp://smtp.mailtrap.io:2525" \
+     --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+     --mail-from cp4i-admin@ibm.com \
+     --mail-rcpt cp4i-user@ibm.com \
+     --upload-file email-files/02b-cp4i-apply-subscriptions-failure.txt
 echo "Done!"

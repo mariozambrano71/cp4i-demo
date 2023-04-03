@@ -11,33 +11,33 @@ oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/00-license-reporter-instance.yaml
 i=0
 while [ -z $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') ] && [ $i -lt 5 ]
 do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
+    echo "Checking status... " $i
+    echo "Sleeping for one minute..."
+    sleep 60
+    let "i++"
 done
 if [ ! -z $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') ]
 then
-i=0
-while [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') != "3/3" ] && [ $i -lt 10 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') = "3/3" ]
-then
-oc get OperandConfig common-service -n ibm-common-services -o json > opconfig.json
-jq '.spec.services |= map(select(.name=="ibm-licensing-operator").spec.IBMLicenseServiceReporter = {})' \
-    opconfig.json > opconfig-updated.json
-echo "Update Common-Service Operand Configuration..."
-oc apply -f opconfig-updated.json
-echo "Cleaning up temp files..." 
-rm -f opconfig.json
-rm -f opconfig-updated.json
-echo "License Reporter has been deployed"
-exit
-fi
+    i=0
+    while [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') != "3/3" ] && [ $i -lt 10 ]
+    do
+        echo "Checking status... " $i
+        echo "Sleeping for one minute..."
+        sleep 60
+        let "i++"
+    done
+    if [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') = "3/3" ]
+    then
+        oc get OperandConfig common-service -n ibm-common-services -o json > opconfig.json
+        jq '.spec.services |= map(select(.name=="ibm-licensing-operator").spec.IBMLicenseServiceReporter = {})' \
+            opconfig.json > opconfig-updated.json
+        echo "Update Common-Service Operand Configuration..."
+        oc apply -f opconfig-updated.json
+        echo "Cleaning up temp files..." 
+        rm -f opconfig.json
+        rm -f opconfig-updated.json
+        echo "License Reporter has been deployed"
+        exit
+    fi
 fi
 echo "Something is wrong!"

@@ -17,20 +17,20 @@ oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/03-operations-dashboard-instance.y
 i=0
 while [ $(oc get operationsdashboard --no-headers -n tools | awk '{print $2}') != "Ready" ] && [ $i -lt 15 ]
 do
-echo "Checking status..."
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
+    echo "Checking status..."
+    echo "Sleeping for two minute..."
+    sleep 120
+    let "i++"
 done
 if [ $(oc get operationsdashboard --no-headers -n tools | awk '{print $2}') != "Ready" ]
 then
-echo "Something is wrong!"
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
+    echo "Something is wrong!"
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file - <<EOF
 From: CP4I Admin <cp4i-admin@ibm.com>
 To: Mailtrap Inbox <cp4i-user@ibm.com>
 Subject: Operations Dashboard hasn't been deployed yet!
@@ -51,13 +51,13 @@ Good luck!
 --boundary-string
 EOF
 else
-echo "Operations Dashboard is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
+    echo "Operations Dashboard is Ready."
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file - <<EOF
 From: CP4I Admin <cp4i-admin@ibm.com>
 To: Mailtrap Inbox <cp4i-user@ibm.com>
 Subject: Operations Dashboard has been deployed!

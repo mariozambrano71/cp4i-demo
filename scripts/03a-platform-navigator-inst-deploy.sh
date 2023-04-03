@@ -33,26 +33,7 @@ then
          --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
          --mail-from cp4i-admin@ibm.com \
          --mail-rcpt cp4i-user@ibm.com \
-         --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Platform Navigator hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Platform Navigator status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+         --upload-file email-files/03a-platform-navigator-inst-deploy-failure.txt
 else
     if [ "$CP4I_VER" = "2022.2" ] 
     then
@@ -73,26 +54,7 @@ else
                  --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
                  --mail-from cp4i-admin@ibm.com \
                  --mail-rcpt cp4i-user@ibm.com \
-                 --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Platform Navigator hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Platform Navigator status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+                 --upload-file email-files/03a-platform-navigator-inst-deploy-failure.txt
         else
             i=0
             while [ $(oc get platformnavigator --no-headers -n tools | awk '{print $4}') != "True" ] && [ $i -lt 15 ]
@@ -110,26 +72,7 @@ EOF
                      --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
                      --mail-from cp4i-admin@ibm.com \
                      --mail-rcpt cp4i-user@ibm.com \
-                     --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Platform Navigator hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Platform Navigator status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+                     --upload-file email-files/03a-platform-navigator-inst-deploy-failure.txt
             else
                 echo "Platform Navigator is Ready."
                 curl --ssl-reqd \
@@ -137,26 +80,7 @@ EOF
                      --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
                      --mail-from cp4i-admin@ibm.com \
                      --mail-rcpt cp4i-user@ibm.com \
-                     --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Platform Navigator has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats Platform Navigator has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy Asset Repo.
-
-Good luck! 
-
---boundary-string
-EOF
+                     --upload-file email-files/03a-platform-navigator-inst-deploy-success.txt
             fi
         fi
     else
@@ -177,26 +101,7 @@ EOF
                  --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
                  --mail-from cp4i-admin@ibm.com \
                  --mail-rcpt cp4i-user@ibm.com \
-                 --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Platform Navigator hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Platform Navigator status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+                 --upload-file email-files/03a-platform-navigator-inst-deploy-failure.txt
         else
             i=0
             while [ $(oc get platformnavigator --no-headers -n tools | awk '{print $5}') != "True" ] && [ $i -lt 15 ]
@@ -214,26 +119,7 @@ EOF
                      --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
                      --mail-from cp4i-admin@ibm.com \
                      --mail-rcpt cp4i-user@ibm.com \
-                     --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Platform Navigator hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Platform Navigator status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+                     --upload-file email-files/03a-platform-navigator-inst-deploy-failure.txt
             else
                 echo "Platform Navigator is Ready."
                 curl --ssl-reqd \
@@ -241,26 +127,7 @@ EOF
                      --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
                      --mail-from cp4i-admin@ibm.com \
                      --mail-rcpt cp4i-user@ibm.com \
-                     --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Platform Navigator has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats Platform Navigator has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy Asset Repo.
-
-Good luck! 
-
---boundary-string
-EOF
+                     --upload-file email-files/03a-platform-navigator-inst-deploy-success.txt
             fi
         fi
     fi

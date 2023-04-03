@@ -14,97 +14,65 @@ read -p "Press <Enter> to execute script..."
 b=$(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count } END { print count }')
 if [ -z $b ]; then b=0; fi;
 let "b+=1"
+echo "Invoking script to install ElasticSearch..."
 scripts/00x-elastic-install.sh $b
 if [ $(oc get csv --no-headers -n openshift-operators-redhat | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
 then
-oc apply -f resources/00d-logging-namespace.yaml
-oc apply -f resources/00e-logging-operatorgroup.yaml
-oc apply -f resources/00f-logging-subscription.yaml
-let "b+=1"
-i=0
-while [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $b ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $b ]
-then
-case "$OCP_TYPE" in
-"ROKS") oc apply -f resources/00g-logging-instance-roks.yaml
-        ;;
-"ODF") oc apply -f resources/00g-logging-instance-odf.yaml
-       ;;
-esac
-n=$(oc get nodes | awk '$2=="Ready" { ++count } END { print count }')
-let "n+=5"
-i=0
-while [ $(oc get pods --no-headers -n openshift-logging | awk '$3=="Running" { ++count } END { print count }') -lt $n ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
-done
-if [ $(oc get pods --no-headers -n openshift-logging | awk '$3=="Running" { ++count } END { print count }') -ge $n ]
-then
-echo "Logging is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Logging has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats Logging has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to apply your entitlement key.
-
-Good luck! 
-
---boundary-string
-EOF
-echo "Done!"
-exit
-fi
-fi
-fi
+    echo "Installing Logging dependencies..."
+    oc apply -f resources/00d-logging-namespace.yaml
+    oc apply -f resources/00e-logging-operatorgroup.yaml
+    oc apply -f resources/00f-logging-subscription.yaml
+    let "b+=1"
+    i=0
+    echo "Waiting for the Logging dependencies to get ready..."
+    while [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $b ] && [ $i -lt 5 ]
+    do
+        echo "Checking status... " $i
+        echo "Sleeping for one minute..."
+        sleep 60
+        let "i++"
+    done
+    if [ $(oc get csv --no-headers -n openshift-logging | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $b ]
+    then
+        echo "Deploying Logging instance..."
+        case "$OCP_TYPE" in
+            "ROKS") 
+                oc apply -f resources/00g-logging-instance-roks.yaml
+                ;;
+            "ODF") 
+                oc apply -f resources/00g-logging-instance-odf.yaml
+                ;;
+        esac
+        n=$(oc get nodes | awk '($2=="Ready" && $3 ~ "worker") { ++count } END { print count }')
+        let "n+=5"
+        i=0
+        echo "Waiting for the Logging instance to get ready..."
+        while [ $(oc get pods --no-headers -n openshift-logging | awk '$3=="Running" { ++count } END { print count }') -lt $n ] && [ $i -lt 5 ]
+        do
+            echo "Checking status... " $i
+            echo "Sleeping for two minute..."
+            sleep 120
+            let "i++"
+        done
+        if [ $(oc get pods --no-headers -n openshift-logging | awk '$3=="Running" { ++count } END { print count }') -ge $n ]
+        then
+            echo "Logging is Ready."
+            curl --ssl-reqd \
+                 --url "smtp://smtp.mailtrap.io:2525" \
+                 --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+                 --mail-from cp4i-admin@ibm.com \
+                 --mail-rcpt cp4i-user@ibm.com \
+                 --upload-file email-files/00b-logging-install-success.txt
+            echo "Done!"
+            exit
+        fi
+    fi
 fi
 echo "Something is wrong!"
 curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Logging hasn't been fully installed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Logging instance status.
-Take corrective actions to complete the installation.
-
-Good luck! 
-
---boundary-string
-EOF
+     --url "smtp://smtp.mailtrap.io:2525" \
+     --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+     --mail-from cp4i-admin@ibm.com \
+     --mail-rcpt cp4i-user@ibm.com \
+     --upload-file email-files/00b-logging-install-failure.txt
 echo "Done!"

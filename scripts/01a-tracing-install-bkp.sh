@@ -18,63 +18,63 @@ oc apply -f resources/01c-tracing-platform-subscription.yaml
 i=0
 while [ -z $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }') ] && [ $i -lt 5 ]
 do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
+    echo "Checking status... " $i
+    echo "Sleeping for one minute..."
+    sleep 60
+    let "i++"
 done
 if [ ! -z $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
 then
-i=0
-while [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $b ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
-then
-oc apply -f resources/01d-tracing-data-collection-subscription.yaml
-let "b+=1"
-i=0
-while [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $b ] && [ $i -lt 5 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $b ]
-then
-oc apply -f resources/01e-tracing-instance.yaml
-i=0
-while [ -z $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') ] && [ $i -lt 10 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ ! -z $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') ]
-then
-i=0
-while [ $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') != "Running" ] && [ $i -lt 10 ]
-do
-echo "Checking status... " $i
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
-done
-if [ $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') = "Running" ]
-then
-echo "Tracing is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
+    i=0
+    while [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $b ] && [ $i -lt 5 ]
+    do
+        echo "Checking status... " $i
+        echo "Sleeping for one minute..."
+        sleep 60
+        let "i++"
+    done
+    if [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
+    then
+        oc apply -f resources/01d-tracing-data-collection-subscription.yaml
+        let "b+=1"
+        i=0
+        while [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $b ] && [ $i -lt 5 ]
+        do
+            echo "Checking status... " $i
+            echo "Sleeping for one minute..."
+            sleep 60
+            let "i++"
+        done
+        if [ $(oc get csv --no-headers -n openshift-distributed-tracing | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $b ]
+        then
+            oc apply -f resources/01e-tracing-instance.yaml
+            i=0
+            while [ -z $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') ] && [ $i -lt 10 ]
+            do
+                echo "Checking status... " $i
+                echo "Sleeping for one minute..."
+                sleep 60
+                let "i++"
+            done
+            if [ ! -z $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') ]
+            then
+                i=0
+                while [ $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') != "Running" ] && [ $i -lt 10 ]
+                do
+                    echo "Checking status... " $i
+                    echo "Sleeping for one minute..."
+                    sleep 60
+                    let "i++"
+                done
+                if [ $(oc get jaeger --no-headers jaeger-all-in-one-inmemory -n openshift-distributed-tracing | awk '{print $2}') = "Running" ]
+                then
+                    echo "Tracing is Ready."
+                    curl --ssl-reqd \
+                         --url "smtp://smtp.mailtrap.io:2525" \
+                         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+                         --mail-from cp4i-admin@ibm.com \
+                         --mail-rcpt cp4i-user@ibm.com \
+                         --upload-file - <<EOF
 From: CP4I Admin <cp4i-admin@ibm.com>
 To: Mailtrap Inbox <cp4i-user@ibm.com>
 Subject: Tracing has been deployed!
@@ -94,21 +94,20 @@ Good luck!
 
 --boundary-string
 EOF
-echo "Done!"
-exit
-fi
-fi
-fi
-fi
-fi
+                    echo "Done!"
+                    exit
+                fi
+            fi
+        fi
+    fi
 fi
 echo "Something is wrong!"
 curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
+     --url "smtp://smtp.mailtrap.io:2525" \
+     --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+     --mail-from cp4i-admin@ibm.com \
+     --mail-rcpt cp4i-user@ibm.com \
+     --upload-file - <<EOF
 From: CP4I Admin <cp4i-admin@ibm.com>
 To: Mailtrap Inbox <cp4i-user@ibm.com>
 Subject: Tracing hasn't been fully installed!

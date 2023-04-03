@@ -17,20 +17,20 @@ oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/02-asset-repo-ai-instance.yaml
 i=0
 while [ $(oc get assetrepository --no-headers -n tools | awk '{print $2}') != "Ready" ] && [ $i -lt 15 ]
 do
-echo "Checking status... " $i
-echo "Sleeping for two minute..."
-sleep 120
-let "i++"
+    echo "Checking status... " $i
+    echo "Sleeping for two minute..."
+    sleep 120
+    let "i++"
 done
 if [ $(oc get assetrepository --no-headers -n tools | awk '{print $2}') != "Ready" ]
 then
-echo "Something is wrong!"
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
+    echo "Something is wrong!"
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file - <<EOF
 From: CP4I Admin <cp4i-admin@ibm.com>
 To: Mailtrap Inbox <cp4i-user@ibm.com>
 Subject: Asset Repository hasn't been deployed yet!
@@ -51,13 +51,13 @@ Good luck!
 --boundary-string
 EOF
 else
-echo "Asset Repo is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
+    echo "Asset Repo is Ready."
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file - <<EOF
 From: CP4I Admin <cp4i-admin@ibm.com>
 To: Mailtrap Inbox <cp4i-user@ibm.com>
 Subject: Asset Repository has been deployed!
