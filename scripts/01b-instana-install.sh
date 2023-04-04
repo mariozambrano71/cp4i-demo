@@ -52,6 +52,7 @@ then
         #########################
         # CREATE AGENT INSTANCE #
         #########################
+        echo "Creating Instana Agent instance..."
         (echo "cat <<EOF" ; cat templates/template-instana-agent.yaml ;) | \
             ZONE_NAME=${ZONE_NAME} \
             CLUSTER_NAME=${CLUSTER_NAME} \
@@ -59,19 +60,42 @@ then
             INSTANA_SVC_ENDPOINT=${INSTANA_SVC_ENDPOINT} \
             INSTANA_SVC_PORT=${INSTANA_SVC_PORT} \
             sh > instana-agent.yaml
-        echo "Creating Instana Agent instance..."
         oc apply -f instana-agent.yaml
+        n=$(oc get nodes | awk '($2=="Ready" && $3=="worker") { ++count } END { print count }')
+        i=0
+        echo "Waiting for Instana Agent instance to get ready..."
+        while [ -z $(oc get pods --no-headers -n instana-agent | awk '$3=="Running" { ++count } END { print count }') ] && [ $i -lt 5 ]
+        do
+            echo "Checking status... " $i
+            echo "Sleeping for one minute..."
+            sleep 60
+            let "i++"
+        done
         echo "Cleaning up temp files..."
         rm -f instana-agent.yaml
-        echo "Instana Agent has been deployed."
-        curl --ssl-reqd \
-             --url "smtp://smtp.mailtrap.io:2525" \
-             --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
-             --mail-from cp4i-admin@ibm.com \
-             --mail-rcpt cp4i-user@ibm.com \
-             --upload-file email-files/01b-instana-install-success.txt
-        echo "Done!"
-        exit
+        if [ ! -z $(oc get pods --no-headers -n instana-agent | awk '$3=="Running" { ++count } END { print count }') ]
+        then
+            i=0
+            while [ $(oc get pods --no-headers -n instana-agent | awk '$3=="Running" { ++count } END { print count }') -lt $n ] && [ $i -lt 5 ]
+            do
+                echo "Checking status... " $i
+                echo "Sleeping for two minute..."
+                sleep 120
+                let "i++"
+            done        
+            if [ $(oc get pods --no-headers -n instana-agent | awk '$3=="Running" { ++count } END { print count }') -ge $n ]
+            then        
+                echo "Instana Agent has been deployed."
+                curl --ssl-reqd \
+                     --url "smtp://smtp.mailtrap.io:2525" \
+                     --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+                     --mail-from cp4i-admin@ibm.com \
+                     --mail-rcpt cp4i-user@ibm.com \
+                     --upload-file email-files/01b-instana-install-success.txt
+                echo "Done!"
+                exit
+            fi
+        fi
     fi
 fi
 echo "Something is wrong!"
@@ -80,5 +104,5 @@ curl --ssl-reqd \
      --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
      --mail-from cp4i-admin@ibm.com \
      --mail-rcpt cp4i-user@ibm.com \
-     --upload-file email-files/01b-instana-install-fdailure.txt
+     --upload-file email-files/01b-instana-install-failure.txt
 echo "Done!"
