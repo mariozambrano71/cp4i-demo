@@ -13,8 +13,10 @@ echo "OCP_TYPE is set to" $OCP_TYPE
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
+echo "Deploying Asset Repo instance..."
 oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/02-asset-repo-ai-instance.yaml
 i=0
+echo "Waiting for the Asset Repo instance to get ready..."
 while [ $(oc get assetrepository --no-headers -n tools | awk '{print $2}') != "Ready" ] && [ $i -lt 15 ]
 do
     echo "Checking status... " $i
@@ -30,26 +32,7 @@ then
          --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
          --mail-from cp4i-admin@ibm.com \
          --mail-rcpt cp4i-user@ibm.com \
-         --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Asset Repository hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Asset Repo status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+         --upload-file email-files/05-asset-repo-inst-deploy-failure.txt
 else
     echo "Asset Repo is Ready."
     curl --ssl-reqd \
@@ -57,25 +40,6 @@ else
          --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
          --mail-from cp4i-admin@ibm.com \
          --mail-rcpt cp4i-user@ibm.com \
-         --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Asset Repository has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats Asset Repository has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy Operations Dashboard.
-
-Good luck! 
-
---boundary-string
-EOF
+         --upload-file email-files/05-asset-repo-inst-deploy-success.txt 
 fi
 echo "Done!"
