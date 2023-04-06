@@ -16,72 +16,37 @@ echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
 if [ -z "$CP4I_TRACING" ]
 then
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/tracing/09-qmgr-ace-native-ha-tracing-instance.yaml
+    echo "Deploying Queue Manager instance with tracing enabled..."
+    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/tracing/09-qmgr-ace-native-ha-tracing-instance.yaml
 else
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/09-qmgr-ace-native-ha-instance.yaml
+    echo "Deploying Queue Manager instance without tracing..."
+    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/09-qmgr-ace-native-ha-instance.yaml
 fi
 i=0
+echo "Waiting for the Queue Manager instance to get ready..."
 while [ $(oc get queuemanager --no-headers -n tools | awk '{print $2}') != "Running" ] && [ $i -lt 15 ]
 do
-echo "Checking status..."
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
+    echo "Checking status..." $i
+    echo "Sleeping for one minute..."
+    sleep 60
+    let "i++"
 done
 if [ $(oc get queuemanager --no-headers -n tools | awk '{print $2}') != "Running" ]
 then
-echo "Something is wrong!"
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Queue Manager hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Queue Manager status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+    echo "Something is wrong!"
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file email-files/10b-qmgr-inst-deploy-failure.txt
 else
-echo "Queue Manager is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Queue Manager has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats Queue Manager has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy the rest of the ACE Integration Servers.
-
-Good luck! 
-
---boundary-string
-EOF
+    echo "Queue Manager is Ready."
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file email-files/10b-qmgr-inst-deploy-success.txt
 fi
 echo "Done!"
