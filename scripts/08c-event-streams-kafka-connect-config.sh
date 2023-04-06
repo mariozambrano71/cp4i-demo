@@ -12,7 +12,9 @@ ES_NAMESPACE='tools'
 ################################
 # INITIAL EVENT STREAMS CONFIG #
 ################################
+echo "Getting Bootstrap information..."
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+echo "Updating template with Bootsrap info..."
 ( echo "cat <<EOF" ; cat templates/template-es-kafka-connect.yaml ;) | \
 CP4I_VER=${CP4I_VER} \
 ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
