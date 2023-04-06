@@ -18,10 +18,10 @@ CAPABILITY_POD_NAME="apim-demo-gw-0"
 echo "Create Secret Template..."
 oc create secret generic icp4i-od-store-cred -n $NS --from-literal=icp4i-od-cacert.pem="empty" --from-literal=username="empty" --from-literal=password="empty" --from-literal=tracingUrl="empty"
 ( echo "cat <<EOF" ; cat templates/template-od-registration.yaml ;) | \
-NS=${NS} \
-CAPABILITY_INST_NAME=${CAPABILITY_INST_NAME} \
-CAPABILITY_POD_NAME=${CAPABILITY_POD_NAME} \
-sh > od-registration-apic.yaml
+    NS=${NS} \
+    CAPABILITY_INST_NAME=${CAPABILITY_INST_NAME} \
+    CAPABILITY_POD_NAME=${CAPABILITY_POD_NAME} \
+    sh > od-registration-apic.yaml
 echo "Creating OD Registraion Binding..."
 oc apply -f od-registration-apic.yaml
 echo "Cleaning up temp files..."

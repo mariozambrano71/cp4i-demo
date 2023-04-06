@@ -32,33 +32,33 @@ echo "Preparing App File"
 # Demo App
 APP_NAME='CP4I-Demo-App'
 ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
-APP_NAME=${APP_NAME} \
-APP_TITLE='CP4I Demo App' \
-PORG_URL=${PORG_URL} \
-CATALOG_URL=${CATALOG_URL} \
-CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
-sh > demo-app.json
+    APP_NAME=${APP_NAME} \
+    APP_TITLE='CP4I Demo App' \
+    PORG_URL=${PORG_URL} \
+    CATALOG_URL=${CATALOG_URL} \
+    CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+    sh > demo-app.json
 echo "Creating Demo App for Consumer Org in Catalog Demo..."
 apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME demo-app.json
 APP_URL=$(jq -r '.url' "artifacts/CP4I-Demo-App.json")
 # Dflt App
 ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
-APP_NAME='CP4I-Dflt-App' \
-APP_TITLE='CP4I Dflt App' \
-PORG_URL=${PORG_URL} \
-CATALOG_URL=${CATALOG_URL} \
-CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
-sh > dflt-app.json
+    APP_NAME='CP4I-Dflt-App' \
+    APP_TITLE='CP4I Dflt App' \
+    PORG_URL=${PORG_URL} \
+    CATALOG_URL=${CATALOG_URL} \
+    CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+    sh > dflt-app.json
 echo "Creating Dflt App for Consumer Org in Catalog Demo..."
 apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME dflt-app.json
 # Prem App
 ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
-APP_NAME='CP4I-Prem-App' \
-APP_TITLE='CP4I Prem App' \
-PORG_URL=${PORG_URL} \
-CATALOG_URL=${CATALOG_URL} \
-CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
-sh > prem-app.json
+    APP_NAME='CP4I-Prem-App' \
+    APP_TITLE='CP4I Prem App' \
+    PORG_URL=${PORG_URL} \
+    CATALOG_URL=${CATALOG_URL} \
+    CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+    sh > prem-app.json
 echo "Creating Prem App for Consumer Org in Catalog Demo..."
 apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME prem-app.json
 #############################################
@@ -67,15 +67,15 @@ apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --o
 echo "Preparing Subscription File"
 SUBSCRIPTION_NAME=$(uuidgen | awk '{print tolower($0)}') 
 ( echo "cat <<EOF" ; cat templates/template-apic-subscription.json ;) | \
-PLAN_NAME='default-plan' \
-PLAN_TITLE='Default Plan' \
-SUBSCRIPTION_NAME=${SUBSCRIPTION_NAME} \
-PRODUCT_URL=${PRODUCT_URL} \
-PORG_URL=${PORG_URL} \
-CATALOG_URL=${CATALOG_URL} \
-CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
-APP_URL=${APP_URL} \
-sh > subscription.json
+    PLAN_NAME='default-plan' \
+    PLAN_TITLE='Default Plan' \
+    SUBSCRIPTION_NAME=${SUBSCRIPTION_NAME} \
+    PRODUCT_URL=${PRODUCT_URL} \
+    PORG_URL=${PORG_URL} \
+    CATALOG_URL=${CATALOG_URL} \
+    CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+    APP_URL=${APP_URL} \
+    sh > subscription.json
 echo "Creating Subscription for Default Plan in AsyncAPI..."
 apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME subscription.json
 #######################################

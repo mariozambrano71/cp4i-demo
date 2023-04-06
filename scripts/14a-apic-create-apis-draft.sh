@@ -50,24 +50,24 @@ esac
 echo "Preparing API Files..."
 # REST API
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-jgrmqapiv2.yaml ;) | \
-TARGET_URL=${TARGET_URL} \
-PREMIUM_URL=${PREMIUM_URL} \
-DEFAULT_URL=${DEFAULT_URL} \
-MSG_BODY_VAL='$(message.body)' \
-INVOKE_URL_VAL1='$(target-url)' \
-INVOKE_URL_VAL2='$(default-url)$(my-path)' \
-INVOKE_URL_VAL3='$(premium-url)$(my-path)' \
-ref='$ref' \
-sh > resources/jgrmqapi_1.2.0.yaml
+    TARGET_URL=${TARGET_URL} \
+    PREMIUM_URL=${PREMIUM_URL} \
+    DEFAULT_URL=${DEFAULT_URL} \
+    MSG_BODY_VAL='$(message.body)' \
+    INVOKE_URL_VAL1='$(target-url)' \
+    INVOKE_URL_VAL2='$(default-url)$(my-path)' \
+    INVOKE_URL_VAL3='$(premium-url)$(my-path)' \
+    ref='$ref' \
+    sh > resources/jgrmqapi_1.2.0.yaml
 # AsyncAPI
 ( echo "cat <<EOF" ; cat templates/template-apic-api-def-asyncapi.yaml ;) | \
-ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
-ES_USER_ID=${ES_USER_ID} \
-ES_USER_PWD=${ES_USER_PWD} \
-ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
-GUUID=${GUUID} \
-BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
-sh > resources/jgrasyncapi_1.0.0.yaml
+    ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+    ES_USER_ID=${ES_USER_ID} \
+    ES_USER_PWD=${ES_USER_PWD} \
+    ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
+    GUUID=${GUUID} \
+    BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
+    sh > resources/jgrasyncapi_1.0.0.yaml
 echo "Publishing APIs and Products in Draft mode..."
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/05-jgr-mqapi-product.yaml
 apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/06-jgr-asyncapi-product.yaml

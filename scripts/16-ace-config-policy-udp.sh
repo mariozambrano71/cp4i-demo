@@ -15,12 +15,12 @@ mkdir CP4IDEMO && cp -a ../cp4i-ace-artifacts/CP4IDEMO/. CP4IDEMO/
 zip -r CP4IDEMO.zip CP4IDEMO
 CONFIG_CONTENT_BASE64=$(base64 -i CP4IDEMO.zip)
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
-CONFIG_NAME=${CONFIG_NAME} \
-CONFIG_TYPE=${CONFIG_TYPE} \
-CONFIG_NS=${CONFIG_NS} \
-CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
-CONFIG_CONTENT_BASE64=${CONFIG_CONTENT_BASE64} \
-sh > ace-config-policy-udp.yaml
+    CONFIG_NAME=${CONFIG_NAME} \
+    CONFIG_TYPE=${CONFIG_TYPE} \
+    CONFIG_NS=${CONFIG_NS} \
+    CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+    CONFIG_CONTENT_BASE64=${CONFIG_CONTENT_BASE64} \
+    sh > ace-config-policy-udp.yaml
 ########################
 # CREATE CONFIGURATION #
 ########################

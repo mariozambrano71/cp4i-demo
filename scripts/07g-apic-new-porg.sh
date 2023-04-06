@@ -32,10 +32,10 @@ echo "Getting Values to Create Provider Organization..."
 USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_ADMIN_USER '$1 == user {print $4}')
 echo "Preparing POrg File for user " $APIC_ADMIN_USER
 ( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
-PORG_NAME=${PORG_NAME} \
-PORG_TITLE=${PORG_TITLE} \
-USER_URL=${USER_URL} \
-sh > provider-org.json
+    PORG_NAME=${PORG_NAME} \
+    PORG_TITLE=${PORG_TITLE} \
+    USER_URL=${USER_URL} \
+    sh > provider-org.json
 echo "Creating PORG for user " $APIC_ADMIN_USER
 apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
 echo "Cleaning up temp files..."

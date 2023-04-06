@@ -26,12 +26,12 @@ CONFIG_DATA_BASE64=$(base64 -i ace-setdbparms-data-es-scram.txt)
 # CREATE CONFIGURATION #
 ########################
 ( echo "cat <<EOF" ; cat templates/template-ace-config-data.yaml ;) | \
-CONFIG_NAME=${CONFIG_NAME} \
-CONFIG_TYPE=${CONFIG_TYPE} \
-CONFIG_NS=${CONFIG_NS} \
-CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
-CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
-sh > ace-config-setdbparms-es-scram.yaml
+    CONFIG_NAME=${CONFIG_NAME} \
+    CONFIG_TYPE=${CONFIG_TYPE} \
+    CONFIG_NS=${CONFIG_NS} \
+    CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+    CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
+    sh > ace-config-setdbparms-es-scram.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-setdbparms-es-scram.yaml
 echo "Cleaning up temp files..."

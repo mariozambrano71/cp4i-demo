@@ -30,24 +30,24 @@ ACCOUNT_NAME="JGRSFAcct"
 # PREPARE CONFIG CONTENT #
 ##########################
 ( echo "cat <<EOF" ; cat templates/template-ace-config-account-sf.yaml ;) | \
-ACCOUNT_NAME=${ACCOUNT_NAME} \
-SF_USER=${SF_USER} \
-SF_PWD=${SF_PWD} \
-SF_CLIENT_ID=${SF_CLIENT_ID} \
-SF_CLIENT_SECRET=${SF_CLIENT_SECRET} \
-SF_LOGIN_URL=${SF_LOGIN_URL} \
-sh > ace-config-account-sf.yaml
+    ACCOUNT_NAME=${ACCOUNT_NAME} \
+    SF_USER=${SF_USER} \
+    SF_PWD=${SF_PWD} \
+    SF_CLIENT_ID=${SF_CLIENT_ID} \
+    SF_CLIENT_SECRET=${SF_CLIENT_SECRET} \
+    SF_LOGIN_URL=${SF_LOGIN_URL} \
+    sh > ace-config-account-sf.yaml
 CONFIG_DATA_BASE64=$(base64 -i ace-config-account-sf.yaml)
 ########################
 # CREATE CONFIGURATION #
 ########################
 ( echo "cat <<EOF" ; cat templates/template-ace-config-data.yaml ;) | \
-CONFIG_NAME=${CONFIG_NAME} \
-CONFIG_TYPE=${CONFIG_TYPE} \
-CONFIG_NS=${CONFIG_NS} \
-CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
-CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
-sh > ace-config-accounts-designer.yaml
+    CONFIG_NAME=${CONFIG_NAME} \
+    CONFIG_TYPE=${CONFIG_TYPE} \
+    CONFIG_NS=${CONFIG_NS} \
+    CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+    CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
+    sh > ace-config-accounts-designer.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-accounts-designer.yaml
 echo "Cleaning up temp files..."

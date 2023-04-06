@@ -21,12 +21,12 @@ CONFIG_DATA_BASE64=$(base64 -i ace-setdbparms-data-eem-gateway.txt)
 # CREATE CONFIGURATION #
 ########################
 ( echo "cat <<EOF" ; cat templates/template-ace-config-data.yaml ;) | \
-CONFIG_NAME=${CONFIG_NAME} \
-CONFIG_TYPE=${CONFIG_TYPE} \
-CONFIG_NS=${CONFIG_NS} \
-CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
-CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
-sh > ace-config-setdbparms-eem-gateway.yaml
+    CONFIG_NAME=${CONFIG_NAME} \
+    CONFIG_TYPE=${CONFIG_TYPE} \
+    CONFIG_NS=${CONFIG_NS} \
+    CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+    CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
+    sh > ace-config-setdbparms-eem-gateway.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-setdbparms-eem-gateway.yaml
 echo "Cleaning up temp files..."

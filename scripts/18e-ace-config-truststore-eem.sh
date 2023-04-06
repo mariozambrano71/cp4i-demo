@@ -18,12 +18,12 @@ keytool -import -alias egwcert -file egw-cert.crt -keystore egw-cert.p12 -storet
 keytool -importkeystore -srckeystore egw-cert.p12 -srcstoretype PKCS12 -destkeystore egw-cert.jks  -deststoretype JKS -srcstorepass password -deststorepass password -srcalias egwcert -destalias egwcert -noprompt
 CONFIG_DATA_BASE64=$(base64 -i egw-cert.jks)
 ( echo "cat <<EOF" ; cat templates/template-ace-config-data.yaml ;) | \
-CONFIG_NAME=${CONFIG_NAME} \
-CONFIG_TYPE=${CONFIG_TYPE} \
-CONFIG_NS=${CONFIG_NS} \
-CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
-CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
-sh > ace-config-truststore.yaml
+    CONFIG_NAME=${CONFIG_NAME} \
+    CONFIG_TYPE=${CONFIG_TYPE} \
+    CONFIG_NS=${CONFIG_NS} \
+    CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+    CONFIG_DATA_BASE64=${CONFIG_DATA_BASE64} \
+    sh > ace-config-truststore.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-truststore.yaml
 echo "Cleaning up temp files..."

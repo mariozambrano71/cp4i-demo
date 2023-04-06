@@ -16,18 +16,18 @@ echo "Packaging Policy..."
 mkdir CP4IEEMGTWY && cp -a ../cp4i-ace-artifacts/CP4IEEMGTWY/. CP4IEEMGTWY/
 EGW_BOOTSTRAP_SERVER=$(oc get eventgatewaycluster ${APIC_INST_NAME}-egw -n ${APIC_NAMESPACE} -o=jsonpath='{range .status.endpoints[*]}{.name}{" "}{.uri}{"\n"}{end}' | awk '$1=="eventGateway" {print $2}')
 ( echo "cat <<EOF" ; cat CP4IEEMGTWY/eem-gateway.policyxml ;) | \
-EGW_BOOTSTRAP_SERVER=${EGW_BOOTSTRAP_SERVER} \
-sh > eem-gateway.policyxml
+    EGW_BOOTSTRAP_SERVER=${EGW_BOOTSTRAP_SERVER} \
+    sh > eem-gateway.policyxml
 mv -f eem-gateway.policyxml CP4IEEMGTWY/eem-gateway.policyxml
 zip -r CP4IEEMGTWY.zip CP4IEEMGTWY
 CONFIG_CONTENT_BASE64=$(base64 -i CP4IEEMGTWY.zip)
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
-CONFIG_NAME=${CONFIG_NAME} \
-CONFIG_TYPE=${CONFIG_TYPE} \
-CONFIG_NS=${CONFIG_NS} \
-CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
-CONFIG_CONTENT_BASE64=${CONFIG_CONTENT_BASE64} \
-sh > ace-config-policy-eem-gateway.yaml
+    CONFIG_NAME=${CONFIG_NAME} \
+    CONFIG_TYPE=${CONFIG_TYPE} \
+    CONFIG_NS=${CONFIG_NS} \
+    CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+    CONFIG_CONTENT_BASE64=${CONFIG_CONTENT_BASE64} \
+    sh > ace-config-policy-eem-gateway.yaml
 ########################
 # CREATE CONFIGURATION #
 ########################

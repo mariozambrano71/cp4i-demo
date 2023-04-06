@@ -15,12 +15,12 @@ mkdir CP4IEMAIL && cp -a ../cp4i-ace-artifacts/CP4IEMAIL/. CP4IEMAIL/
 zip -r CP4IEMAIL.zip CP4IEMAIL
 CONFIG_CONTENT_BASE64=$(base64 -i CP4IEMAIL.zip)
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
-CONFIG_NAME=${CONFIG_NAME} \
-CONFIG_TYPE=${CONFIG_TYPE} \
-CONFIG_NS=${CONFIG_NS} \
-CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
-CONFIG_CONTENT_BASE64=${CONFIG_CONTENT_BASE64} \
-sh > ace-config-policy-email.yaml
+    CONFIG_NAME=${CONFIG_NAME} \
+    CONFIG_TYPE=${CONFIG_TYPE} \
+    CONFIG_NS=${CONFIG_NS} \
+    CONFIG_DESCRIPTION=${CONFIG_DESCRIPTION} \
+    CONFIG_CONTENT_BASE64=${CONFIG_CONTENT_BASE64} \
+    sh > ace-config-policy-email.yaml
 ########################
 # CREATE CONFIGURATION #
 ########################

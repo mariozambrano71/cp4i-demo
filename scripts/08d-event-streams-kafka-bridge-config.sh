@@ -11,8 +11,8 @@ ES_NAMESPACE='tools'
 ################################
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
 ( echo "cat <<EOF" ; cat templates/template-es-kafka-bridge.yaml ;) | \
-ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
-sh > es-kafka-bridge.yaml
+    ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+    sh > es-kafka-bridge.yaml
 echo "Creating Kafka Bridge instance..."
 oc apply -f es-kafka-bridge.yaml
 echo "Creating Route for Kafka Bridge instance..."

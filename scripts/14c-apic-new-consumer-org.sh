@@ -33,20 +33,20 @@ CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | aw
 #######################################
 echo "Preparing Consumer Org User File"
 ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user.json ;) | \
-CATALOG_NAME=${CATALOG_NAME} \
-APPDEV_PWD=${APPDEV_PWD} \
-PORG_URL=${PORG_URL} \
-USER_REGISTRY_URL=${USER_REGISTRY_URL} \
-sh > consumer-org-user.json
+    CATALOG_NAME=${CATALOG_NAME} \
+    APPDEV_PWD=${APPDEV_PWD} \
+    PORG_URL=${PORG_URL} \
+    USER_REGISTRY_URL=${USER_REGISTRY_URL} \
+    sh > consumer-org-user.json
 echo "Creating Consumer Org User"
 OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $4}')
 echo "Preparing Consumer Org File"
 ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org.json ;) | \
-ORG_NAME=${CONSUMER_ORG_NAME} \
-OWNER_URL=${OWNER_URL} \
-PORG_URL=${PORG_URL} \
-CATALOG_URL=${CATALOG_URL} \
-sh > consumer-org.json
+    ORG_NAME=${CONSUMER_ORG_NAME} \
+    OWNER_URL=${OWNER_URL} \
+    PORG_URL=${PORG_URL} \
+    CATALOG_URL=${CATALOG_URL} \
+    sh > consumer-org.json
 echo "Creating Consumer Org..."
 apic consumer-orgs:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME consumer-org.json
 #######################################
