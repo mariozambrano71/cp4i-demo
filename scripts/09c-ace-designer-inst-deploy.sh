@@ -13,69 +13,33 @@ echo "OCP_TYPE is set to" $OCP_TYPE
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
+echo "Deploying ACE Designer instance..."
 oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/08-ace-designer-local-ai-instance.yaml
 i=0
+echo "Waiting for the ACE Designer instance to get ready..."
 while [ $(oc get designerauthoring --no-headers -n tools | awk '{print $5}') != "Ready" ] && [ $i -lt 15 ]
 do
-echo "Checking status..."
-echo "Sleeping for two minutes..."
-sleep 120
-let "i++"
+    echo "Checking status..."
+    echo "Sleeping for two minutes..."
+    sleep 120
+    let "i++"
 done
 if [ $(oc get designerauthoring --no-headers -n tools | awk '{print $5}') != "Ready" ]
 then
-echo "Something is wrong!"
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: ACE Designer hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the ACE Designer status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+    echo "Something is wrong!"
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file email-files/09c-ace-designer-inst-deploy-failure.txt
 else
-echo "ACE Designer Authoring Tool is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: ACE Designer has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats ACE Designer has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy the Queue Manager.
-
-Good luck! 
-
---boundary-string
-EOF
+    echo "ACE Designer Authoring Tool is Ready."
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file email-files/09c-ace-designer-inst-deploy-success.txt
 fi
 echo "Done!"

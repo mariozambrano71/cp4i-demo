@@ -11,69 +11,33 @@ echo "CP4I_VER is set to" $CP4I_VER
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
+echo "Deploying ACE Switch Server instance..."
 oc apply -f instances/${CP4I_VER}/common/07-ace-switch-server-instance.yaml
 i=0
+echo "Waiting for the ACE Switch Server instance to get ready..."
 while [ $(oc get switchserver --no-headers -n tools | awk '{print $4}') != "Ready" ] && [ $i -lt 15 ]
 do
-echo "Checking status..."
-echo "Sleeping for one minute..."
-sleep 60
-let "i++"
+    echo "Checking status..."
+    echo "Sleeping for one minute..."
+    sleep 60
+    let "i++"
 done
 if [ $(oc get switchserver --no-headers -n tools | awk '{print $4}') != "Ready" ]
 then
-echo "Something is wrong!"
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: ACE Switch Server hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the ACE Switch Server status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+    echo "Something is wrong!"
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file email-files/09b-ace-switch-server-inst-deploy-failure.txt
 else
-echo "ACE Swicth Server is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: ACE Switch Server has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats ACE Switch Server has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy the ACE Designer Authoring Tool.
-
-Good luck! 
-
---boundary-string
-EOF
+    echo "ACE Swicth Server is Ready."
+    curl --ssl-reqd \
+         --url "smtp://smtp.mailtrap.io:2525" \
+         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+         --mail-from cp4i-admin@ibm.com \
+         --mail-rcpt cp4i-user@ibm.com \
+         --upload-file email-files/09b-ace-switch-server-inst-deploy-success.txt
 fi
 echo "Done!"
