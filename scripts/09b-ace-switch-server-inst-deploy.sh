@@ -17,7 +17,7 @@ i=0
 echo "Waiting for the ACE Switch Server instance to get ready..."
 while [ $(oc get switchserver --no-headers -n tools | awk '{print $4}') != "Ready" ] && [ $i -lt 15 ]
 do
-    echo "Checking status..."
+    echo "Checking status..." $i
     echo "Sleeping for one minute..."
     sleep 60
     let "i++"

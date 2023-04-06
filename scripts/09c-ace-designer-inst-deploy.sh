@@ -19,7 +19,7 @@ i=0
 echo "Waiting for the ACE Designer instance to get ready..."
 while [ $(oc get designerauthoring --no-headers -n tools | awk '{print $5}') != "Ready" ] && [ $i -lt 15 ]
 do
-    echo "Checking status..."
+    echo "Checking status..." $i
     echo "Sleeping for two minutes..."
     sleep 120
     let "i++"
