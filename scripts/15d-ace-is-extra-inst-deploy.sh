@@ -7,10 +7,10 @@ if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is enabled"; else echo "CP4I 
 read -p "Press <Enter> to execute script..."
 if [ -z "$CP4I_TRACING" ]
 then
-oc apply -f instances/${CP4I_VER}/common/tracing/13-ace-is-mqfwd-event-tracing-instance.yaml
-oc apply -f instances/${CP4I_VER}/common/tracing/14-ace-is-mock-backend-tracing-instance.yaml
+    oc apply -f instances/${CP4I_VER}/common/tracing/13-ace-is-mqfwd-event-tracing-instance.yaml
+    oc apply -f instances/${CP4I_VER}/common/tracing/14-ace-is-mock-backend-tracing-instance.yaml
 else
-oc apply -f instances/${CP4I_VER}/common/13-ace-is-mqfwd-event-instance.yaml
-oc apply -f instances/${CP4I_VER}/common/14-ace-is-mock-backend-instance.yaml
+    oc apply -f instances/${CP4I_VER}/common/13-ace-is-mqfwd-event-instance.yaml
+    oc apply -f instances/${CP4I_VER}/common/14-ace-is-mock-backend-instance.yaml
 fi
 echo "Done!"
