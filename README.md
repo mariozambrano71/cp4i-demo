@@ -314,6 +314,8 @@ Now you can deploy an instance of the Asset Repository using the following scrip
 scripts/05-asset-repo-inst-deploy.sh
 ```
 
+**Note**: At the time of writing there is an issue with the AI feature in Asset Repo and it has been disabled to avoid issues when deploying. Once the issue is resolved I will update the corresponding yaml file to enable AI.
+
 Once the instance is deployed you will get an email. To confirm Asset Repo has been installed successfully you can use the following command:
 
 ```
