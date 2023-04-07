@@ -767,8 +767,14 @@ The last one in particular can be used to explain two concepts:
 
 2. The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 
+At the time of writting there is an issue with HPA and *Integration Runtimes*, so if you are deploying CP4I v2022.2 use the `oc apply` command with the corresponding yaml file, otherwise use the `oc autoscale` command below instead. 
+
 ```
 oc apply -f resources/09-ace-hpa-demo.yaml
+```
+
+```
+oc autoscale deployment jgr-ace-ivt-remote-ir --min=2 --max=5 --cpu-percent=10
 ```
 
 At this point your CP4I demo environment is ready to be used. Your can start checking the Platform UI to confirm you have all the *Integration Instances* up and running as shown in the following image:
