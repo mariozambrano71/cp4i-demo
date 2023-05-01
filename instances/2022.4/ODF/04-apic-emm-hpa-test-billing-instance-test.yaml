@@ -43,7 +43,7 @@ spec:
         enabled: true
         output: |
           kafka {
-                topic_id => "apic-analytics"
+                topic_id => "apic-analytics-offload-topic"
                 bootstrap_servers => "hostname:port"
                 codec => "json"
                 id => "kafka_offload"

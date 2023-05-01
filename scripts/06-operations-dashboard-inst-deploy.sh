@@ -30,26 +30,7 @@ then
          --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
          --mail-from cp4i-admin@ibm.com \
          --mail-rcpt cp4i-user@ibm.com \
-         --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Operations Dashboard hasn't been deployed yet!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Something is wrong!
-
-Inspect the Operations Dashboard status.
-Take corrective actions to complete the deployment.
-
-Good luck! 
-
---boundary-string
-EOF
+         --upload-file email-files/06-operations-dashboard-inst-deploy-failure.txt
 else
     echo "Operations Dashboard is Ready."
     curl --ssl-reqd \
@@ -57,25 +38,6 @@ else
          --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
          --mail-from cp4i-admin@ibm.com \
          --mail-rcpt cp4i-user@ibm.com \
-         --upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: Operations Dashboard has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats Operations Dashboard has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy API Connect.
-
-Good luck! 
-
---boundary-string
-EOF
+         --upload-file email-files/06-operations-dashboard-inst-deploy-success.txt
 fi
 echo "Done!"

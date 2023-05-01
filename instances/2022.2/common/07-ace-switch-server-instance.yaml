@@ -6,6 +6,6 @@ metadata:
 spec:
   license:
     accept: true
-    license: L-APEH-CJUCNR
+    license: L-MSST-58UM6D
     use: CloudPakForIntegrationNonProduction
   version: 12.0-lts

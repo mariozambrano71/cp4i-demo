@@ -18,4 +18,4 @@ spec:
       class: ocs-storagecluster-cephfs
     tracingVolume:
       class: ocs-storagecluster-ceph-rbd
-  version: 2022.2.1-6-lts
+  version: 2022.2.1-9-lts

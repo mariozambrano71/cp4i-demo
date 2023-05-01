@@ -20,7 +20,7 @@ spec:
         class: ocs-storagecluster-cephfs
   license:
     accept: true
-    license: L-APEH-CFZE47
+    license: L-MSST-58UM6D
     use: CloudPakForIntegrationNonProduction
   replicas: 1
   switchServer:

@@ -15,34 +15,15 @@ echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
 while [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $3}') != "Ready" ]
 do
-echo "Checking status..."
-echo "Sleeping for five minutes..."
-sleep 300
+    echo "Checking status..."
+    echo "Sleeping for five minutes..."
+    sleep 300
 done
 echo "API Connect is Ready."
 curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: APIC has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats APIC has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy Event Streams.
-
-Good luck! 
-
---boundary-string
-EOF
+     --url "smtp://smtp.mailtrap.io:2525" \
+     --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+     --mail-from cp4i-admin@ibm.com \
+     --mail-rcpt cp4i-user@ibm.com \  
+     --upload-file email-files/07c-apic-deploy-progress-od-success.txt
 echo "Done!"

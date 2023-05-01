@@ -43,6 +43,6 @@ spec:
             - name: MQSNOAUT
               value: 'yes'
           name: qmgr
-  version: 9.3.1.0-r1
+  version: 9.3.0.4-r2
   web:
     enabled: true

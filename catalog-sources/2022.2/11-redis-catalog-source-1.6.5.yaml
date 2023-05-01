@@ -1,0 +1,13 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-cloud-databases-redis-operator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-cloud-databases-redis-1.6.5
+  publisher: IBM
+  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:e1068e9adbd5b9e9b7519080afa3fb0b7a809835276157bbc9f32723b1091674
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s

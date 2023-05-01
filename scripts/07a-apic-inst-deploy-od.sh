@@ -16,87 +16,49 @@ echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
 if [ -z "$CP4I_TRACING" ]
 then
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/tracing/04-apic-emm-tracing-hpa-test-billing-instance.yaml
+    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/tracing/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 else
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/04-apic-emm-hpa-test-billing-instance.yaml
+    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/04-apic-emm-hpa-test-billing-instance.yaml
 fi
 if [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $3}') = "Ready" ]
 then
-echo "API Connect is Ready."
+    echo "API Connect is Ready."
 else
-if [ -z "$CP4I_TRACING" ]
-then
-while [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $2}') != "6/9" ]
-do
-echo "Checking status..."
-echo "Sleeping for five minutes..."
-sleep 300
-done
-while [ $(oc get gatewaycluster --no-headers -n tools | awk '{print $2}') != "1/2" ]
-do
-echo "Checking status..."
-echo "Sleeping for one minute..."
-sleep 60
-done
-echo "API Connect is Ready for OD Configuration."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: APIC is ready for OD Configuration.
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats APIC is ready for OD configuration.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to configure Operations Dashboard.
-
-Good luck! 
-
---boundary-string
-EOF
-else
-while [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $3}') != "Ready" ]
-do
-echo "Checking status..." $i
-echo "Sleeping for five minutes..."
-sleep 300
-done
-echo "API Connect is Ready."
-curl --ssl-reqd \
---url "smtp://smtp.mailtrap.io:2525" \
---user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
---mail-from cp4i-admin@ibm.com \
---mail-rcpt cp4i-user@ibm.com \
---upload-file - <<EOF
-From: CP4I Admin <cp4i-admin@ibm.com>
-To: Mailtrap Inbox <cp4i-user@ibm.com>
-Subject: APIC has been deployed!
-Content-Type: multipart/alternative; boundary="boundary-string"
-
---boundary-string
-Content-Type: text/plain; charset="utf-8"
-Content-Transfer-Encoding: quoted-printable
-Content-Disposition: inline
-
-Congrats APIC has been deployed.
-
-Inspect it using the commands provided in the repo.
-Now you can proceed to deploy Event Streams.
-
-Good luck! 
-
---boundary-string
-EOF
-fi
+    if [ -z "$CP4I_TRACING" ]
+    then
+        while [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $2}') != "6/9" ]
+        do
+            echo "Checking status..."
+            echo "Sleeping for five minutes..."
+            sleep 300
+        done
+        while [ $(oc get gatewaycluster --no-headers -n tools | awk '{print $2}') != "1/2" ]
+        do
+            echo "Checking status..."
+            echo "Sleeping for one minute..."
+            sleep 60
+        done
+        echo "API Connect is Ready for OD Configuration."
+        curl --ssl-reqd \
+             --url "smtp://smtp.mailtrap.io:2525" \
+             --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+             --mail-from cp4i-admin@ibm.com \
+             --mail-rcpt cp4i-user@ibm.com \
+             --upload-file email-files/07a-apic-inst-deploy-od-success.txt
+    else
+        while [ $(oc get apiconnectcluster --no-headers -n tools | awk '{print $3}') != "Ready" ]
+        do
+            echo "Checking status..." $i
+            echo "Sleeping for five minutes..."
+            sleep 300
+        done
+        echo "API Connect is Ready."
+        curl --ssl-reqd \
+             --url "smtp://smtp.mailtrap.io:2525" \
+             --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+             --mail-from cp4i-admin@ibm.com \
+             --mail-rcpt cp4i-user@ibm.com \
+             --upload-file email-files/07c-apic-deploy-progress-od-success.txt
+    fi
 fi
 echo "Done!"

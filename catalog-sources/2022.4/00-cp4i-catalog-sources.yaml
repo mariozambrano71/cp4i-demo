@@ -18,9 +18,9 @@ metadata:
   name: ibm-integration-platform-navigator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-platform-navigator-7.0.2
+  displayName: ibm-integration-platform-navigator-7.0.3
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:cb81a9fcefc1cf1181122bc7a952b3b9b399fc356d547cc1ae6d12807cabf13b
+  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:efe44fbe428edaff11eea63372ff992d28bb98208901a8816693a6b094806745
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -32,9 +32,9 @@ metadata:
   name: ibm-integration-asset-repository-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-asset-repository-1.5.6-linux-amd64
+  displayName: ibm-integration-asset-repository-1.5.7-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:28377a5d5d29987a4bf452d5a276222637f9219449c7785fcb1634120144dbec
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:6de14c5e0d90f07815f30c9864f7c37fa539a61968e24a8bd309e23e1899a7dd
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -46,9 +46,9 @@ metadata:
   name: ibm-integration-operations-dashboard-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-operations-dashboard-2.6.8-linux-amd64
+  displayName: ibm-integration-operations-dashboard-2.6.9-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-operations-dashboard-catalog@sha256:417f0055e4a3f77642c5a2abec8be587804340d526dfa7ea2cc77e4504061004
+  image: icr.io/cpopen/ibm-integration-operations-dashboard-catalog@sha256:3b52d528025e49c3b2690a503d8bc215fa9a2ae5fcc9452cf7bd1a56c9e55eef
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -102,9 +102,9 @@ metadata:
   name: ibm-eventstreams-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventstreams-1.7.4
+  displayName: ibm-eventstreams-1.7.5
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:101a7f4a1e35dc6e019c7e5e396b0a2781a2602a76b5f303b80f186dc3d2c7af
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:46be17e364c480b1ba74d25fefc5bdebeb40db3991e8057e8fc01f32d1238d96
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -116,9 +116,9 @@ metadata:
   name: ibmmq-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-mq-2.3.0
+  displayName: ibm-mq-2.3.1
   publisher: IBM
-  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:e419aefcaa8718e64197a28063100eefa65bb93c4d29a7b500c5946ca98ba598
+  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:725ad3fd33a712df16aca9f21181c13fdcff7fc6dab50d9278f765e106ec327e
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -130,9 +130,9 @@ metadata:
   name: appconnect-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-appconnect-7.2.0
+  displayName: ibm-appconnect-8.0.0
   publisher: IBM
-  image: icr.io/cpopen/appconnect-operator-catalog@sha256:8076f98674589ad007fdc7d226206913ba9f44fc3f72981a1db159c7490a003c
+  image: icr.io/cpopen/appconnect-operator-catalog@sha256:8cda29d2dedc0a6943e7416fc8b5b7020e6d5b5adf29dd557126b7dae96203ba
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -144,9 +144,9 @@ metadata:
   name: ibm-cloud-databases-redis-operator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cloud-databases-redis-1.6.4
+  displayName: ibm-cloud-databases-redis-1.6.5
   publisher: IBM
-  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:708f4ba1545b2c7476165064f28b0c481b2a3077ef2208f3d24fd02941f9d6d0
+  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:e1068e9adbd5b9e9b7519080afa3fb0b7a809835276157bbc9f32723b1091674
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -158,9 +158,9 @@ metadata:
   name: aspera-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-aspera-hsts-operator-1.5.5
+  displayName: ibm-aspera-hsts-operator-1.5.6
   publisher: IBM
-  image: icr.io/cpopen/aspera-hsts-catalog@sha256:beae9dd4eb8d69c4e480652cfd8a97117f15b7bf6b86d2a76a87c75f1102df32
+  image: icr.io/cpopen/aspera-hsts-catalog@sha256:b3d9def2152679c149116ef58f7801a92751c9736244cb86b68f9429dbe540da
   sourceType: grpc
   updateStrategy:
     registryPoll:
