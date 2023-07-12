@@ -1,0 +1,195 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: opencloud-operators
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-cp-common-services-1.19.4
+  publisher: IBM
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:cc3491ee7b448c3c8db43242d13e9d5d13a37ad9e67d166744d9b162887ed7e7
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-integration-platform-navigator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-integration-platform-navigator-7.1.0
+  publisher: IBM
+  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:4d23293d3786fbde27fe064148455ececd456261a2f0c51bb8f6426f8c8c1f25
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-integration-asset-repository-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-integration-asset-repository-1.5.10-linux-amd64
+  publisher: IBM
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:0607a3886cfdf2e3e6a3ccff2debee6993fa05a926e9fa7f4fb2db9534a11d02
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-datapower-operator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-datapower-operator-1.7.0-linux-amd64
+  publisher: IBM
+  image: icr.io/cpopen/datapower-operator-catalog@sha256:e82be67d0ffba2127a22b64d61a99ea4d23ede0a2fdf558d3c120fbfd39cf839
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: cloud-native-postgresql-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-cloud-native-postgresql-4.8.0+20221102.113620
+  publisher: IBM
+  image: icr.io/cpopen/ibm-cpd-cloud-native-postgresql-operator-catalog@sha256:3da7f227fee1034d585c2c76a643a6d749784ca005565de83b0016079c5151ac
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-apiconnect-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-apiconnect-5.0.0
+  publisher: IBM
+  image: icr.io/cpopen/ibm-apiconnect-catalog@sha256:9e1242d2e3de4cb0a0971e5bc8e2c71db6e86cfc8938b982614c03151b90fa1c
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-eventstreams-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-eventstreams-3.2.1
+  publisher: IBM
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:d1139ad2edb53c5822cabd239aca4ef5f94e70c14daca1e02853cc2b6307b877
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibmmq-operator-catalogsource
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-mq-2.4.0
+  publisher: IBM
+  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:710220d34b45aeaff4d1a5fb2a76beb20b1de89eadf18f0d83a4bfd6ebe66646
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: appconnect-operator-catalogsource
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-appconnect-9.0.0
+  publisher: IBM
+  image: icr.io/cpopen/appconnect-operator-catalog@sha256:803430611a1934d3072419acf73c2ec4f7901cf05f61fd5379145e4daa7ad09b
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-cloud-databases-redis-operator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-cloud-databases-redis-1.6.7
+  publisher: IBM
+  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:b5d6c68cb917483dc9735b01a9bc65262a985ee7606e533ba6ffa60bf7326f0b
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: aspera-operators
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-aspera-hsts-operator-1.5.9
+  publisher: IBM
+  image: icr.io/cpopen/aspera-hsts-catalog@sha256:03059338607dea3e58a3a5beb766ec2fdb401c80d06ac8a8240043d33af7ca46
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: eem-operator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: IBM Event Endpoint Management
+  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:d3e4503869e56f5656f1789ea3914be191c6f55486921b552f23b59540189551
+  publisher: IBM
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ea-flink-operator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: IBM Operator for Apache Flink
+  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:521a0b372905df52b1cedc3064061a0dac9575a30f10b25289b8f6c3fc0d9736
+  publisher: IBM
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+---
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: sp-operator-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: IBM Event Processing
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:690983e683b278bf542cc4fcd9123842d252bcee223f76debe42eef3c0750a36
+  publisher: IBM
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s

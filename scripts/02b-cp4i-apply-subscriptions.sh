@@ -70,16 +70,19 @@ then
                 done
                 if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
                 then
-                    oc apply -f subscriptions/${CP4I_VER}/03-operations-dashboard-subscription.yaml
-                    let "loo+=1"
-                    i=0
-                    while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
-                    do
-                        echo "Checking status... " $i
-                        echo "Sleeping for two minute..."
-                        sleep 120
-                        let "i++"
-                    done
+                    if [ "$CP4I_VER" == 2022.* ] 
+                    then 
+                        oc apply -f subscriptions/${CP4I_VER}/03-operations-dashboard-subscription.yaml
+                        let "loo+=1"
+                        i=0
+                        while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                        do
+                            echo "Checking status... " $i
+                            echo "Sleeping for two minute..."
+                            sleep 120
+                            let "i++"
+                        done
+                    fi
                     if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
                     then
                         oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml
