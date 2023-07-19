@@ -4,9 +4,9 @@ metadata:
   name: opencloud-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cp-common-services-1.19.4
+  displayName: ibm-cp-common-services-1.19.5
   publisher: IBM
-  image: icr.io/cpopen/ibm-common-service-catalog@sha256:cc3491ee7b448c3c8db43242d13e9d5d13a37ad9e67d166744d9b162887ed7e7
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:4ab515a6a84d232d7f6589751ec0fe777263b37ecc66833de1a2e26fec400fa3
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -155,41 +155,50 @@ spec:
 apiVersion: operators.coreos.com/v1alpha1
 kind: CatalogSource
 metadata:
-  name: eem-operator-catalog
+  name: ibm-eventendpointmanagement-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: IBM Event Endpoint Management
-  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:d3e4503869e56f5656f1789ea3914be191c6f55486921b552f23b59540189551
+  displayName: ibm-eventendpointmanagement-11.0.1-linux-amd64
   publisher: IBM
+  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:430fd91e11484dc51e0e57a33cfdb87dc1a7d4b3617506217df0fe57e6429d99
   sourceType: grpc
   updateStrategy:
     registryPoll:
       interval: 30m0s
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/arch: amd64
 ---
 apiVersion: operators.coreos.com/v1alpha1
 kind: CatalogSource
 metadata:
-  name: ea-flink-operator-catalog
+  name: ibm-eventautomation-flink-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: IBM Operator for Apache Flink
+  displayName: ibm-eventautomation-flink-1.0.0-linux-amd64
+  publisher: IBM
   image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:521a0b372905df52b1cedc3064061a0dac9575a30f10b25289b8f6c3fc0d9736
-  publisher: IBM
   sourceType: grpc
   updateStrategy:
     registryPoll:
       interval: 30m0s
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/arch: amd64
 ---
 apiVersion: operators.coreos.com/v1alpha1
 kind: CatalogSource
 metadata:
-  name: sp-operator-catalog
+  name: ibm-eventprocessing-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: IBM Event Processing
-  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:690983e683b278bf542cc4fcd9123842d252bcee223f76debe42eef3c0750a36
+  displayName: ibm-eventprocessing-1.0.1-linux-amd64
   publisher: IBM
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:d7a9905bbcd23f361e01e52b411d9feef7cd941ebce9402e153422ff5219b329
   sourceType: grpc
   updateStrategy:
     registryPoll:
       interval: 30m0s
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/arch: amd64

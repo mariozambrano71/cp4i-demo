@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v11.0
   name: ibm-eventendpointmanagement 
-  source: eem-operator-catalog
+  source: ibm-eventendpointmanagement-catalog
   sourceNamespace: openshift-marketplace

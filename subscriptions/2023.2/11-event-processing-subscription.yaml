@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v1.0
   name: ibm-eventprocessing 
-  source: sp-operator-catalog
+  source: ibm-eventprocessing-catalog
   sourceNamespace: openshift-marketplace

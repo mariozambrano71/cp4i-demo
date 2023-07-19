@@ -1,0 +1,16 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-eventprocessing-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-eventprocessing-1.0.1-linux-amd64
+  publisher: IBM
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:d7a9905bbcd23f361e01e52b411d9feef7cd941ebce9402e153422ff5219b329
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/arch: amd64

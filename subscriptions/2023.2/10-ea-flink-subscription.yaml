@@ -6,5 +6,5 @@ metadata:
 spec:
   channel: v1.0
   name: ibm-eventautomation-flink
-  source: ea-flink-operator-catalog
+  source: ibm-eventautomation-flink-catalog
   sourceNamespace: openshift-marketplace
