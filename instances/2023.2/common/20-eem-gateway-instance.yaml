@@ -1,7 +1,7 @@
 apiVersion: events.ibm.com/v1beta1
 kind: EventGateway
 metadata:
-  name: eem-demo-gw
+  name: eem-gw-demo
   namespace: tools
 spec:
   license:
@@ -9,11 +9,11 @@ spec:
     license: L-HRZF-DWHH7A
     metric: VIRTUAL_PROCESSOR_CORE
     use: EventAutomationNonProduction
-  managerEndpoint: ${EEM_GATEWAY_ROUTE}
+  managerEndpoint: "https://${EEM_GATEWAY_ROUTE}"
   gatewayGroupName: egw-group
   gatewayID: egw-1
   tls:
-    caSecretName: eem-demo-ibm-eem-manager-ca
+    caSecretName: eem-mgr-demo-ibm-eem-manager-ca
   template:
     pod:
       spec:

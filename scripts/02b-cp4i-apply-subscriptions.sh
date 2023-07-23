@@ -70,7 +70,7 @@ then
                 done
                 if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
                 then
-                    if [ "$CP4I_VER" == 2022.* ] 
+                    if [ "$CP4I_VER" == "2022"* ] 
                     then 
                         oc apply -f subscriptions/${CP4I_VER}/03-operations-dashboard-subscription.yaml
                         let "loo+=1"
@@ -145,15 +145,57 @@ then
                                         done
                                         if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
                                         then
-                                            echo "CP4I Subscriptios are Ready."
-                                            curl --ssl-reqd \
-                                                 --url "smtp://smtp.mailtrap.io:2525" \
-                                                 --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
-                                                 --mail-from cp4i-admin@ibm.com \
-                                                 --mail-rcpt cp4i-user@ibm.com \
-                                                 --upload-file email-files/02b-cp4i-apply-subscriptions-success.txt
-                                            echo "Done!"
-                                            exit
+                                            if [ "$CP4I_VER" == "2023"* ]
+                                            then
+                                                oc apply -f subscriptions/${CP4I_VER}/09-eem-subscription.yaml
+                                                let "loo+=1"
+                                                i=0
+                                                while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                                                do
+                                                    echo "Checking status... " $i
+                                                    echo "Sleeping for two minute..."
+                                                    sleep 120
+                                                    let "i++"
+                                                done
+                                                if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                                                then
+                                                    oc apply -f subscriptions/${CP4I_VER}/10-ea-flink-subscription.yaml
+                                                    let "loo+=1"
+                                                    i=0
+                                                    while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                                                    do
+                                                        echo "Checking status... " $i
+                                                        echo "Sleeping for two minute..."
+                                                        sleep 120
+                                                        let "i++"
+                                                    done
+                                                    if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                                                    then
+                                                        oc apply -f subscriptions/${CP4I_VER}/11-event-processing-subscription.yaml
+                                                        let "loo+=1"
+                                                        i=0
+                                                        while [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -lt $loo ] && [ $i -lt 5 ]
+                                                        do
+                                                            echo "Checking status... " $i
+                                                            echo "Sleeping for two minute..."
+                                                            sleep 120
+                                                            let "i++"
+                                                        done
+                                                    fi
+                                                fi
+                                            fi
+                                            if [ $(oc get csv --no-headers -n openshift-operators | awk '$(NF)=="Succeeded" { ++count } END { print count }') -ge $loo ]
+                                            then 
+                                                echo "CP4I Subscriptios are Ready."
+                                                curl --ssl-reqd \
+                                                     --url "smtp://smtp.mailtrap.io:2525" \
+                                                     --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
+                                                     --mail-from cp4i-admin@ibm.com \
+                                                     --mail-rcpt cp4i-user@ibm.com \
+                                                     --upload-file email-files/02b-cp4i-apply-subscriptions-success.txt
+                                                echo "Done!"
+                                                exit
+                                            fi
                                         fi
                                     fi
                                 fi

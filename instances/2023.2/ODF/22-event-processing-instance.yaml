@@ -9,7 +9,7 @@ spec:
     license: L-HRZF-DWHH7A
     use: EventAutomationNonProduction
   flink:
-    endpoint: 'flink-demo-rest:8081'
+    endpoint: 'ea-flink-demo-rest:8081'
   authoring:
     authConfig:
       authType: LOCAL

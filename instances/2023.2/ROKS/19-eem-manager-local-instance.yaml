@@ -1,7 +1,7 @@
 apiVersion: events.ibm.com/v1beta1
 kind: EventEndpointManagement
 metadata:
-  name: eem-demo
+  name: eem-mgr-demo
   namespace: tools
 spec:
   license:
