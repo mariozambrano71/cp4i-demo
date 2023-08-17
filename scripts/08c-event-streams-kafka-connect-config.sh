@@ -12,12 +12,19 @@ ES_NAMESPACE='tools'
 ################################
 # INITIAL EVENT STREAMS CONFIG #
 ################################
+if [ $CP4I_VER = "2022.4" ]
+then
+    ES_VERSION='11.1.6'
+else
+    ES_VERSION='11.2.2'
+fi 
 echo "Getting Bootstrap information..."
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
 echo "Updating template with Bootsrap info..."
 ( echo "cat <<EOF" ; cat templates/template-es-kafka-connect.yaml ;) | \
     CP4I_VER=${CP4I_VER} \
     ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+    ES_VERSION=${ES_VERSION} \
     sh > es-kafka-connect.yaml
 echo "Creating Kafka Connect instance..."
 oc apply -f es-kafka-connect.yaml
