@@ -66,6 +66,12 @@ To select which version you want to deploy set up the correspponding environment
 ```
 export CP4I_VER=2022.2
 or
+export CP4I_VER=2023.2
+```
+
+If needed you can still use v2022.4, but it is not recommended since it is a CD release and there are no new fixes available. If you want to go this route use the folowing command:
+
+```
 export CP4I_VER=2022.4
 ```
 
