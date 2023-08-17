@@ -1,0 +1,13 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-apiconnect-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-apiconnect-4.0.5
+  publisher: IBM
+  image: icr.io/cpopen/ibm-apiconnect-catalog@sha256:e4fe671212f2836faa97245e257f11482cbbf28e744f384fbc5eadca193eae0e
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s

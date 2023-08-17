@@ -1,0 +1,54 @@
+apiVersion: mq.ibm.com/v1beta1
+kind: QueueManager
+metadata:
+  annotations:
+    com.ibm.mq/write-defaults-spec: 'false'
+  name: qmgr-demo
+  namespace: tools
+spec:
+  annotations:
+    productMetric: FREE
+  license:
+    accept: true
+    license: L-YBXJ-ADJNSM
+    use: NonProduction
+  pki:
+    keys:
+      - name: default
+        secret:
+          secretName: mq-demo-tls-secret
+          items: 
+          - tls.key
+          - tls.crt
+  queueManager:
+    name: QMGRDEMO
+    resources:
+      limits:
+        cpu: 500m
+      requests:
+        cpu: 500m
+    storage:
+      queueManager:
+        type: persistent-claim
+      defaultClass: ocs-storagecluster-ceph-rbd
+    availability:
+      type: NativeHA
+    mqsc:
+      - configMap:
+          name: mq-demo-mqsc
+          items:
+            - mq-demo-resources.mqsc
+  template:
+    pod:
+      containers:
+        - env:
+            - name: MQSNOAUT
+              value: 'yes'
+          name: qmgr
+  version: 9.3.3.0-r1
+  web:
+    enabled: true
+  telemetry:
+    tracing:
+      instana:
+        enabled: true

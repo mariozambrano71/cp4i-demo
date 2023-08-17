@@ -3,15 +3,25 @@ kind: QueueManager
 metadata:
   annotations:
     com.ibm.mq/write-defaults-spec: 'false'
-  name: qmgr-multi-file
+  name: qmgr-demo
   namespace: tools
 spec:
+  annotations:
+    productMetric: FREE
   license:
     accept: true
     license: L-YBXJ-ADJNSM
     use: NonProduction
+  pki:
+    keys:
+      - name: default
+        secret:
+          secretName: mq-demo-tls-secret
+          items: 
+          - tls.key
+          - tls.crt
   queueManager:
-    name: QMGRMULTI
+    name: QMGRDEMO
     resources:
       limits:
         cpu: 500m
@@ -20,17 +30,14 @@ spec:
     storage:
       queueManager:
         type: persistent-claim
-        class: ibmc-file-gold-gid
-      persistedData:
-        enabled: true
-        class: ibmc-file-gold-gid
-        type: persistent-claim
-      recoveryLogs:
-        enabled: true
-        class: ibmc-file-gold-gid
-        type: persistent-claim
+      defaultClass: ibmc-block-gold
     availability:
-      type: MultiInstance
+      type: NativeHA
+    mqsc:
+      - configMap:
+          name: mq-demo-mqsc
+          items:
+            - mq-demo-resources.mqsc
   template:
     pod:
       containers:
@@ -41,6 +48,7 @@ spec:
   version: 9.3.3.0-r1
   web:
     enabled: true
-  securityContext:
-    supplementalGroups:
-      - 65534
+  telemetry:
+    tracing:
+      instana:
+        enabled: true

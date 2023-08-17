@@ -26,7 +26,3 @@ spec:
       https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/SFLeadsX.bar
   configurations:
     - github-barauth
-  telemetry:
-    tracing:
-      openTelemetry:
-        enabled: true

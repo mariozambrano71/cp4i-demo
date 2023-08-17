@@ -27,7 +27,3 @@ spec:
   configurations:
     - github-barauth
     - ace-sf-designer-account
-  telemetry:
-    tracing:
-      openTelemetry:
-        enabled: true

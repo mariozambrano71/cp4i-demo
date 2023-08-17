@@ -6,6 +6,14 @@ metadata:
   name: qmgr-multi-block
   namespace: tools
 spec:
+  annotations:
+    productName: "IBM MQ Advanced Container Multi Instance for Non-Production Environments with CP4I License"
+    productID: "31f844f7a96b49749130cd0708fdbb17"
+    productChargedContainers: "All"
+    productMetric: "VIRTUAL_PROCESSOR_CORE"
+    productCloudpakRatio: "10:3"
+    cloudpakName: "IBM Cloud Pak for Integration"
+    cloudpakId: "c8b82d189e7545f0892db9ef2731b90d"
   license:
     accept: true
     license: L-YBXJ-ADJNSM

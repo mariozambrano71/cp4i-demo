@@ -76,6 +76,16 @@ spec:
         class: ibmc-block-gold
     entityOperator:
       topicOperator: {}
+  apicurioRegistry:
+    livenessProbe:
+      initialDelaySeconds: 120
+    proxyContainer:
+      livenessProbe:
+        initialDelaySeconds: 120
+      readinessProbe:
+        initialDelaySeconds: 120
+    readinessProbe:
+      initialDelaySeconds: 120
   requestIbmServices:
     iam: true
     monitoring: true

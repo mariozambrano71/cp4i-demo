@@ -263,7 +263,7 @@ you can proceed to create the instance for each capability we will use in the de
 oc apply -f resources/01g-monitoring-config.yaml
 ```
 
-The first service we will create is the Platform UI instance. You can use the following script which also installs the License Service. 
+The first service we will create is the Platform UI instance. You can use the following script to do so.  
 
 ```
 scripts/03a-platform-navigator-inst-deploy.sh
@@ -290,10 +290,28 @@ The rest of the activities are executed from the *cli* but if you want to access
 scripts/03b-cp4i-access-info.sh
 ```
 
-If you plan to demo License Service you will need to deploy an instance of License Reporter in order to show data via the dashboard. To do so, run the following script once Platform UI is up and running, otherwise go to the next step.
+Until CP4I v2022.4 License Service was installed as part of Platform UI, but starting with v2023.2 you need to install it separately. So if you plan to demo License Service you will need to deploy the corresponding instance if going the CD release route. You can use the following script if needed, otherwise skip this section altogether or go to the License Reporter section.
 
 ```
-scripts/04-license-reporter-inst-deploy.sh
+scripts/04a-license-service-inst-deploy.sh
+```
+
+Confirm License Service has been deployed successfully running the following commnand:
+
+```
+oc get pods -n ibm-common-services | grep ibm-licensing-service-instance
+```
+
+You will get a response like this:
+
+```
+ibm-licensing-service-instance-5f95b74d68-h49s4          1/1     Running     0             5m56s
+```
+
+To provide a better experience for License Service you will need to deploy an instance of License Reporter in order to show data via the dashboard. To do so, run the following script once Platform UI is up and running alongside License Service, otherwise go to the next step.
+
+```
+scripts/04b-license-reporter-inst-deploy.sh
 ```
 
 Confirm License Reported has been deployed successfully running the following commnand:

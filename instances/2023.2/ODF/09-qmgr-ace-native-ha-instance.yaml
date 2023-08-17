@@ -6,6 +6,8 @@ metadata:
   name: qmgr-demo
   namespace: tools
 spec:
+  annotations:
+    productMetric: FREE
   license:
     accept: true
     license: L-YBXJ-ADJNSM

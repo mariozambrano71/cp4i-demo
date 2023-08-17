@@ -1,0 +1,13 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-eventstreams-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-eventstreams-3.2.2
+  publisher: IBM
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:751d8e049a33fa3603c6f51183f44ae3e3ddc99477778ef38e62c334a2cf94a1
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
