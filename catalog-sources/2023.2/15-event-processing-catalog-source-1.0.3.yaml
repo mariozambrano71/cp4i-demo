@@ -1,0 +1,33 @@
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-eventprocessing-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-eventprocessing-1.0.2-linux-amd64
+  publisher: IBM
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:4065df138151058eac499b21508cab514a3d168c59eaac7cf39f16d3bb4ea75b
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/arch: amd64
+
+apiVersion: operators.coreos.com/v1alpha1
+kind: CatalogSource
+metadata:
+  name: ibm-eventprocessing-catalog
+  namespace: openshift-marketplace
+spec:
+  displayName: ibm-eventprocessing-1.0.3-linux-amd64
+  publisher: IBM
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:eb1165a1a61eec6e5a9043436dd999f99ee14b2e7cc559552c007265b406af87
+  sourceType: grpc
+  updateStrategy:
+    registryPoll:
+      interval: 30m0s
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/arch: amd64
