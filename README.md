@@ -208,32 +208,35 @@ oc apply -f catalog-sources/${CP4I_VER}/00-cp4i-catalog-sources.yaml
 Validate the catalog sources have been added successfully using the following command:
 
 ```
-oc get catalogsources -n openshift-marketplace
+oc get pods -n openshift-marketplace
 ```
 
 You should have a response like this:
 
 ```
-NAME                                           DISPLAY                                                  TYPE   PUBLISHER   AGE
-appconnect-operator-catalogsource              ibm-appconnect-5.0.1                                     grpc   IBM         21m
-aspera-operators                               ibm-aspera-hsts-operator-1.5.2                           grpc   IBM         21m
-certified-operators                            Certified Operators                                      grpc   Red Hat     76m
-cloud-native-postgresql-catalog                ibm-cloud-native-postgresql-4.0.9                        grpc   IBM         21m
-community-operators                            Community Operators                                      grpc   Red Hat     76m
-ibm-apiconnect-catalog                         ibm-apiconnect-4.0.1                                     grpc   IBM         21m
-ibm-cloud-databases-redis-operator-catalog     ibm-cloud-databases-redis-1.5.3                          grpc   IBM         21m
-ibm-datapower-operator-catalog                 ibm-datapower-operator-1.6.4-linux-amd64                 grpc   IBM         21m
-ibm-eventstreams-catalog                       ibm-eventstreams-1.6.6                                   grpc   IBM         21m
-ibm-integration-asset-repository-catalog       ibm-integration-asset-repository-1.5.2-linux-amd64       grpc   IBM         21m
-ibm-integration-operations-dashboard-catalog   ibm-integration-operations-dashboard-2.6.3-linux-amd64   grpc   IBM         21m
-ibm-integration-platform-navigator-catalog     ibm-integration-platform-navigator-1.7.3                 grpc   IBM         21m
-ibmmq-operator-catalogsource                   ibm-mq-2.0.4                                             grpc   IBM         21m
-opencloud-operators                            ibm-cp-common-services-1.15.5                            grpc   IBM         21m
-redhat-marketplace                             Red Hat Marketplace                                      grpc   Red Hat     76m
-redhat-operators                               Red Hat Operators                                        grpc   Red Hat     76m
+NAME                                               READY   STATUS    RESTARTS   AGE
+appconnect-operator-catalogsource-bfwz2            1/1     Running   0          83s
+aspera-operators-qvv4w                             1/1     Running   0          82s
+certified-operators-7m5p6                          1/1     Running   0          14h
+cloud-native-postgresql-catalog-5p9mk              1/1     Running   0          88s
+community-operators-4rbc4                          1/1     Running   0          14h
+ibm-apiconnect-catalog-8nxq5                       1/1     Running   0          87s
+ibm-cloud-databases-redis-operator-catalog-8tdns   1/1     Running   0          82s
+ibm-datapower-operator-catalog-g7mz2               1/1     Running   0          89s
+ibm-eventautomation-flink-catalog-pzkgc            1/1     Running   0          80s
+ibm-eventendpointmanagement-catalog-7dp2l          1/1     Running   0          81s
+ibm-eventprocessing-catalog-hjfn8                  1/1     Running   0          79s
+ibm-eventstreams-catalog-rdmxd                     1/1     Running   0          86s
+ibm-integration-asset-repository-catalog-8vcsh     1/1     Running   0          90s
+ibm-integration-platform-navigator-catalog-c55kq   1/1     Running   0          90s
+ibmmq-operator-catalogsource-qh87k                 1/1     Running   0          85s
+marketplace-operator-7d5f89cc56-tmdfc              1/1     Running   0          14h
+opencloud-operators-8dzp8                          1/1     Running   0          91s
+redhat-marketplace-5qtvt                           1/1     Running   0          14h
+redhat-operators-sp8jf                             1/1     Running   0          14h
 ```
 
-Once you confirm the catalog sources are available you can proceed to install the CP4I operators running the following script.
+Once you confirm the catalog sources are ready you can proceed to install the CP4I operators running the following script.
 
 ```
 scripts/02b-cp4i-apply-subscriptions.sh
