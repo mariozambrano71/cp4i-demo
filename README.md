@@ -447,7 +447,18 @@ scripts/07f-apic-initial-config.sh
 scripts/07g-apic-new-porg.sh
 ```
 
-Now that APIC is up and running, let's proceed to install Event Streams. Use the following script:
+Now that APIC is up and running, if you are running CP4I v2023.2 and what to show `Event Endpoint Management` (aka EEM) you can install it using the following scripts with the associated environment variables, otherwise you can skip to the next section. 
+
+```
+export EEM_ADMIN_PWD=<eem-admin-pwd>
+export ES_USER_PWD=<es-user-pwd>
+scripts/19a-eem-manager-inst-deploy.sh
+scripts/19b-eem-gateway-inst-deploy.sh
+```
+
+Note that the integration with APIC is not done automatically and at the moment you need to do a manual configuration. Instructions will be provided shotly.
+
+You can proceed to install Event Streams using the following script:
 
 ```
 scripts/08a-event-streams-inst-deploy.sh
