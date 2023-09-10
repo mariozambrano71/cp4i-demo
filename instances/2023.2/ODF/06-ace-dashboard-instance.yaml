@@ -7,7 +7,7 @@ spec:
   displayMode: IntegrationRuntimes
   license:
     accept: true
-    license: L-AWVV-J3WMK6
+    license: L-LFMR-BTD75V
     use: CloudPakForIntegrationNonProduction
   pod:
     containers:

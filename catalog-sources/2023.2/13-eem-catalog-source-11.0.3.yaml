@@ -4,23 +4,6 @@ metadata:
   name: ibm-eventendpointmanagement-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventendpointmanagement-11.0.2-linux-amd64
-  publisher: IBM
-  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:864706e109d77745ea7d80b0e18f5274faebf465cfadbd14ec35838ee46cb6b9
-  sourceType: grpc
-  updateStrategy:
-    registryPoll:
-      interval: 30m0s
-  grpcPodConfig:
-    nodeSelector:
-      kubernetes.io/arch: amd64
-
-apiVersion: operators.coreos.com/v1alpha1
-kind: CatalogSource
-metadata:
-  name: ibm-eventendpointmanagement-catalog
-  namespace: openshift-marketplace
-spec:
   displayName: ibm-eventendpointmanagement-11.0.3-linux-amd64
   publisher: IBM
   image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:bdcbdd6d965e7489f33298c15c7133eeb19629a30d6c9e4a5d6e5e3b4aa42d32

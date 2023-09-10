@@ -585,10 +585,11 @@ Once the queue manager is up and running and registered with the Operations Dash
 scripts/10c-qmgr-post-config.sh
 ```
 
-Now that the queue manager is ready we will complete the configuration of the *MQ Source* connector as part of `Kafka Connect` running the following command:
+Now that the queue manager is ready we will complete the configuration of the *MQ Source* and *MQ Sink* connectors as part of `Kafka Connect` running the following commands:
 
 ```
 oc apply -f resources/02b-es-mq-source.yaml
+oc apply -f resources/02e-es-mq-source.yaml
 ```
 
 You can check the connector is ready running the following command:
@@ -600,8 +601,9 @@ oc get kafkaconnector -n tools
 And you will get a response like this:
 
 ```
-NAME        CLUSTER               CONNECTOR CLASS                                           MAX TASKS   READY
-mq-source   jgr-connect-cluster   com.ibm.eventstreams.connect.mqsource.MQSourceConnector   1           True
+NAME            CLUSTER               CONNECTOR CLASS                                                         MAX TASKS   READY
+kafka-datagen   jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
+mq-source       jgr-connect-cluster   com.ibm.eventstreams.connect.mqsource.MQSourceConnector                 1           True
 ```
 
 We can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
@@ -793,14 +795,14 @@ The last one in particular can be used to explain two concepts:
 
 2. The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 
-At the time of writting there is an issue with HPA and *Integration Runtimes*, so if you are deploying CP4I v2022.2 use the `oc apply` command with the corresponding yaml file, otherwise use the `oc autoscale` command below instead. 
+If you are deploying CP4I v2022.2 use the first command otherwise use the second one instead. 
 
 ```
-oc apply -f resources/09-ace-hpa-demo.yaml
+oc apply -f resources/09a-ace-hpa-demo.yaml
 ```
 
 ```
-oc autoscale deployment jgr-ace-ivt-remote-ir --min=2 --max=5 --cpu-percent=10
+oc apply -f resources/09b-ace-hpa-demo.yaml
 ```
 
 At this point your CP4I demo environment is ready to be used. Your can start checking the Platform UI to confirm you have all the *Integration Instances* up and running as shown in the following image:

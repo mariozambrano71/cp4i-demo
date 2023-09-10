@@ -20,7 +20,7 @@ spec:
         class: ibmc-file-gold-gid
   license:
     accept: true
-    license: L-AWVV-J3WMK6
+    license: L-LFMR-BTD75V
     use: CloudPakForIntegrationNonProduction
   replicas: 1
   switchServer:
