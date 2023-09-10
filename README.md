@@ -523,6 +523,15 @@ NAME                 DESIRED REPLICAS   READY
 jgr-es-demo-bridge   1                  True
 ```
 
+As you may know, we introduce Event Automation recently, so if you want to demo Event Processing you can use the following scripts to deploy it in your environment with the corresponding environment variable. You will also deploy a `Kafka Connector` to populate data in the topics to align with the tutorials available.
+
+```
+scripts/20a-ea-flink-inst-deploy.sh
+export EP_ADMIN_PWD=<ep-admin-pwd>
+scripts/20b-ea-ep-inst-deploy.sh
+oc apply -f resources/02d-es-datagen.yaml
+```
+
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following scripts:
 
 ```
