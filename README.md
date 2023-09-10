@@ -372,7 +372,7 @@ NAME         PHASE   AGE   RESOLVEDVERSION   REPLICAS   CUSTOMIMAGES   READY
 od-tracing   Ready   13m   2022.2.1-3-lts    0          false
 ```
 
-Now you can go ahead and deploy API Connect. If you are working with CP4I v2022.2 use the following section starting with this script, otherwise go to the next section.
+Now you can go ahead and deploy API Connect. If you are working with CP4I v2022.2 use the following section starting with this script, otherwise go to the next section. Note that in this case the `AsyncAPI` support will be installed as part of the deployment including the `Event Endpoint Management` (aka EEM) gateway.
 
 ```
 scripts/07a-apic-inst-deploy-od.sh
@@ -423,7 +423,9 @@ NAME        READY   STATUS   VERSION    RECONCILED VERSION   AGE
 apim-demo   9/9     Ready    10.0.5.1   10.0.5.1-2248        69m
 ```
 
-If you are working with CP4I v2022.4 then this section describes how to deploy APIC with Instana. Start executing the following script.
+If you are working with CP4I v2022.4 onwards then this section describes how to deploy APIC with Instana. Start executing the following script. 
+
+Note that starting with CP4I v2023.2 the APIC version included is v10.0.06 which does NOT install the `Event Enpoint Management` gateway as part of the same deployment, so if you want to demonstrate this feauture you will need to deploy it separately. The scripts are provided in the next step.
 
 ```
 scripts/07d-apic-inst-deploy-instana.sh
@@ -441,8 +443,6 @@ Once the APIC instance is up and running regardless of the CP4I version you are 
 scripts/07f-apic-initial-config.sh
 scripts/07g-apic-new-porg.sh
 ```
-
-Note: At the time of writting the APIC Operatir only supports DP v10.5.0.2, so you will see a message saying that there is a newer version available for DP. You can ignore the message it won't affect the demo.
 
 Now that APIC is up and running, let's proceed to install Event Streams. Use the following script:
 
