@@ -1,0 +1,68 @@
+basePath: /jgraceivt/v1
+definitions:
+  jgr-response:
+    properties:
+      code:
+        type: string
+      msg:
+        type: string
+      time:
+        type: string
+    type: object
+info:
+  description: JGRACEIVT
+  title: JGRACEIVT
+  version: 1.0.0
+  x-ibm-name: my-ir-api
+paths:
+  /hello:
+    get:
+      description: Retrieve hello
+      operationId: getHello
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: The operation was successful.
+          schema:
+            $ref: '#/definitions/jgr-response'
+  /hello/{mode}:
+    get:
+      description: Retrieve mode
+      operationId: getMode
+      parameters:
+        - in: path
+          name: mode
+          required: true
+          type: string
+      produces:
+        - application/json
+      responses:
+        '200':
+          description: The operation was successful.
+          schema:
+            $ref: '#/definitions/jgr-response'
+schemes:
+  - http
+  - https
+swagger: '2.0'
+x-ibm-configuration:
+  assembly:
+    execute:
+      - invoke:
+          target-url: $(target-url)$(request.path)$(request.search)
+          version: 2.3.0
+  gateway: datapower-api-gateway
+  properties:
+    target-url:
+      description: >-
+        The URL of the IntegrationRuntime named [jgr-ace-ivt-free] in the
+        [tools] namespace
+      value: >-
+        http://jgr-ace-ivt-free-http-tools.jgrocp412cp4i20232-dcd557ed086a97d77c2297a53c025612-0000.us-east.containers.appdomain.cloud
+  type: rest
+  phase: realized
+  enforced: true
+  testable: true
+  cors:
+    enabled: true

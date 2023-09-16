@@ -1,0 +1,25 @@
+apiVersion: integration.ibm.com/v1beta1
+kind: IntegrationAssembly
+metadata:
+  name: jgr-ia-single-ir
+  namespace: tools
+spec:
+  license:
+    accept: true
+    license: L-YBXJ-ADJNSM
+    use: CloudPakForIntegrationNonProduction
+  version: 2023.2.1
+  storage:
+    readWriteOnce:
+      class: ocs-storagecluster-ceph-rbd
+  managedIntegrations:
+    list:
+      - kind: IntegrationRuntime
+        metadata:
+          name: jgr-ir-assembly
+        spec:
+          barURL:
+            - >-
+              https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/SFLeadsX.bar
+          configurations:
+            - github-barauth

@@ -602,7 +602,7 @@ NAME        PHASE
 qmgr-demo   Running
 ```
 
-Once the queue manager is up and running and registered with the Operations Dashboard you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation and you should have updated the pre configuration script to create the corresponding certificates, otherwise you can skip this step, it won't affect the rest of the demo.
+Once the queue manager is up and running you can create a CCDT in case you need to show how to integrate an application running outside the cluster with a queue manager. To do so run the following script, just note it requires to have at least the MQ Client installed in your workstation and you should have updated the pre configuration script to create the corresponding certificates, otherwise you can skip this step, it won't affect the rest of the demo.
 
 ```
 scripts/10c-qmgr-post-config.sh
@@ -612,7 +612,7 @@ Now that the queue manager is ready we will complete the configuration of the *M
 
 ```
 oc apply -f resources/02b-es-mq-source.yaml
-oc apply -f resources/02e-es-mq-source.yaml
+oc apply -f resources/02e-es-mq-sink.yaml
 ```
 
 You can check the connector is ready running the following command:
@@ -625,8 +625,8 @@ And you will get a response like this:
 
 ```
 NAME            CLUSTER               CONNECTOR CLASS                                                         MAX TASKS   READY
-kafka-datagen   jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
-mq-source       jgr-connect-cluster   com.ibm.eventstreams.connect.mqsource.MQSourceConnector                 1           True
+mq-sink         jgr-connect-cluster   com.ibm.eventstreams.connect.mqsink.MQSinkConnector                     1           True
+mq-source       jgr-connect-cluster   com.ibm.eventstreams.connect.mqsource.MQSourceConnector
 ```
 
 We can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.
@@ -731,6 +731,8 @@ scripts/17b-ace-config-setdbparms-email.sh
 ```
 
 The last micro-integration involves a kafka consumer node to demonstrate event notification associated with a basic *Event Driven Architecture* scenario. In this case you have two options, connect to *Event Streams* directly or use the *Event Gateway* instead.
+
+**Note: CP4I v2023.2 changed the way EEM integrated with APIC, that requires some extra configuration that at the moment is not included in the scripts, so for now you can only use the direct integration with *Event Streams*, so do not try the bake approach described below until further notice if you are using this version of CP4I**
 
 If your demonstration wants to highlight *Event Endpoint Management* it is better if you use the *Event Gateway* even though it requires some extra work which is described below, otherwise just deploy the last micro-integration that is already configured to use Event Streams running the following script and skip the extra configuration and go straight to confirming the *Integrations* have been deployed successfully.
 

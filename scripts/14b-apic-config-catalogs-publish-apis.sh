@@ -73,8 +73,8 @@ apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalo
 ####################################
 echo "Publishing Products in Demo Catalog..."
 apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
-apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
-apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
+#apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
+#apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
 #######################################
 echo "Cleaning up temp files..." 
 rm -f catalog-setting.json

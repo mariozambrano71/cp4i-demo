@@ -1,0 +1,19 @@
+apiVersion: integration.ibm.com/v1beta1
+kind: IntegrationAssembly
+metadata:
+  name: jgr-ia-single-es
+  namespace: tools
+spec:
+  license:
+    accept: true
+    license: L-YBXJ-ADJNSM
+    use: CloudPakForIntegrationNonProduction
+  version: 2023.2.1
+  storage:
+    readWriteOnce:
+      class: ocs-storagecluster-ceph-rbd
+  managedInstances:
+    list:
+      - kind: EventStreams
+        metadata:
+          name: es-demo
