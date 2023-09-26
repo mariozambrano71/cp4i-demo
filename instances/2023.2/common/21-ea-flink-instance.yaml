@@ -29,11 +29,12 @@ spec:
         - name: flink-logs
           emptyDir: {}
   jobManager:
+    replicas: 1
     resource:
       memory: 2048m
-      cpu: 0.5
+      cpu: 1
   taskManager:
     resource:
-      memory: 2048m
-      cpu: 0.5
+      memory: 3072m
+      cpu: 4
   mode: native
