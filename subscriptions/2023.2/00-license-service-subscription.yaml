@@ -9,4 +9,4 @@ spec:
   name: ibm-licensing-operator-app
   source: opencloud-operators
   sourceNamespace: openshift-marketplace
-  startingCSV: ibm-licensing-operator.v1.20.5
+  startingCSV: ibm-licensing-operator.v1.20.7

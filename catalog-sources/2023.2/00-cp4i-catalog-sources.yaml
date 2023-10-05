@@ -4,9 +4,9 @@ metadata:
   name: opencloud-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cp-common-services-1.19.5
+  displayName: ibm-cp-common-services-1.19.7
   publisher: IBM
-  image: icr.io/cpopen/ibm-common-service-catalog@sha256:4ab515a6a84d232d7f6589751ec0fe777263b37ecc66833de1a2e26fec400fa3
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:836999068e8c0baf931657141717c35c795a6fbbf1af1d21751e1b9bada0a4e1
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -32,9 +32,9 @@ metadata:
   name: ibm-integration-asset-repository-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-asset-repository-1.5.12-linux-amd64
+  displayName: ibm-integration-asset-repository-1.5.13-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:1f19c04fd4c8cbd9d4a15f0f10d0e3304b7980ee291524fa6ba1638aca1cd557
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:4c99cec46d528315d4573185c4da51d02187102457a78ad41ea0c9334101288c
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -49,13 +49,16 @@ metadata:
   name: ibm-datapower-operator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-datapower-operator-1.7.0-linux-amd64
+  displayName: ibm-datapower-operator-1.7.1-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/datapower-operator-catalog@sha256:e82be67d0ffba2127a22b64d61a99ea4d23ede0a2fdf558d3c120fbfd39cf839
+  image: icr.io/cpopen/datapower-operator-catalog@sha256:ce418e562d2f7bb08c713513075a21d019b4c90094b6cdb2f5dceb0741e6f0c7
   sourceType: grpc
   updateStrategy:
     registryPoll:
       interval: 30m0s
+  grpcPodConfig:
+    nodeSelector:
+      kubernetes.io/arch: amd64
 ---
 apiVersion: operators.coreos.com/v1alpha1
 kind: CatalogSource
@@ -91,9 +94,9 @@ metadata:
   name: ibm-eventstreams-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventstreams-3.2.3
+  displayName: ibm-eventstreams-3.2.4
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:f7230505d72757a2e64bbb432f4683f7e851bdb58f71f228c74577a53177dcf2
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:de360810410c54c2ed0796d30b8b998204043e86cce0d92ea5eb9efc2479ea2f
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -105,9 +108,9 @@ metadata:
   name: ibmmq-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-mq-2.4.2
+  displayName: ibm-mq-2.4.3
   publisher: IBM
-  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:c23d42127654461b3556a46a2ce3ca7ad2c9aeb0e16204492d2f4af95ea5603d
+  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:c9ff76a600313fb4b6c04ca7b664997d946df88368d94a3d4834cd0a625908a6
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -119,9 +122,9 @@ metadata:
   name: appconnect-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-appconnect-9.2.0
+  displayName: ibm-appconnect-10.0.0
   publisher: IBM
-  image: icr.io/cpopen/appconnect-operator-catalog@sha256:b3837111ff315ee44b0b406c96c474e893dde333ef34adbf9b3b3b8b066bd0be
+  image: icr.io/cpopen/appconnect-operator-catalog@sha256:f10f4e703b4a67c8017b99177a63acc16dacefd6779205c28bc5fa54e7970471
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -133,9 +136,9 @@ metadata:
   name: ibm-cloud-databases-redis-operator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cloud-databases-redis-1.6.9
+  displayName: ibm-cloud-databases-redis-1.6.10
   publisher: IBM
-  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:a9aa2286ef12ec5525848e5e2813b7abff84742805d13f12d75bcee2fd4f8c75
+  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:61da710855acdf4fdce11006da7d5a28c703160ac03712238db08e2ea9c09a23
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -161,9 +164,9 @@ metadata:
   name: ibm-eventendpointmanagement-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventendpointmanagement-11.0.3-linux-amd64
+  displayName: ibm-eventendpointmanagement-11.0.5-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:bdcbdd6d965e7489f33298c15c7133eeb19629a30d6c9e4a5d6e5e3b4aa42d32
+  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:8fe68502a2c24bf8d05fa5c7b5c72d70f10db950b38d6b0f3a9319a479873c81
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -178,9 +181,9 @@ metadata:
   name: ibm-eventautomation-flink-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventautomation-flink-1.0.2-linux-amd64
+  displayName: ibm-eventautomation-flink-1.0.3-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:2683e549787a848997ef15f9aace3bd85aadaabdf54e9c74df9483f241bd35f7
+  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:ad9a50509605cede744c77efd28b4ce2ef3e79b9974fcff3c16df73ea85124c6
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -195,9 +198,9 @@ metadata:
   name: ibm-eventprocessing-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventprocessing-1.0.3-linux-amd64
+  displayName: ibm-eventprocessing-1.0.4-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:eb1165a1a61eec6e5a9043436dd999f99ee14b2e7cc559552c007265b406af87
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:9ecd2f27c7c024d10c7114311e5fe466e2f7e37979873fa250d3cc5461bf74b3
   sourceType: grpc
   updateStrategy:
     registryPoll:

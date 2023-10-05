@@ -16,7 +16,7 @@ if [ $CP4I_VER = "2022.4" ]
 then
     ES_VERSION='11.1.6'
 else
-    ES_VERSION='11.2.3'
+    ES_VERSION='11.2.4'
 fi 
 echo "Getting Bootstrap information..."
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')

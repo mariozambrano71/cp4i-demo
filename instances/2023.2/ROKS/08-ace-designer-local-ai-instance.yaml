@@ -20,7 +20,7 @@ spec:
         class: ibmc-file-gold-gid
   license:
     accept: true
-    license: L-LFMR-BTD75V
+    license: L-SEWB-GH63KR
     use: CloudPakForIntegrationNonProduction
   replicas: 1
   switchServer:
