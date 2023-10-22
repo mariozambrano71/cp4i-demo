@@ -8,7 +8,7 @@ metadata:
     app.kubernetes.io/managed-by: ibm-licensing-operator
     app.kubernetes.io/name: ibm-licensing
 spec:
-  version: 1.20.7
+  version: 1.20.8
   apiSecretToken: ibm-licensing-token
   datasource: datacollector
   httpsEnable: true

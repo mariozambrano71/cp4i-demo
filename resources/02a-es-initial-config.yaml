@@ -167,43 +167,32 @@ spec:
   authorization:
     acls:
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Write
+          - Create
         resource:
           name: '*'
           patternType: literal
           type: topic
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Alter
         resource:
           name: __schema_
           patternType: prefix
           type: topic
       - host: '*'
-        operation: Write
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Create
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Alter
-        resource:
-          name: __schema_
-          patternType: prefix
-          type: topic
-      - host: '*'
-        operation: Read
+        operations:
+          - Read
         resource:
           name: '*'
           patternType: literal
           type: group
       - host: '*'
-        operation: Write
+        operations:
+          - Write
         resource:
           name: '*'
           patternType: literal
@@ -224,43 +213,32 @@ spec:
   authorization:
     acls:
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Write
+          - Create
         resource:
           name: '*'
           patternType: literal
           type: topic
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Alter
         resource:
           name: __schema_
           patternType: prefix
           type: topic
       - host: '*'
-        operation: Write
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Create
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Alter
-        resource:
-          name: __schema_
-          patternType: prefix
-          type: topic
-      - host: '*'
-        operation: Read
+        operations:
+          - Read
         resource:
           name: '*'
           patternType: literal
           type: group
       - host: '*'
-        operation: Write
+        operations:
+          - Write
         resource:
           name: '*'
           patternType: literal
@@ -281,43 +259,32 @@ spec:
   authorization:
     acls:
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Write
+          - Create
         resource:
           name: '*'
           patternType: literal
           type: topic
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Alter
         resource:
           name: __schema_
           patternType: prefix
           type: topic
       - host: '*'
-        operation: Write
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Create
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Alter
-        resource:
-          name: __schema_
-          patternType: prefix
-          type: topic
-      - host: '*'
-        operation: Read
+        operations:
+          - Read
         resource:
           name: '*'
           patternType: literal
           type: group
       - host: '*'
-        operation: Write
+        operations:
+          - Write
         resource:
           name: '*'
           patternType: literal
@@ -338,43 +305,32 @@ spec:
   authorization:
     acls:
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Write
+          - Create
         resource:
           name: '*'
           patternType: literal
           type: topic
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Alter
         resource:
           name: __schema_
           patternType: prefix
           type: topic
       - host: '*'
-        operation: Write
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Create
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Alter
-        resource:
-          name: __schema_
-          patternType: prefix
-          type: topic
-      - host: '*'
-        operation: Read
+        operations:
+          - Read
         resource:
           name: '*'
           patternType: literal
           type: group
       - host: '*'
-        operation: Write
+        operations:
+          - Write
         resource:
           name: '*'
           patternType: literal
@@ -395,43 +351,32 @@ spec:
   authorization:
     acls:
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Write
+          - Create
         resource:
           name: '*'
           patternType: literal
           type: topic
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Alter
         resource:
           name: __schema_
           patternType: prefix
           type: topic
       - host: '*'
-        operation: Write
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Create
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Alter
-        resource:
-          name: __schema_
-          patternType: prefix
-          type: topic
-      - host: '*'
-        operation: Read
+        operations:
+          - Read
         resource:
           name: '*'
           patternType: literal
           type: group
       - host: '*'
-        operation: Write
+        operations:
+          - Write
         resource:
           name: '*'
           patternType: literal
@@ -452,43 +397,32 @@ spec:
   authorization:
     acls:
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Write
+          - Create
         resource:
           name: '*'
           patternType: literal
           type: topic
       - host: '*'
-        operation: Read
+        operations:
+          - Read
+          - Alter
         resource:
           name: __schema_
           patternType: prefix
           type: topic
       - host: '*'
-        operation: Write
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Create
-        resource:
-          name: '*'
-          patternType: literal
-          type: topic
-      - host: '*'
-        operation: Alter
-        resource:
-          name: __schema_
-          patternType: prefix
-          type: topic
-      - host: '*'
-        operation: Read
+        operations:
+          - Read
         resource:
           name: '*'
           patternType: literal
           type: group
       - host: '*'
-        operation: Write
+        operations:
+          - Write
         resource:
           name: '*'
           patternType: literal

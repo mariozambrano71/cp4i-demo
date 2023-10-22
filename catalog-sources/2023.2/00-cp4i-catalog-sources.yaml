@@ -4,9 +4,9 @@ metadata:
   name: opencloud-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cp-common-services-1.19.7
+  displayName: ibm-cp-common-services-1.19.8
   publisher: IBM
-  image: icr.io/cpopen/ibm-common-service-catalog@sha256:836999068e8c0baf931657141717c35c795a6fbbf1af1d21751e1b9bada0a4e1
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:4fbb55f0dc16ef3d3046522498208181a4f03e4c4bd846222982bd57f7427d4b
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -122,9 +122,9 @@ metadata:
   name: appconnect-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-appconnect-10.0.0
+  displayName: ibm-appconnect-10.0.1
   publisher: IBM
-  image: icr.io/cpopen/appconnect-operator-catalog@sha256:f10f4e703b4a67c8017b99177a63acc16dacefd6779205c28bc5fa54e7970471
+  image: icr.io/cpopen/appconnect-operator-catalog@sha256:46fc3860789bdae779812a0de5fa0ca606cd9b1e2ab77d7d3c619eeabd090e72
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -164,9 +164,9 @@ metadata:
   name: ibm-eventendpointmanagement-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventendpointmanagement-11.0.5-linux-amd64
+  displayName: ibm-eventendpointmanagement-11.0.6-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:8fe68502a2c24bf8d05fa5c7b5c72d70f10db950b38d6b0f3a9319a479873c81
+  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:e2089a48f76967ee9f9488a1bd33156460ceeef9bbda45bbffa96e7766908977
   sourceType: grpc
   updateStrategy:
     registryPoll:
