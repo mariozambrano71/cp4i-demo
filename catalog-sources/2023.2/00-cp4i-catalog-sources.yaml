@@ -18,9 +18,9 @@ metadata:
   name: ibm-integration-platform-navigator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-platform-navigator-7.1.2
+  displayName: ibm-integration-platform-navigator-7.1.3
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:b57282b316d6d3cfc92ff5815821dcde218a6ef33aadffc12a87967407f2b631
+  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:f5cd23739f04ba1b25ae17a600142343d5a61e02d953964ddd8c3ef5fe816453
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -32,9 +32,9 @@ metadata:
   name: ibm-integration-asset-repository-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-asset-repository-1.5.13-linux-amd64
+  displayName: ibm-integration-asset-repository-1.5.14-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:4c99cec46d528315d4573185c4da51d02187102457a78ad41ea0c9334101288c
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:17a3b5931846aea1f88060b50e1ac6736d2ccd17745b1e65a49bb1ab9a33ed82
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -94,9 +94,9 @@ metadata:
   name: ibm-eventstreams-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventstreams-3.2.4
+  displayName: ibm-eventstreams-3.2.5
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:de360810410c54c2ed0796d30b8b998204043e86cce0d92ea5eb9efc2479ea2f
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:789d594fe2036e1bed78b71ab37b1c44bc817aa081a2f4bcfe2e1d5e28cfd46a
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -181,9 +181,9 @@ metadata:
   name: ibm-eventautomation-flink-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventautomation-flink-1.0.3-linux-amd64
+  displayName: ibm-eventautomation-flink-1.0.4-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:ad9a50509605cede744c77efd28b4ce2ef3e79b9974fcff3c16df73ea85124c6
+  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:3ffb5af7ab8b8512e21548e1dcfd83e8bafd477eb286ebab643cf6582ede5344
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -198,9 +198,9 @@ metadata:
   name: ibm-eventprocessing-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventprocessing-1.0.4-linux-amd64
+  displayName: ibm-eventprocessing-1.0.5-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:9ecd2f27c7c024d10c7114311e5fe466e2f7e37979873fa250d3cc5461bf74b3
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:d5aa5e203c101fe148b9944e7978507d65a1f8b09fe6c4bab41e4d6ea063f63c
   sourceType: grpc
   updateStrategy:
     registryPoll:

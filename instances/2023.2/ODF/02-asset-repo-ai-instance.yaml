@@ -16,4 +16,4 @@ spec:
       class: ocs-storagecluster-ceph-rbd
     couchVolume:
       class: ocs-storagecluster-ceph-rbd
-  version: 2022.2.1-13
+  version: 2022.2.1-14
