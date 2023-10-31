@@ -5,7 +5,7 @@
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$EP_ADMIN_PWD" ]; then echo "EEM_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$EP_ADMIN_PWD" ]; then echo "EP_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
 echo "OCP_TYPE is set to" $OCP_TYPE
 echo "EP_ADMIN_PWD is set to" $EP_ADMIN_PWD

@@ -1,0 +1,22 @@
+#!/bin/sh
+# This script requires the oc command being installed in your environment
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+if [ -z "$EEM_ADMIN_PWD" ]; then echo "EEM_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$EP_ADMIN_PWD" ]; then echo "EP_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
+ES_URL=$(oc get eventstreams es-demo -n tools -o jsonpath={.status.adminUiUrl})
+ES_USER_ID=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n tools -o jsonpath={.data.admin_username} | base64 -d)
+ES_USER_PWD=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n tools -o jsonpath={.data.admin_password} | base64 -d)
+EEM_URL=$(oc get eventendpointmanagement eem-mgr-demo -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
+EP_URL=$(oc get eventprocessing ep-demo -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
+echo "Event Streams..."
+echo "   UI URL:" $ES_URL
+echo "   Admin user:" $ES_USER_ID
+echo "   Admin password:" $ES_USER_PWD
+echo "Event EndPoint Management..."
+echo "   UI URL:" $EEM_URL
+echo "   Admin user: eem-admin"
+echo "   Admin password:" $EEM_ADMIN_PWD
+echo "Event Processing..."
+echo "   UI URL:" $EP_URL
+echo "   Admin user: ep-admin"
+echo "   Admin password:" $EP_ADMIN_PWD
