@@ -8,6 +8,7 @@ ES_USER_ID=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n too
 ES_USER_PWD=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n tools -o jsonpath={.data.admin_password} | base64 -d)
 EEM_URL=$(oc get eventendpointmanagement eem-mgr-demo -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
 EP_URL=$(oc get eventprocessing ep-demo -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
+JDBC_URI=$(oc get secret pgsqldemo-pguser-demouser -n tools -o jsonpath='{.data.jdbc\-uri}' | base64 -d)
 echo "Event Streams..."
 echo "   UI URL:" $ES_URL
 echo "   Admin user:" $ES_USER_ID
@@ -20,3 +21,5 @@ echo "Event Processing..."
 echo "   UI URL:" $EP_URL
 echo "   Admin user: ep-admin"
 echo "   Admin password:" $EP_ADMIN_PWD
+echo "PostgreSQL Database..."
+echo "   JDBC URI:" $JDBC_URI
