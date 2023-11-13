@@ -7,7 +7,7 @@ spec:
   displayMode: IntegrationRuntimes
   license:
     accept: true
-    license: L-SEWB-GH63KR
+    license: L-UTKS-P46KK2
     use: CloudPakForIntegrationNonProduction
   pod:
     containers:

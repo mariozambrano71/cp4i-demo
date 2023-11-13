@@ -811,12 +811,13 @@ In addition to the Integration Servers needed for the demonstration I have inclu
 oc apply -f instances/${CP4I_VER}/common/16-ace-is-esapi-scram-instance.yaml
 oc apply -f resources/08-ace-mount-volume-demo.yaml
 oc apply -f instances/${CP4I_VER}/common/17-ace-is-mqivt-instance.yaml
-oc apply -f instances/${CP4I_VER}/common/18-ace-is-aceivt-instance.yaml
+oc apply -f instances/${CP4I_VER}/common/18a-ace-is-aceivt-instance-fry.yaml
+oc apply -f instances/${CP4I_VER}/common/18b-ace-is-aceivt-instance-bake.yaml
 ```
 
-The last one in particular can be used to explain two concepts:
+The last two in particular can be used to explain two concepts:
 
-1. `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but this instance uses *Bake* to build the custom image using a specific ACEcc version. You can check the `DockerFile` in the *extras* folder to understand how I built the image. Note in this case I'm using [Quay](https://quay.io/) as the external image repository.
+1. `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but the last instance uses *Bake* to build the custom image using a specific ACEcc version. You can check the `DockerFile` in the *extras* folder to understand how I built the image. Note in this case I'm using [Quay](https://quay.io/) as the external image repository.
 
 2. The `Horizontal Pod Autoscaling` functionality in ACE, since it deploys two replicas as part of the initial deployment, and you can complement it with the following command that will enable HPA. If this topic is not relevant for your demo you can skip it.
 

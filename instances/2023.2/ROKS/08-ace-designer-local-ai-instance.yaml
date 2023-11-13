@@ -20,7 +20,7 @@ spec:
         class: ibmc-file-gold-gid
   license:
     accept: true
-    license: L-SEWB-GH63KR
+    license: L-UTKS-P46KK2
     use: CloudPakForIntegrationNonProduction
   replicas: 1
   switchServer:

@@ -8,7 +8,7 @@ spec:
     toolkitFlow: true
   license:
     accept: true
-    license: L-LFMR-BTD75V
+    license: L-UTKS-P46KK2
     use: CloudPakForIntegrationNonProduction
   template:
     spec:
