@@ -444,7 +444,7 @@ Once the APIC instance is up and running regardless of the CP4I version you are 
 
 ```
 scripts/07f-apic-initial-config.sh
-scripts/07g-apic-new-porg.sh
+scripts/07g-apic-new-porg-cs.sh
 ```
 
 Now that APIC is up and running, if you are running CP4I v2023.2 and what to show `Event Endpoint Management` (aka EEM) you can install it using the following scripts with the associated environment variables, otherwise you can skip to the next section. 
@@ -587,7 +587,7 @@ Once the ConfigMap has been created you can deploy the Queue Manager instance wi
 scripts/10b-qmgr-inst-deploy.sh
 ```
 
-Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally, the instance uses Native HA to show this functionality during the demonstration. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
+Note the yaml file shows how to use annotations to let License Service know this is a Queue Manager that is used by ACE and therefore it won't consume VPCs. Additionally the deployment enables tracing, but since we are using the same namespace there is no need to register again with Operations Dashboard. You only need to register once per namespace.
 
 To manually check the progress of the deployment you can use the following command:
 
@@ -627,6 +627,14 @@ And you will get a response like this:
 NAME            CLUSTER               CONNECTOR CLASS                                                         MAX TASKS   READY
 mq-sink         jgr-connect-cluster   com.ibm.eventstreams.connect.mqsink.MQSinkConnector                     1           True
 mq-source       jgr-connect-cluster   com.ibm.eventstreams.connect.mqsource.MQSourceConnector
+```
+
+If you want to include the Native HA functionality alongside with Uniform Cluster as part of your MQ demonstration, you can use the following commands:
+
+```
+oc apply -f resources/03d-qmgr-uniform-cluster-config.yaml
+oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/12a-qmgr-uniform-cluster-qm1.yaml
+oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/12b-qmgr-uniform-cluster-qm2.yaml
 ```
 
 We can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.

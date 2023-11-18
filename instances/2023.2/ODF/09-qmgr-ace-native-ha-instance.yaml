@@ -32,7 +32,7 @@ spec:
         type: persistent-claim
       defaultClass: ocs-storagecluster-ceph-rbd
     availability:
-      type: NativeHA
+      type: SingleInstance
     mqsc:
       - configMap:
           name: mq-demo-mqsc
