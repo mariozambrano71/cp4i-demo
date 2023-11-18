@@ -19,12 +19,12 @@ APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
 APIC_USER_REGISTRY='common-services'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
-PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
+APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
 #################
 # LOGIN TO APIC #
 #################
 echo "Login to APIC with CMC Admin User..."
-apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $PWD
+apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
 ###########################
 # CREATE NEW PROVIDER ORG #
 ###########################

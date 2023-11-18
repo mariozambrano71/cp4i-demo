@@ -447,6 +447,18 @@ scripts/07f-apic-initial-config.sh
 scripts/07g-apic-new-porg-cs.sh
 ```
 
+If you want to demonstrate the Assembly functionality you need to create a separate Provider Organization for your own user and a secret, to do so execute the following scripts with the corresponding variables:
+
+```
+export USER_NAME=<your-user-name>
+export USER_EMAIL=<your-email-address>
+export USER_FNAME=<your-first-name>
+export USER_LNAME=<your-last-name>
+export USER_PWD=<your-personal-password>
+scripts/07h-apic-new-porg-lur.sh
+scripts/07i-apic-secret-cp4i.sh
+```
+
 Now that APIC is up and running, if you are running CP4I v2023.2 and what to show `Event Endpoint Management` (aka EEM) you can install it using the following scripts with the associated environment variables, otherwise you can skip to the next section. 
 
 ```
