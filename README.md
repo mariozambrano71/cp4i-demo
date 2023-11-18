@@ -825,17 +825,14 @@ jgr-mqfwd-event        12.0.7.0-r2       Ready    1          1                  
 
 To complete the demonstration from the API Management angle you will need to create the corresponding subscriptions from the Developer Portal to the plans associated with the products we published in previous steps. But for an initial test you can use API Manager and make the API online we published in Drafts and execute it from the Explorer perspective.
 
-In addition to the Integration Servers needed for the demonstration I have included 3 more that can be used to show some specific capabilities, that even though are not part of the demo can be useful for small conversations. To enable those extra micro-integrations execute the following commands:
+In addition to the Integration Servers needed for the demonstration I have included 4 more that can be used to show some specific capabilities, that even though are not part of the demo can be useful for small conversations and I'm also leveraging the new Assembly functionality to deploy all of them together. To enable those extra micro-integrations execute the following commands:
 
 ```
-oc apply -f instances/${CP4I_VER}/common/16-ace-is-esapi-scram-instance.yaml
 oc apply -f resources/08-ace-mount-volume-demo.yaml
-oc apply -f instances/${CP4I_VER}/common/17-ace-is-mqivt-instance.yaml
-oc apply -f instances/${CP4I_VER}/common/18a-ace-is-aceivt-instance-fry.yaml
-oc apply -f instances/${CP4I_VER}/common/18b-ace-is-aceivt-instance-bake.yaml
+oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/01-cp4i-ia-extra-ace-irs.yaml
 ```
 
-The last two in particular can be used to explain two concepts:
+The two **ace-ivt** instances can be used to explain the following two concepts:
 
 1. `Bake` vs `Fry` deployment strategy in ACE. So far we have used the *Fry* approach, but the last instance uses *Bake* to build the custom image using a specific ACEcc version. You can check the `DockerFile` in the *extras* folder to understand how I built the image. Note in this case I'm using [Quay](https://quay.io/) as the external image repository.
 

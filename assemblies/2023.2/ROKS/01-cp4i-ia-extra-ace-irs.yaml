@@ -1,0 +1,58 @@
+apiVersion: integration.ibm.com/v1beta1
+kind: IntegrationAssembly
+metadata:
+  name: jgr-cp4i-ia-extra-ace-irs
+  namespace: tools
+spec:
+  license:
+    accept: true
+    license: L-YBXJ-ADJNSM
+    use: CloudPakForIntegrationNonProduction
+  version: 2023.2.1
+  storage:
+    readWriteOnce:
+      class: ibmc-block-gold
+  managedIntegrations:
+    list:
+      - kind: IntegrationRuntime
+        metadata:
+          name: jgr-esapi-scram
+        spec:
+          barURL:
+            - >-
+              https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-esapi-scram.bar
+          configurations:
+            - github-barauth
+            - ace-es-demo-scram-policy
+            - ace-es-demo-scram-secid
+            - es-cert.jks
+      - kind: IntegrationRuntime
+        metadata:
+          name: jgr-ace-mq-ivt
+        spec:
+          barURL:
+            - >-
+              https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-mqivt.bar
+          configurations:
+            - github-barauth
+            - ace-qmgr-demo-policy
+      - kind: IntegrationRuntime
+        metadata:
+          name: jgr-ace-ivt-fry
+        spec:
+          barURL:
+            - >-
+              https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-aceivt.bar
+          configurations:
+            - github-barauth
+      - kind: IntegrationRuntime
+        metadata:
+          name: jgr-ace-ivt-bake
+        spec:
+          flowType:
+            toolkitFlow: true
+          template:
+            spec:
+              containers:
+                - name: runtime
+                  image:  quay.io/jgomezr/ace-12.0.8.0-r3-jgrcp4i-aceivt:1.0.0

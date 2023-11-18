@@ -14,4 +14,4 @@ spec:
   share:
     apim:
       credentialsSecret: apim-credentials
-      providerOrg: jgr-test-org
+      providerOrg: user-demo-org
