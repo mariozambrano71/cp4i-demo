@@ -1,0 +1,15 @@
+apiVersion: apiconnect.ibm.com/v1beta1
+kind: API
+metadata:
+  name: my-ir-api
+  namespace: tools
+spec:
+  definition:
+    integrationRuntime: 
+      name: jgr-esapi-scram
+    security:
+      type: ClientID
+  share:
+    apim:
+      credentialsSecret: apim-credentials
+      providerOrg: user-demo-org
