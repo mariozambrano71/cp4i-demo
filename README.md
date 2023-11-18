@@ -547,6 +547,12 @@ oc apply -f resources/12b-pgsql-config.yaml
 oc apply -f resources/12c-pgsql-db.yaml
 ```
 
+You can use the following script to get the URLs needed to demo Event Automation:
+
+```
+scripts/20c-ea-access-info.sh
+```
+
 Technically speaking we only need App Connect Integration Servers to run the demonstration, but to provide a complete user experience we will also deploy the Dashboard and the Designer Authoring tool alongside with a Switch Server to talk about the `callable flow` functionality as part of the **Services** layer. You can use the following scripts:
 
 ```
