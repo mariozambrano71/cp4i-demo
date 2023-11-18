@@ -547,7 +547,7 @@ oc apply -f resources/12b-pgsql-config.yaml
 oc apply -f resources/12c-pgsql-db.yaml
 ```
 
-You can use the following script to get the URLs needed to demo Event Automation:
+Once all the resources involved with Event Automation are up and running you can use the following script to get the corresponding URLs to access the different components: 
 
 ```
 scripts/20c-ea-access-info.sh
