@@ -18,6 +18,8 @@ spec:
         metadata:
           name: jgr-esapi-scram
         spec:
+          routes:
+            disabled: false
           barURL:
             - >-
               https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-esapi-scram.bar
@@ -30,6 +32,8 @@ spec:
         metadata:
           name: jgr-ace-mq-ivt
         spec:
+          routes:
+            disabled: false
           barURL:
             - >-
               https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-mqivt.bar
@@ -40,6 +44,8 @@ spec:
         metadata:
           name: jgr-ace-ivt-fry
         spec:
+          routes:
+            disabled: false
           barURL:
             - >-
               https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-aceivt.bar
@@ -49,6 +55,8 @@ spec:
         metadata:
           name: jgr-ace-ivt-bake
         spec:
+          routes:
+            disabled: false
           flowType:
             toolkitFlow: true
           template:

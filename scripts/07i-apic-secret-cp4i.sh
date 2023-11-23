@@ -8,7 +8,10 @@ APIC_NAMESPACE='tools'
 #################
 # CREATE SECRET #
 #################
-APIC_BASE_URL=$(oc get ManagementCluster "${APIC_INST_NAME}-mgmt" -o jsonpath='{.status.endpoints[?(@.name=="platformApi")].uri}')
+APIC_FULL_BASE_URL=$(oc get ManagementCluster "${APIC_INST_NAME}-mgmt" -n ${APIC_NAMESPACE} -o jsonpath='{.status.endpoints[?(@.name=="platformApi")].uri}')
+APIC_BASE_URL=$(echo ${APIC_FULL_BASE_URL%/*})
+echo "APIC BASE URL: " $APIC_BASE_URL 
+exit
 APIC_SECRET_NAME=$(oc get ManagementCluster "${APIC_INST_NAME}-mgmt" -o jsonpath='{.status.endpoints[?(@.name=="platformApi")].secretName}')
 oc extract secret/${APIC_SECRET_NAME} -n ${APIC_NAMESPACE} --keys=ca.crt
 APIC_TRUSTED_CERT=`awk '{print "    "$0}' ca.crt`
