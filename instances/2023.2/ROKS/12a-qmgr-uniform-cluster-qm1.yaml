@@ -4,7 +4,7 @@ metadata:
   annotations:
     com.ibm.mq/write-defaults-spec: 'false'
   name: uniform-cluster-qm1
-  namespace: tools
+  namespace: cp4i
 spec:
   license:
     accept: true
