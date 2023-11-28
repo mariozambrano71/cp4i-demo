@@ -5,8 +5,9 @@ echo "Preconfiguring Queue Manager..."
 ##################################
 echo "Creating Certifcate..."
 openssl req -config resources/03a-qmgr-tls.conf -newkey rsa -keyout artifacts/qmgr-server-tls.key -x509 -days 365 -out artifacts/qmgr-server-tls.crt
-echo "Creating Secret..."
+echo "Creating Secrets..."
 oc create secret tls mq-demo-tls-secret -n tools --key="artifacts/qmgr-server-tls.key" --cert="artifacts/qmgr-server-tls.crt"
+oc create secret tls mq-demo-tls-secret -n cp4i --key="artifacts/qmgr-server-tls.key" --cert="artifacts/qmgr-server-tls.crt"
 echo "Creating Route..."
 oc create -f resources/03b-qmgr-tls-route.yaml
 ####################################################################
