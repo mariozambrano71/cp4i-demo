@@ -43,5 +43,5 @@ metadata:
   namespace: cp4i
 data:
   qm2-config.mqsc: |-
-    alter chl(DEMOCLUSTER_QM1) chltype(CLUSSDR) conname('uniform-cluster-qm1-ibm-mq.tools.svc(1414)')
-    alter chl(DEMOCLUSTER_QM2) chltype(CLUSRCVR) conname('uniform-cluster-qm2-ibm-mq.tools.svc(1414)')
+    alter chl(DEMOCLUSTER_QM1) chltype(CLUSSDR) conname('uniform-cluster-qm1-ibm-mq.cp4i.svc(1414)')
+    alter chl(DEMOCLUSTER_QM2) chltype(CLUSRCVR) conname('uniform-cluster-qm2-ibm-mq.cp4i.svc(1414)')
