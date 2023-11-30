@@ -24,7 +24,10 @@ data:
     define QL(APPQ1) cluster(DEMOCLUSTER) defbind(notfixed) clwluseq(any) maxdepth(99999999) replace
     define QL(APPQ2) cluster(DEMOCLUSTER) defbind(notfixed) clwluseq(any) maxdepth(99999999) replace
     define channel(DEF.SVRCONN) chltype(SVRCONN) trptype(TCP) sslcauth(OPTIONAL) sslciph('ANY_TLS12_OR_HIGHER') replace
-    set chlauth(DEF.SVRCONN) type(BLOCKUSER) userlist('nobody') action(ADD)    
+    set chlauth(DEF.SVRCONN) type(BLOCKUSER) userlist('nobody') action(ADD)
+    DEFINE CHANNEL('IBM.APP.SVRCONN') CHLTYPE(SVRCONN) SSLCIPH(ANY) SSLCAUTH(OPTIONAL) SHARECNV(1)
+    ALTER QMGR CHLAUTH (DISABLED)
+    REFRESH SECURITY TYPE(CONNAUTH)    
 ---
 kind: ConfigMap
 apiVersion: v1
