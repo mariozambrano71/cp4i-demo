@@ -1,0 +1,34 @@
+#!/bin/sh
+# This script requires the oc command being installed in your environment
+# And before running the script you need to set an environment variable call "EEM_TOKEN" with the corresponding token, i.e. using this command: "export EEM_TOKEN=my-eem-token"
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+echo "Event Endpoint Manager Configuration"
+###################
+# INPUT VARIABLES #
+###################
+EEM_INST_NAME='eem-mgr-demo'
+EEM_NAMESPACE='tools'
+ES_INST_NAME='es-demo'
+ES_NAMESPACE='tools'
+##########################
+# PREPARE CONFIG CONTENT #
+##########################
+EEM_API=$(oc get route -n $EEM_NAMESPACE ${EEM_INST_NAME}-ibm-eem-manager -ojsonpath='https://{.spec.host}')
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+ES_CERTIFICATE=$(oc get eventstreams $ES_INST_NAME -n $ES_NAMESPACE -o jsonpath='{.status.kafkaListeners[?(@.name=="external")].certificates[0]}')
+ES_CERTIFICATE=${ES_CERTIFICATE//$'\n'/\\\\n}
+ES_PASSWORD=$(oc get secret eem-user -n $ES_NAMESPACE -ojsonpath='{.data.password}' | base64 -d)
+( echo "cat <<EOF" ; cat templates/template-eem-es-cluster.json ;) | \
+    ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+    ES_CERTIFICATE=${ES_CERTIFICATE} \
+    ES_PASSWORD=${ES_PASSWORD} \
+    sh > eem-es-cluster.json
+curl -X POST -s -k \
+     --dump-header eem-api-header \
+     -H 'Accept: application/json' \
+     -H 'Content-Type: application/json' \
+     -H "Authorization: Bearer $EEM_TOKEN" \
+     --data @eem-es-cluster.json \
+     --output /dev/null \
+     --write-out '%{response_code}' \
+     $EEM_API/eem/clusters
