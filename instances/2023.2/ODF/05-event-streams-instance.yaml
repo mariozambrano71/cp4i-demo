@@ -33,6 +33,12 @@ spec:
         default.replication.factor: 3
         min.insync.replicas: 2
       listeners:
+        - name: authsslsvc
+          port: 9095
+          type: internal
+          tls: true          
+          authentication:
+            type: scram-sha-512
         - name: external
           port: 9094
           type: route
