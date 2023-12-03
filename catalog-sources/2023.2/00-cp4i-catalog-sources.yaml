@@ -4,9 +4,9 @@ metadata:
   name: opencloud-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cp-common-services-1.19.9
+  displayName: ibm-cp-common-services-1.19.10
   publisher: IBM
-  image: icr.io/cpopen/ibm-common-service-catalog@sha256:5a6f8fef6355356a57586912f4483b0167d3ed7d51c0d3258dbb0b493748be05
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:578009eaed54bfe7bbf65f8bdc989a1f6b7760d5b20833a03d3f970cf45a18df
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -108,9 +108,9 @@ metadata:
   name: ibmmq-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-mq-2.4.4
+  displayName: ibm-mq-2.4.5
   publisher: IBM
-  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:c4238cc5279da44cdd71cb32119fe58ca9e06d1cc09fdbf192efcdda564f26bb
+  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:29c76de52db2cf5c8d51b408bf10802e9927134b6685a41c327bc1a506b1cbdc
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -122,9 +122,9 @@ metadata:
   name: appconnect-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-appconnect-10.1.0
+  displayName: ibm-appconnect-10.1.1
   publisher: IBM
-  image: icr.io/cpopen/appconnect-operator-catalog@sha256:7acca76c30f6b983a77066e7b43bb52efcdf2780a98d382bd662772e3e9ed68b
+  image: icr.io/cpopen/appconnect-operator-catalog@sha256:32c55c5d2871352832d857d52ef8fe5586a55834ebc8bd9bb238e1e3a10ae398
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -136,9 +136,9 @@ metadata:
   name: ibm-cloud-databases-redis-operator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cloud-databases-redis-1.6.10
+  displayName: ibm-cloud-databases-redis-1.6.11
   publisher: IBM
-  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:61da710855acdf4fdce11006da7d5a28c703160ac03712238db08e2ea9c09a23
+  image: icr.io/cpopen/ibm-cloud-databases-redis-catalog@sha256:dbdafdc70600a84099bd11df76b7a6728cbada513a1e06fefbc08f38406e3636
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -150,9 +150,9 @@ metadata:
   name: aspera-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-aspera-hsts-operator-1.5.11
+  displayName: ibm-aspera-hsts-operator-1.5.12
   publisher: IBM
-  image: icr.io/cpopen/aspera-hsts-catalog@sha256:1d2b5a09495d209563bd34ae1930c1633a7ea6ce17162106c5aff0ab9448694a
+  image: icr.io/cpopen/aspera-hsts-catalog@sha256:536446293eea0a8804abaec6ec290a7f448bbdf95de44f38d8c36aacf7c0b143
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -164,9 +164,9 @@ metadata:
   name: ibm-eventendpointmanagement-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventendpointmanagement-11.0.6-linux-amd64
+  displayName: ibm-eventendpointmanagement-11.1.0-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:e2089a48f76967ee9f9488a1bd33156460ceeef9bbda45bbffa96e7766908977
+  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:d3d0a4364cd3b9efc247bb0fe1af19f43dc0b16b62682b50e48e67085baab8ba
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -181,9 +181,9 @@ metadata:
   name: ibm-eventautomation-flink-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventautomation-flink-1.0.4-linux-amd64
+  displayName: ibm-eventautomation-flink-1.1.0-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:3ffb5af7ab8b8512e21548e1dcfd83e8bafd477eb286ebab643cf6582ede5344
+  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:b4a59bbe2ae82b1326ab25c8cf86520042bf8ba1c4d9b5439bd5f24b43e4ee0f
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -198,9 +198,9 @@ metadata:
   name: ibm-eventprocessing-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventprocessing-1.0.5-linux-amd64
+  displayName: ibm-eventprocessing-1.1.0-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:d5aa5e203c101fe148b9944e7978507d65a1f8b09fe6c4bab41e4d6ea063f63c
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:239848b658f1ac3d09b6a494680eca606139129eaba829ba10e4375878f5b77c
   sourceType: grpc
   updateStrategy:
     registryPoll:
