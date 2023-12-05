@@ -45,7 +45,7 @@ spec:
             - name: MQSNOAUT
               value: 'yes'
           name: qmgr
-  version: 9.3.3.2-r1
+  version: 9.3.3.2-r2
   web:
     enabled: true
   telemetry:

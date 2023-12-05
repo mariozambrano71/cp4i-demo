@@ -6,9 +6,9 @@ metadata:
 spec:
   license:
     accept: true
-    license: L-HRZF-DWHH7A
+    license: L-VTPK-22YZPK
     metric: VIRTUAL_PROCESSOR_CORE
-    use: EventAutomationNonProduction
+    use: CloudPakForIntegrationNonProduction
   managerEndpoint: "https://${EEM_GATEWAY_ROUTE}"
   gatewayGroupName: egw-group
   gatewayID: egw-1

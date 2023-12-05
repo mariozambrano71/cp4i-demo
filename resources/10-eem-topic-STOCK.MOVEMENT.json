@@ -1,5 +1,5 @@
 {
-    "id": "demo-event-streams-stockmovement",
+    "id": "es-demo-stockmovement",
     "type": "kafka",
     "alias": "STOCK.MOVEMENT",
     "contact": "andre@loosehangers.com",
@@ -13,8 +13,8 @@
     ],
     "hidden": false,
     "allowSubscriptions": true,
-    "clusterId": "demo-event-streams",
-    "gatewayGroups": [ "gateway-group" ],
+    "clusterId": "es-demo",
+    "gatewayGroups": [ "egw-group" ],
     "topic": {
         "name": "STOCK.MOVEMENT"
     }

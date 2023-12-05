@@ -1,5 +1,5 @@
 {
-    "id": "demo-event-streams-customers",
+    "id": "es-demo-customers",
     "type": "kafka",
     "alias": "CUSTOMERS.NEW",
     "contact": "kevin@loosehangers.com",
@@ -13,8 +13,8 @@
     ],
     "hidden": false,
     "allowSubscriptions": true,
-    "clusterId": "demo-event-streams",
-    "gatewayGroups": [ "gateway-group" ],
+    "clusterId": "es-demo",
+    "gatewayGroups": [ "egw-group" ],
     "topic": {
         "name": "CUSTOMERS.NEW"
     }

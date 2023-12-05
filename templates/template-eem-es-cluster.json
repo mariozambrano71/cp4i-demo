@@ -1,10 +1,10 @@
 {
     "id": "es-demo",
-    "name": "Event Streams",
+    "name": "es-demo",
     "bootstrapServers": [
         {
             "host": "${ES_BOOTSTRAP_SERVER}",
-            "port": 443,
+            "port": 9095,
             "ssl": true,
             "certificates": [
                 {
