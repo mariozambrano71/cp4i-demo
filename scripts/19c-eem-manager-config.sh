@@ -16,15 +16,16 @@ ES_NAMESPACE='tools'
 EEM_API=$(oc get route -n $EEM_NAMESPACE ${EEM_INST_NAME}-ibm-eem-admin -ojsonpath='https://{.spec.host}')
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="authsslsvc" {print $2}')
 ES_BOOTSTRAP_SERVER=$(echo ${ES_BOOTSTRAP_SERVER%:*})
-ES_CERTIFICATE=$(oc get eventstreams $ES_INST_NAME -n $ES_NAMESPACE -o jsonpath='{.status.kafkaListeners[?(@.name=="authsslsvc")].certificates[0]}')
-ES_CERTIFICATE=${ES_CERTIFICATE//$'\n'/\\\\n}
+#ES_CERTIFICATE=$(oc get eventstreams $ES_INST_NAME -n $ES_NAMESPACE -o jsonpath='{.status.kafkaListeners[?(@.name=="authsslsvc")].certificates[0]}')
+#ES_CERTIFICATE=${ES_CERTIFICATE//$'\n'/\\\\n}
+oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
+ES_CERTIFICATE=$(awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' ca.crt)
 ES_PASSWORD=$(oc get secret eem-user -n $ES_NAMESPACE -ojsonpath='{.data.password}' | base64 -d)
 ( echo "cat <<EOF" ; cat templates/template-eem-es-cluster.json ;) | \
     ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
     ES_CERTIFICATE=${ES_CERTIFICATE} \
     ES_PASSWORD=${ES_PASSWORD} \
     sh > eem-es-cluster.json
-exit
 curl -X POST -s -k \
      --dump-header eem-api-header \
      -H 'Accept: application/json' \
@@ -48,6 +49,7 @@ do
          $EEM_API/eem/catalogs/default/entries
 done
 echo "Cleaning up temp files..."
+rm -f ca.crt
 rm -f eem-api-header
 rm -f eem-es-cluster.json
 echo "Event Endpoint Manager has been configured."
