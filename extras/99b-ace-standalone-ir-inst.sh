@@ -4,4 +4,4 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "2023.2" ]; then echo "This script is for CP4I v2023.2"; exit 1; fi;
-oc apply -f instances/${CP4I_VER}/common/18c-ace-is-aceivt-instance-bake.yaml
+oc apply -f instances/${CP4I_VER}/common/19b-ace-is-aceivt-instance-bake.yaml

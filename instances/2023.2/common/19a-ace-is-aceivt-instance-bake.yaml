@@ -1,15 +1,15 @@
 apiVersion: appconnect.ibm.com/v1beta1
 kind: IntegrationRuntime
 metadata:
-  name: jgr-ace-ivt-bake
-  namespace: cp4i
+  name: jgr-ace-bake-cp4i
+  namespace: tools
 spec:
   flowType:
     toolkitFlow: true
   license:
     accept: true
     license: L-SEWB-GH63KR
-    use: AppConnectEnterpriseNonProductionFREE
+    use: CloudPakForIntegrationNonProduction
   template:
     spec:
       containers:
@@ -22,5 +22,5 @@ spec:
             requests:
               cpu: 500m
               memory: 512Mi     
-  replicas: 1
+  replicas: 2
   version: 12.0.9.0-r3

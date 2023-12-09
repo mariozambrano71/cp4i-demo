@@ -4,7 +4,7 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 ######################
 # SET APIC VARIABLES #
 ######################
-ACE_INST_NAME='jgr-ace-ivt-bake'
+ACE_INST_NAME='jgr-ace-bake-ace'
 ACE_NAMESPACE='cp4i'
 TARGET_URL=$(oc get IntegrationRuntime $ACE_INST_NAME -n $ACE_NAMESPACE -o jsonpath='{.status.endpoints[0].uri}')'/jgraceivt/v1/hello'
 echo "Invoking Integration Runtime endpoint:"
