@@ -654,8 +654,8 @@ If you want to include the Native HA functionality alongside with Uniform Cluste
 
 ```
 oc apply -f resources/03d-qmgr-uniform-cluster-config.yaml
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/12a-qmgr-uniform-cluster-qm1.yaml
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/12b-qmgr-uniform-cluster-qm2.yaml
+oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/13a-qmgr-uniform-cluster-qm1.yaml
+oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/13b-qmgr-uniform-cluster-qm2.yaml
 ```
 
 We can proceed to work with the Integrations that we will use during the demonstration via Integration Servers. But first we need to start deploying the supporting Configurations.

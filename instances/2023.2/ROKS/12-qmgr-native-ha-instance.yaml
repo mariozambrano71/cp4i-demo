@@ -3,25 +3,15 @@ kind: QueueManager
 metadata:
   annotations:
     com.ibm.mq/write-defaults-spec: 'false'
-  name: qmgr-demo
+  name: qmgr-native-ha
   namespace: tools
 spec:
-  annotations:
-    productMetric: FREE
   license:
     accept: true
     license: L-YBXJ-ADJNSM
     use: NonProduction
-  pki:
-    keys:
-      - name: default
-        secret:
-          secretName: mq-demo-tls-secret
-          items: 
-          - tls.key
-          - tls.crt
   queueManager:
-    name: QMGRDEMO
+    name: QMGRNATIVEHA
     resources:
       limits:
         cpu: 500m
@@ -33,11 +23,6 @@ spec:
       defaultClass: ibmc-block-gold
     availability:
       type: NativeHA
-    mqsc:
-      - configMap:
-          name: mq-demo-mqsc
-          items:
-            - mq-demo-resources.mqsc
   template:
     pod:
       containers:
@@ -48,7 +33,3 @@ spec:
   version: 9.3.3.2-r2
   web:
     enabled: true
-  telemetry:
-    tracing:
-      instana:
-        enabled: true
