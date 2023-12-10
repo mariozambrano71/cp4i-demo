@@ -7,12 +7,11 @@ Help()
    # Display Help
    echo "Add description of the script functions here."
    echo
-   echo "Syntax: scriptTemplate [-g|h|v|V]"
+   echo "Syntax: scriptTemplate [-h|i|n]"
    echo "options:"
-   echo "g     Print the GPL license notification."
    echo "h     Print this Help."
-   echo "v     Verbose mode."
-   echo "V     Print software version and exit."
+   echo "i     Provide Instance name."
+   echo "n     Provide Namespace value."
    echo
 }
 
@@ -23,27 +22,32 @@ Help()
 ############################################################
 
 # Set variables
-Name="world"
+NAMESPACE="tools"
+INSTANCE="apim-demo"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
 # Get the options
-while getopts ":hn:" option; do
+while getopts ":h:i:n:" option; do
    case $option in
       h) # display Help
          Help
          exit;;
-      n) # Enter a name
-         Name=$OPTARG;;
+      i) # Update instance name
+         echo "instance..."
+         INSTANCE=$OPTARG;;
+      n) # Update namespace value
+         echo "namespace..."
+         NAMESPACE=$OPTARG;;
      \?) # Invalid option
          echo "Error: Invalid option"
          exit;;
    esac
 done
 
-
-echo "hello $Name!"
+echo "Namespace:" $NAMESPACE
+echo "Instance name:" $INSTANCE
 #case "$CP4I_VER" in
 #    "2023"*) 
 #        echo "Found it!"
