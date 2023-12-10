@@ -35,10 +35,8 @@ while getopts ":h:i:n:" option; do
          Help
          exit;;
       i) # Update instance name
-         echo "instance..."
          INSTANCE=$OPTARG;;
       n) # Update namespace value
-         echo "namespace..."
          NAMESPACE=$OPTARG;;
      \?) # Invalid option
          echo "Error: Invalid option"
