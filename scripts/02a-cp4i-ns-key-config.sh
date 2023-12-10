@@ -8,7 +8,7 @@ read -p "Press <Enter> to execute script..."
 USER_NAME="cp"
 # CP4I_NAMESPACES=(cp4i cp4i-ace cp4i-apic cp4i-aspera cp4i-assetrepo cp4i-dp cp4i-eventstreams cp4i-mq cp4i-tracing)
 # CP4I_NAMESPACES=(student1 student2 student3 student4 student5 student6 student7 student8 student9 student10 student11 student12 student13 student14 student15 student16 student17 student18 student19 student20) 
-CP4I_NAMESPACES=(tools cp4i)
+CP4I_NAMESPACES=(tools cp4i stepzen)
 for NS in "${CP4I_NAMESPACES[@]}"
 do
     oc new-project $NS
