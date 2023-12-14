@@ -1,0 +1,13 @@
+kind: SwitchServer
+apiVersion: appconnect.ibm.com/v1beta1
+metadata:
+  labels:
+    backup.appconnect.ibm.com/component: switchserver
+  name: ace-switch-server
+  namespace: tools
+spec:
+  license:
+    accept: true
+    license: L-UAZF-8ZYQDD
+    use: CloudPakForIntegrationProduction
+  version: '12.0'

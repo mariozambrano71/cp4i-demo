@@ -12,7 +12,8 @@ APIC_NAMESPACE='tools'
 APIC_ADMIN_USER='admin'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_ORG='admin'
-APIC_USER_REGISTRY='api-manager-lur'
+#APIC_USER_REGISTRY='api-manager-lur'
+APIC_USER_REGISTRY='integration-keycloak'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
 #################
@@ -26,4 +27,6 @@ apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p
 #################
 #apic keystores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-keystore
 #apic truststores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-truststore
-apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
+#apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
+#apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
+apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY
