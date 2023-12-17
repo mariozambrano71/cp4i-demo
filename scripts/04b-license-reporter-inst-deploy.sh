@@ -8,6 +8,12 @@ echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
 echo "Deploying License Reporter..."
 oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/00-license-reporter-instance.yaml
+if [ "$CP4I_VER" = "2023.4" ]
+then 
+    NUM_CONT_READY='2/2'
+else
+    NUM_CONT_READY='3/3'
+fi
 i=0
 while [ -z $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') ] && [ $i -lt 5 ]
 do
@@ -19,14 +25,14 @@ done
 if [ ! -z $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') ]
 then
     i=0
-    while [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') != "3/3" ] && [ $i -lt 10 ]
+    while [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') != "$NUM_CONT_READY" ] && [ $i -lt 10 ]
     do
         echo "Checking status... " $i
         echo "Sleeping for one minute..."
         sleep 60
         let "i++"
     done
-    if [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') = "3/3" ]
+    if [ $(oc get pods -n ibm-common-services | grep ibm-license-service-reporter-instance | awk '{print $2}') = "$NUM_CONT_READY" ]
     then
         oc get OperandConfig common-service -n ibm-common-services -o json > opconfig.json
         jq '.spec.services |= map(select(.name=="ibm-licensing-operator").spec.IBMLicenseServiceReporter = {})' \

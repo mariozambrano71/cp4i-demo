@@ -1,0 +1,12 @@
+apiVersion: operator.ibm.com/v1alpha1
+kind: IBMLicenseServiceReporter
+metadata:
+  name: instance
+  labels:
+    app.kubernetes.io/instance: ibm-licensing-operator
+    app.kubernetes.io/managed-by: ibm-licensing-operator
+    app.kubernetes.io/name: ibm-licensing
+  namespace: ibm-common-services
+spec:
+  version: 1.20.9
+  storageClass: ocs-storagecluster-ceph-rbd
