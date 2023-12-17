@@ -17,7 +17,18 @@ then
     ES_VERSION='11.1.6'
 else
     ES_VERSION='11.2.5'
-fi 
+fi
+case "$CP4I_VER" in
+    "2022.4")
+        ES_VERSION='11.1.6'
+        ;;
+    "2023.2")
+        ES_VERSION='11.2.5'
+        ;;
+    "2023.4")
+        ES_VERSION='11.3.0'
+        ;;
+esac 
 echo "Getting Bootstrap information..."
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
 echo "Updating template with Bootsrap info..."
