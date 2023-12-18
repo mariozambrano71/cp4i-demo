@@ -1,5 +1,4 @@
 {
-    "id": "es-demo",
     "name": "es-demo",
     "bootstrapServers": [
         {
