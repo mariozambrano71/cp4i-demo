@@ -4,9 +4,9 @@ metadata:
   name: ibm-eventendpointmanagement-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventendpointmanagement-11.1.0-linux-amd64
+  displayName: ibm-eventendpointmanagement-11.1.1-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:d3d0a4364cd3b9efc247bb0fe1af19f43dc0b16b62682b50e48e67085baab8ba
+  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:ea0fccc22503422d8b07dc0baf991c98d83596b29027749b2e3ebabb723bd355
   sourceType: grpc
   updateStrategy:
     registryPoll:
