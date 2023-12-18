@@ -6,7 +6,7 @@ metadata:
 spec:
   scaleTargetRef:
     kind: IntegrationRuntime
-    name: jgr-ace-ivt-bake
+    name: jgr-ace-bake-cp4i
     apiVersion: appconnect.ibm.com/v1beta1
   minReplicas: 2
   maxReplicas: 5

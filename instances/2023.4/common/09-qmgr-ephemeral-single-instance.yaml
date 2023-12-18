@@ -1,0 +1,32 @@
+kind: QueueManager
+apiVersion: mq.ibm.com/v1beta1
+metadata:
+  annotations:
+    com.ibm.mq/write-defaults-spec: 'false'
+  name: qmgr-test
+  namespace: cp4i
+spec:
+  license:
+    accept: true
+    license: L-YBXJ-ADJNSM
+    use: NonProduction
+  queueManager:
+    name: QMGRTEST
+    resources:
+      limits:
+        cpu: 500m
+      requests:
+        cpu: 500m
+    storage:
+      queueManager:
+        type: ephemeral
+  template:
+    pod:
+      containers:
+        - env:
+            - name: MQSNOAUT
+              value: 'yes'
+          name: qmgr
+  version: 9.3.3.2-r2
+  web:
+    enabled: false
