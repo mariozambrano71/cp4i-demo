@@ -1,21 +1,10 @@
 {
-    "id": "es-demo-sensorreadings",
-    "type": "kafka",
+    "eventSourceId": "<templated>",
     "alias": "SENSOR.READINGS",
-    "contact": "jenn@loosehangers.com",
+    "name": "SENSOR.READINGS",
     "description": "Readings from the logistics team's IoT network, capturing internal temperature and humidity data for areas where product is stored.\n\nNote that sensor events can take up to 5 minutes to reach the Kafka topic, so the sensortime value in the message payload should be treated as the canonical timestamp for the event.\n",
-    "tags": [
-        "operations",
-        "logistics"
-    ],
-    "sampleMessages": [
-        "{\n    \"sensortime\": \"Thu Jun 22 21:34:27 GMT 2023\",\n    \"sensorid\": \"DE-1-19\",\n    \"temperature\": 20.3,\n    \"humidity\": 48\n}"
-    ],
     "hidden": false,
     "allowSubscriptions": true,
-    "clusterId": "es-demo",
     "gatewayGroups": [ "egw-group" ],
-    "topic": {
-        "name": "SENSOR.READINGS"
-    }
+    "controls": []
 }

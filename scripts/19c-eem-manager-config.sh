@@ -1,7 +1,8 @@
 #!/bin/sh
-# This script requires the oc command being installed in your environment
+# This script requires the oc and jq commands to be installed in your environment
 # And before running the script you need to set an environment variable call "EEM_TOKEN" with the corresponding token, i.e. using this command: "export EEM_TOKEN=my-eem-token"
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
 echo "Event Endpoint Manager Configuration..."
 ###################
 # INPUT VARIABLES #
@@ -32,9 +33,10 @@ curl -X POST -s -k \
      -H 'Content-Type: application/json' \
      -H "Authorization: Bearer $EEM_TOKEN" \
      --data @eem-es-cluster.json \
-     --output /dev/null \
+     --output eem-response-data.json \
      --write-out '%{response_code}' \
      $EEM_API/eem/clusters
+clusterId=$(jq .id eem-response-data.json)
 topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.NEW" "SENSOR.READINGS" "STOCK.MOVEMENT")
 for topic in "${topics[@]}"
 do
@@ -43,13 +45,25 @@ do
          -H 'Accept: application/json' \
          -H 'Content-Type: application/json' \
          -H "Authorization: Bearer $EEM_TOKEN" \
-         --data @resources/10-eem-topic-$topic.json \
+         --data "$(cat resources/10-eem-eventsource-$topic.json | jq ".clusterId |= ${clusterId}")" \
+         --output eem-response-data.json \
+         --write-out '%{response_code}' \
+         $EEM_API/eem/eventsources
+    eventSourceId=$(jq .id eem-response-data.json)
+
+    curl -X POST -s -k \
+         --dump-header eem-api-header \
+         -H 'Accept: application/json' \
+         -H 'Content-Type: application/json' \
+         -H "Authorization: Bearer $EEM_TOKEN" \
+         --data "$(cat resources/10-eem-option-$topic.json | jq ".eventSourceId |= ${eventSourceId}")" \
          --output /dev/null \
          --write-out '%{response_code}' \
-         $EEM_API/eem/catalogs/default/entries
+         $EEM_API/eem/options
 done
 echo "Cleaning up temp files..."
 rm -f ca.crt
 rm -f eem-api-header
 rm -f eem-es-cluster.json
+rm -f eem-response-data.json
 echo "Event Endpoint Manager has been configured."
