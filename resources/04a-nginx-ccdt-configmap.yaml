@@ -12,7 +12,7 @@ data:
                         "clientConnection": {
                                 "connection": [
                                         {
-                                                "host": "uniform-cluster-qm1-ibm-mq.cp4i"
+                                                "host": "uniform-cluster-qm1-ibm-mq.cp4i",
                                                 "port": 1414
                                         }
                                 ],
@@ -78,6 +78,6 @@ data:
                                 "cipherSpecification": "ANY_TLS12_OR_HIGHER"
                         },
                         "type": "clientConnection"
-                },
+                }
         ]
     }
