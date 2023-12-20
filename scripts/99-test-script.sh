@@ -21,15 +21,18 @@ Help()
 ############################################################
 ############################################################
 
-# Set variables
+############################################################
+# Set default values for variables                         #
+############################################################
 NAMESPACE="tools"
 INSTANCE="apim-demo"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
+OPTSTRING=":i:n:h"
 # Get the options
-while getopts ":h:i:n:" option; do
+while getopts ${OPTSTRING} option; do
    case $option in
       h) # display Help
          Help
