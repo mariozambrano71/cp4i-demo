@@ -33,7 +33,7 @@ echo
 echo "APIC Portal info:"
 echo "APIC Portal instance name: portal-service"
 echo "APIC Portal management endpoint:" $APIC_PTL_MGMT_ENDPOINT
-echo "APIC Portal web endpoint:" $APIC_PTL_WEB_ENDPOINT
+echo "APIC Portal website endpoint:" $APIC_PTL_WEB_ENDPOINT
 echo
 echo "APIC Gateway info:"
 echo "APIC Gateway instance name: api-gateway-service"
