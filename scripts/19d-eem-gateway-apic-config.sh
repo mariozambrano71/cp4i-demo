@@ -64,7 +64,7 @@ DEFAULT_TLS_SERVER_PROFILE_URL=$(apic tls-server-profiles:list-all --server $API
 #echo "tls-server-profile-default url: " $DEFAULT_TLS_SERVER_PROFILE_URL
 # Get event-gateway service integration_url
 INTEGRATION_URL=$(apic integrations:get event-gateway --subcollection gateway-service --server $APIC_MGMT_SERVER --format json --fields url | awk '{print$3}')
-echo "integration url: " $INTEGRATION_URL
+#echo "integration url: " $INTEGRATION_URL
 ( echo "cat <<EOF" ; cat templates/template-eem-apic-event-gateway.json ;) | \
     EEM_MANAGER_APIC_HOST=${EEM_MANAGER_APIC_HOST} \
     EEM_GATEWAY_RT_HOST=${EEM_GATEWAY_RT_HOST} \
