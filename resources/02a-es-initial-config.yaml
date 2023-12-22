@@ -156,10 +156,11 @@ spec:
 apiVersion: eventstreams.ibm.com/v1beta2
 kind: KafkaUser
 metadata:
-  name: es-admin
   labels:
-    app.kubernetes.io/instance: my-kafka-cluster
-    eventstreams.ibm.com/cluster: my-kafka-cluster
+    app.kubernetes.io/instance: es-demo
+    eventstreams.ibm.com/cluster: es-demo
+  name: es-admin
+  namespace: tools
 spec:
   authentication:
     type: scram-sha-512
