@@ -21,12 +21,15 @@ ES_BOOTSTRAP_SERVER=$(echo ${ES_BOOTSTRAP_SERVER%:*})
 #ES_CERTIFICATE=${ES_CERTIFICATE//$'\n'/\\\\n}
 oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
 ES_CERTIFICATE=$(awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' ca.crt)
+#echo $ES_CERTIFICATE
+printf "%s\\n" "$ES_CERTIFICATE"
 ES_PASSWORD=$(oc get secret eem-user -n $ES_NAMESPACE -ojsonpath='{.data.password}' | base64 -d)
 ( echo "cat <<EOF" ; cat templates/template-eem-es-cluster.json ;) | \
     ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
     ES_CERTIFICATE=${ES_CERTIFICATE} \
     ES_PASSWORD=${ES_PASSWORD} \
     sh > eem-es-cluster.json
+exit
 curl -X POST -s -k \
      --dump-header eem-api-header \
      -H 'Accept: application/json' \
