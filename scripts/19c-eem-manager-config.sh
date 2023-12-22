@@ -1,8 +1,10 @@
 #!/bin/sh
 # This script requires the oc and jq commands to be installed in your environment
-# And before running the script you need to set an environment variable call "EEM_TOKEN" with the corresponding token, i.e. using this command: "export EEM_TOKEN=my-eem-token"
+# And before running the script you need to set an environment variable call "EEM_TOKEN" with the corresponding token, i.e. using this command:
+# "export EEM_TOKEN=my-eem-token"
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
+if [ -z "$EEM_TOKEN" ]; then echo "EEM_TOKEN not set, it must be provided on the command line."; exit 1; fi;
 echo "Event Endpoint Manager Configuration..."
 ###################
 # INPUT VARIABLES #
@@ -22,14 +24,13 @@ ES_BOOTSTRAP_SERVER=$(echo ${ES_BOOTSTRAP_SERVER%:*})
 oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
 ES_CERTIFICATE=$(awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' ca.crt)
 #echo $ES_CERTIFICATE
-printf "%s\\n" "$ES_CERTIFICATE"
+#printf "%s\\n" "$ES_CERTIFICATE"
 ES_PASSWORD=$(oc get secret eem-user -n $ES_NAMESPACE -ojsonpath='{.data.password}' | base64 -d)
 ( echo "cat <<EOF" ; cat templates/template-eem-es-cluster.json ;) | \
     ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
     ES_CERTIFICATE=${ES_CERTIFICATE} \
     ES_PASSWORD=${ES_PASSWORD} \
     sh > eem-es-cluster.json
-exit
 curl -X POST -s -k \
      --dump-header eem-api-header \
      -H 'Accept: application/json' \
