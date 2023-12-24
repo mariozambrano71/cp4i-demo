@@ -1,12 +1,17 @@
 apiVersion: operator.ibm.com/v1alpha1
 kind: IBMLicenseServiceReporter
 metadata:
-  name: instance
+  name: ibm-lsr-instance
+  namespace: ibm-licensing
   labels:
-    app.kubernetes.io/instance: ibm-licensing-operator
-    app.kubernetes.io/managed-by: ibm-licensing-operator
-    app.kubernetes.io/name: ibm-licensing
-  namespace: ibm-common-services
+    app.kubernetes.io/created-by: ibm-license-service-reporter-operator
+    app.kubernetes.io/instance: ibmlicenseservicereporter-instance
+    app.kubernetes.io/name: ibmlicenseservicereporter
+    app.kubernetes.io/part-of: ibm-license-service-reporter-operator
 spec:
-  version: 1.20.9
+  license:
+    accept: true
+  authentication:
+    useradmin:
+      enabled: true
   storageClass: ocs-storagecluster-ceph-rbd
