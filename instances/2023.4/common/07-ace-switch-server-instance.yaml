@@ -9,5 +9,5 @@ spec:
   license:
     accept: true
     license: L-UAZF-8ZYQDD
-    use: CloudPakForIntegrationProduction
+    use: CloudPakForIntegrationNonProduction
   version: '12.0'
