@@ -1,0 +1,24 @@
+type: 'configured_gateway_service'
+api_version: '2.0.0'
+name: '${GATEWAY_SERVICE_NAME}'
+title: '${GATEWAY_SERVICE_TITLE}'
+summary: '${GATEWAY_SERVICE_SUMMARY}'
+gateway_service_url: '${GATEWAY_SERVICE_URL}'
+integration_url: '${INTEGRATION_URL}'
+gateway_service_type: '${GATEWAY_SERVICE_TYPE}'
+owned: true
+configuration:
+  managed_by: 'apim'
+  gateway_version: '10.0.4.1'
+availability_zone_url: '${AVAILABILITY_ZONE_URL}'
+endpoint: '${ENDPOINT}'
+api_endpoint_base: '${API_ENDPOINT_BASE}'
+sni:
+  - host: '*'
+    tls_server_profile_url: '${TLS_SERVER_PROFILE_URL}'
+tls_client_profile_url: '${TLS_CLIENT_PROFILE_URL}'
+communication_kind: 'external'
+communication_to_analytics_kind: 'external'
+communication_to_analytics_with_jwt: true
+org_url: '${ORG_URL}'
+catalog_url: '${CATALOG_URL}'
