@@ -22,7 +22,7 @@ APIC_AVAILABILITY_ZONE='availability-zone-default'
 # PORG APIC VARIABLES #
 #######################
 APIC_ORG='cp4i-demo-org'
-APIC_CATALOG='demo'
+APIC_CATALOG='sandbox'
 APIC_PORTAL_TYPE='drupal'
 CATALOG_NAME="demo"
 CATALOG_TITLE="Demo"
@@ -61,6 +61,8 @@ apic login --server $APIC_MGMT_SERVER --sso --context provider
 #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
 #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
 #apic catalogs:get --s
+apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
+exit
 #########################
 # PROCESS RESPONSE FILE #
 #########################
@@ -76,22 +78,21 @@ API_ENDPOINT_BASE=$(jq -r '.api_endpoint_base' "eem-gateway-service.json")
 TLS_CLIENT_PROFILE_URL=$(jq -r '.tls_client_profile_url' "eem-gateway-service.json")
 TLS_SERVER_PROFILE_URL=$(jq -r '.sni[0].tls_server_profile_url' "eem-gateway-service.json")
 #
-ORG_URL=$(jq -r '.org_url' "sandbox.json")
-CATALOG_URL=$(jq -r '.url' "sandbox.json")
+#ORG_URL=$(jq -r '.org_url' "sandbox.json")
+#CATALOG_URL=$(jq -r '.url' "sandbox.json")
 #
-( echo "cat <<EOF" ; cat templates/template-apic-configured-gateway-service.yaml ;) | \
-    GATEWAY_SERVICE_NAME=${GATEWAY_SERVICE_NAME} \
-    GATEWAY_SERVICE_TITLE=${GATEWAY_SERVICE_TITLE} \
-    GATEWAY_SERVICE_SUMMARY=${GATEWAY_SERVICE_SUMMARY} \
-    GATEWAY_SERVICE_URL=${GATEWAY_SERVICE_URL} \
-    GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
-    INTEGRATION_URL=${INTEGRATION_URL} \
-    AVAILABILITY_ZONE_URL=${AVAILABILITY_ZONE_URL} \
-    ENDPOINT=${ENDPOINT} \
-    API_ENDPOINT_BASE=${API_ENDPOINT_BASE} \
-    TLS_CLIENT_PROFILE_URL=${TLS_CLIENT_PROFILE_URL} \
-    TLS_SERVER_PROFILE_URL=${TLS_SERVER_PROFILE_URL} \
-    ORG_URL=${ORG_URL} \
-    CATALOG_URL=${CATALOG_URL} \
-    sh > apic-configured-gateway-service.yaml
-apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
+#( echo "cat <<EOF" ; cat templates/template-apic-configured-gateway-service.yaml ;) | \
+#    GATEWAY_SERVICE_NAME=${GATEWAY_SERVICE_NAME} \
+#    GATEWAY_SERVICE_TITLE=${GATEWAY_SERVICE_TITLE} \
+#    GATEWAY_SERVICE_SUMMARY=${GATEWAY_SERVICE_SUMMARY} \
+#    GATEWAY_SERVICE_URL=${GATEWAY_SERVICE_URL} \
+#    GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
+#    INTEGRATION_URL=${INTEGRATION_URL} \
+#    AVAILABILITY_ZONE_URL=${AVAILABILITY_ZONE_URL} \
+#    ENDPOINT=${ENDPOINT} \
+#    API_ENDPOINT_BASE=${API_ENDPOINT_BASE} \
+#    TLS_CLIENT_PROFILE_URL=${TLS_CLIENT_PROFILE_URL} \
+#    TLS_SERVER_PROFILE_URL=${TLS_SERVER_PROFILE_URL} \
+#    sh > apic-configured-gateway-service.yaml
+#apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
+#apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json eem-gateway-service
