@@ -77,7 +77,7 @@ SUBSCRIPTION_NAME=$(uuidgen | awk '{print tolower($0)}')
     APP_URL=${APP_URL} \
     sh > subscription.json
 echo "Creating Subscription for Default Plan in AsyncAPI..."
-apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME subscription.json
+#apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME subscription.json
 #######################################
 echo "Cleaning up temp files..." 
 rm -f demo-app.json
