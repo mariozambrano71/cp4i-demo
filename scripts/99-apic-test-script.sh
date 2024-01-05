@@ -1,9 +1,115 @@
 #!/bin/sh
-# This script requires the oc command being installed in your environment
-# This script requires the apic command being installed in your environment
-# And before running the script you need to set the following environment variables:
-# USER_NAME, USER_EMAIL, USER_FNAME, USER_LNAME, USER_PWD, PORG_NAME, and PORG_TITLE
-# using the "export" command.
+#!/bin/sh
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+   # Display Help
+   echo "Script to test the APIC cli."
+   echo "This script requires the oc command being installed in your environment"
+   echo "This script requires the apic command being installed in your environment"
+   echo "And before running the script you need to set the following environment variables:"
+   echo "USER_NAME, USER_EMAIL, USER_FNAME, USER_LNAME, USER_PWD, PORG_NAME, and PORG_TITLE"
+   echo "using the "export" command."
+   echo
+   echo "Syntax: 99-apic-test-script [-h|i|n|m]"
+   echo "options:"
+   echo "h     Print this Help."
+   echo "i     Provide Instance name."
+   echo "n     Provide Namespace value."
+   echo "m     Type of api to test (admin|porg)"
+   echo
+}
+
+ValidatePreReqs()
+{
+   if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+   if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
+}
+
+AdminMode()
+{
+   APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
+   #################################
+   # LOGIN TO APIC WITH ADMIN USER #
+   #################################
+   echo "Login to APIC with CMC Admin User ..."
+   apic client-creds:clear
+   apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
+   ################################
+   # TEST APIC CLI FOR ADMIN ROLE #
+   ################################
+   #apic keystores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-keystore
+   #apic truststores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-truststore
+   #apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
+   #apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
+   #apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY
+   #apic gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE
+   #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE --format json eem-gateway-service
+}
+
+POrgMode()
+{
+   ################################
+   # LOGIN TO APIC WITH PORG USER #
+   ################################
+   echo "Login to APIC with CP4I Admin User using SSO..."
+   apic login --server $APIC_MGMT_SERVER --sso --context provider
+   ###############################
+   # TEST APIC CLI FOR PORG ROLE #
+   ###############################
+   #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
+   #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
+   #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
+   #apic catalogs:get --s
+   apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
+   exit
+   #########################
+   # PROCESS RESPONSE FILE #
+   #########################
+   GATEWAY_SERVICE_NAME=$(jq -r '.name' "eem-gateway-service.json")
+   GATEWAY_SERVICE_TITLE=$(jq -r '.title' "eem-gateway-service.json")
+   GATEWAY_SERVICE_SUMMARY=$(jq -r '.summary' "eem-gateway-service.json")
+   GATEWAY_SERVICE_URL=$(jq -r '.url' "eem-gateway-service.json")
+   GATEWAY_SERVICE_TYPE=$(jq -r '.gateway_service_type' "eem-gateway-service.json")
+   INTEGRATION_URL=$(jq -r '.integration_url' "eem-gateway-service.json")
+   AVAILABILITY_ZONE_URL=$(jq -r '.availability_zone_url' "eem-gateway-service.json")
+   ENDPOINT=$(jq -r '.endpoint' "eem-gateway-service.json")
+   API_ENDPOINT_BASE=$(jq -r '.api_endpoint_base' "eem-gateway-service.json")
+   TLS_CLIENT_PROFILE_URL=$(jq -r '.tls_client_profile_url' "eem-gateway-service.json")
+   TLS_SERVER_PROFILE_URL=$(jq -r '.sni[0].tls_server_profile_url' "eem-gateway-service.json")
+   #
+   #ORG_URL=$(jq -r '.org_url' "sandbox.json")
+   #CATALOG_URL=$(jq -r '.url' "sandbox.json")
+   #
+   #( echo "cat <<EOF" ; cat templates/template-apic-configured-gateway-service.yaml ;) | \
+   #    GATEWAY_SERVICE_NAME=${GATEWAY_SERVICE_NAME} \
+   #    GATEWAY_SERVICE_TITLE=${GATEWAY_SERVICE_TITLE} \
+   #    GATEWAY_SERVICE_SUMMARY=${GATEWAY_SERVICE_SUMMARY} \
+   #    GATEWAY_SERVICE_URL=${GATEWAY_SERVICE_URL} \
+   #    GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
+   #    INTEGRATION_URL=${INTEGRATION_URL} \
+   #    AVAILABILITY_ZONE_URL=${AVAILABILITY_ZONE_URL} \
+   #    ENDPOINT=${ENDPOINT} \
+   #    API_ENDPOINT_BASE=${API_ENDPOINT_BASE} \
+   #    TLS_CLIENT_PROFILE_URL=${TLS_CLIENT_PROFILE_URL} \
+   #    TLS_SERVER_PROFILE_URL=${TLS_SERVER_PROFILE_URL} \
+   #    sh > apic-configured-gateway-service.yaml
+   #apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
+   #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json eem-gateway-service
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+############################################################
+# Set default values for variables                         #
+############################################################
+OP_MODE='admin'
 #########################
 # COMMON APIC VARIABLES #
 #########################
@@ -27,72 +133,52 @@ APIC_PORTAL_TYPE='drupal'
 CATALOG_NAME="demo"
 CATALOG_TITLE="Demo"
 CATALOG_SUMMARY="Demo Catalog"
-######################
-# SET APIC VARIABLES #
-######################
-APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
-APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
-#################################
-# LOGIN TO APIC WITH ADMIN USER #
-#################################
-#echo "Login to APIC with CMC Admin User ..."
-#apic client-creds:clear
-#apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
-################################
-# LOGIN TO APIC WITH PORG USER #
-################################
-echo "Login to APIC with CP4I Admin User using SSO..."
-apic login --server $APIC_MGMT_SERVER --sso --context provider
-################################
-# TEST APIC CLI FOR ADMIN ROLE #
-################################
-#apic keystores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-keystore
-#apic truststores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-truststore
-#apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
-#apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
-#apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY
-#apic gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE
-#apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE --format json eem-gateway-service
-#exit
-###############################
-# TEST APIC CLI FOR PORG ROLE #
-###############################
-#apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
-#apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
-#apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
-#apic catalogs:get --s
-apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
-exit
+
+ValidatePreReqs
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING="i:n:m:h"
+# Get the options
+while getopts ${OPTSTRING} option; do
+   case $option in
+      h) # display Help
+         Help
+         exit;;
+      i) # Update instance name
+         APIC_INST_NAME=$OPTARG;;
+      n) # Update namespace value
+         APIC_NAMESPACE=$OPTARG;;
+      m) # Set operation mode
+         OP_MODE=$OPTARG;;
+     \?) # Invalid option
+         echo "Error: Invalid option"
+         exit;;
+   esac
+done
+
+echo "Namespace:" $APIC_NAMESPACE
+echo "Instance name:" $APIC_INST_NAME
+echo "Operation Mode:" $OP_MODE
+
 #########################
-# PROCESS RESPONSE FILE #
+# GET APIC PLATFORM API #
 #########################
-GATEWAY_SERVICE_NAME=$(jq -r '.name' "eem-gateway-service.json")
-GATEWAY_SERVICE_TITLE=$(jq -r '.title' "eem-gateway-service.json")
-GATEWAY_SERVICE_SUMMARY=$(jq -r '.summary' "eem-gateway-service.json")
-GATEWAY_SERVICE_URL=$(jq -r '.url' "eem-gateway-service.json")
-GATEWAY_SERVICE_TYPE=$(jq -r '.gateway_service_type' "eem-gateway-service.json")
-INTEGRATION_URL=$(jq -r '.integration_url' "eem-gateway-service.json")
-AVAILABILITY_ZONE_URL=$(jq -r '.availability_zone_url' "eem-gateway-service.json")
-ENDPOINT=$(jq -r '.endpoint' "eem-gateway-service.json")
-API_ENDPOINT_BASE=$(jq -r '.api_endpoint_base' "eem-gateway-service.json")
-TLS_CLIENT_PROFILE_URL=$(jq -r '.tls_client_profile_url' "eem-gateway-service.json")
-TLS_SERVER_PROFILE_URL=$(jq -r '.sni[0].tls_server_profile_url' "eem-gateway-service.json")
-#
-#ORG_URL=$(jq -r '.org_url' "sandbox.json")
-#CATALOG_URL=$(jq -r '.url' "sandbox.json")
-#
-#( echo "cat <<EOF" ; cat templates/template-apic-configured-gateway-service.yaml ;) | \
-#    GATEWAY_SERVICE_NAME=${GATEWAY_SERVICE_NAME} \
-#    GATEWAY_SERVICE_TITLE=${GATEWAY_SERVICE_TITLE} \
-#    GATEWAY_SERVICE_SUMMARY=${GATEWAY_SERVICE_SUMMARY} \
-#    GATEWAY_SERVICE_URL=${GATEWAY_SERVICE_URL} \
-#    GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
-#    INTEGRATION_URL=${INTEGRATION_URL} \
-#    AVAILABILITY_ZONE_URL=${AVAILABILITY_ZONE_URL} \
-#    ENDPOINT=${ENDPOINT} \
-#    API_ENDPOINT_BASE=${API_ENDPOINT_BASE} \
-#    TLS_CLIENT_PROFILE_URL=${TLS_CLIENT_PROFILE_URL} \
-#    TLS_SERVER_PROFILE_URL=${TLS_SERVER_PROFILE_URL} \
-#    sh > apic-configured-gateway-service.yaml
-#apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
-#apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json eem-gateway-service
+#APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
+
+case "$OP_MODE" in
+   "ROKS") 
+      oc apply -f resources/00g-logging-instance-roks.yaml
+                ;;
+            "ODF") 
+                oc apply -f resources/00g-logging-instance-odf.yaml
+                ;;
+        esac
+
+echo "Done!"
+
+
+
+
+
