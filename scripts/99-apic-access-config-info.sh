@@ -5,7 +5,7 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 # SET APIC VARIABLES #
 ######################
 APIC_INST_NAME='apim-demo'
-APIC_NAMESPACE='cp4i'
+APIC_NAMESPACE='tools'
 echo "Getting info..."
 APIC_MGMT_URL=$(oc get ManagementCluster "${APIC_INST_NAME}-mgmt" -n $APIC_NAMESPACE -o jsonpath='{range .status.endpoints[?(@.name=="apiManager")]}{.uri}{end}')
 APIC_MGMT_SERVER=$(oc get ManagementCluster "${APIC_INST_NAME}-mgmt" -n $APIC_NAMESPACE -o jsonpath='{range .status.endpoints[?(@.name=="platformApi")]}{.uri}{end}')
