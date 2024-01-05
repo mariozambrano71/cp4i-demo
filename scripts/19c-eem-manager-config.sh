@@ -41,7 +41,7 @@ curl -X POST -s -k \
      --write-out '%{response_code}' \
      $EEM_API/eem/clusters
 clusterId=$(jq .id eem-response-data.json)
-topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.NEW" "SENSOR.READINGS" "STOCK.MOVEMENT" "cp4i-ivt-topic")
+topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.NEW" "SENSOR.READINGS" "STOCK.MOVEMENT" "cp4i-es-demo-topic")
 for topic in "${topics[@]}"
 do
     curl -X POST -s -k \
