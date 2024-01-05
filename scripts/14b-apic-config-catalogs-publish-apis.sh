@@ -20,6 +20,7 @@ APIC_PORTAL_TYPE='drupal'
 CATALOG_NAME="demo"
 CATALOG_TITLE="Demo"
 CATALOG_SUMMARY="Demo Catalog"
+APIC_AVAILABILITY_ZONE='availability-zone-default'
 #################
 # LOGIN TO APIC #
 #################
@@ -69,6 +70,23 @@ jq --arg PORTAL_URL $APIC_PORTAL_URL \
 echo "Enabling Portal in Catalog Demo..."
 apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME catalog-setting-demo.json
 ####################################
+# UPDATE CATALOGS WITH EEM GATEWAY #
+####################################
+echo "Updating Catalogs with EEM Gateway..."
+apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
+GATEWAY_SERVICE_NAME=$(jq -r '.name' "eem-gateway-service.json")
+GATEWAY_SERVICE_URL=$(jq -r '.url' "eem-gateway-service.json")
+GATEWAY_SERVICE_TYPE=$(jq -r '.gateway_service_type' "eem-gateway-service.json")
+( echo "cat <<EOF" ; cat templates/template-apic-configured-gateway-service.yaml ;) | \
+    GATEWAY_SERVICE_NAME=${GATEWAY_SERVICE_NAME} \
+    GATEWAY_SERVICE_URL=${GATEWAY_SERVICE_URL} \
+    GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
+    sh > apic-configured-gateway-service.yaml
+echo "Catalog " $APIC_CATALOG
+apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
+echo "Catalog " $CATALOG_NAME
+apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog apic-configured-gateway-service.yaml
+####################################
 # PUBLISH PRODUCTS TO DEMO CATALOG #
 ####################################
 echo "Publishing Products in Demo Catalog..."
@@ -85,4 +103,6 @@ rm -f demo.json
 rm -f resources/jgrmqapi_1.2.0.yaml
 rm -f resources/jgrasyncapi_1.0.0.yaml
 rm -f artifacts/jgrasyncapi-product_1.0.0.json
+rm -f eem-gateway-service.json
+rm -f apic-configured-gateway-service.yaml
 echo "Catalogs have been configured"    
