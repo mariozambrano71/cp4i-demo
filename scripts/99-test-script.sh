@@ -49,6 +49,8 @@ done
 
 echo "Namespace:" $NAMESPACE
 echo "Instance name:" $INSTANCE
+OCSTATUS=$(oc whoami 2>&1)
+echo "$OCSTATUS"
 #case "$CP4I_VER" in
 #    "2023"*) 
 #        echo "Found it!"

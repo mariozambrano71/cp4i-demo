@@ -30,7 +30,17 @@ ValidatePreReqs()
 
 AdminMode()
 {
-   APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
+   ########################
+   # ADMIN APIC VARIABLES #
+   ########################
+   local APIC_ADMIN_USER='admin'
+   local APIC_REALM='admin/default-idp-1'
+   local APIC_ADMIN_ORG='admin'
+   #local APIC_USER_REGISTRY='api-manager-lur'
+   local APIC_USER_REGISTRY='integration-keycloak'
+   local ILABILITY_ZONE='availability-zone-default'
+   return
+   local APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
    #################################
    # LOGIN TO APIC WITH ADMIN USER #
    #################################
@@ -51,6 +61,16 @@ AdminMode()
 
 POrgMode()
 {
+   #######################
+   # PORG APIC VARIABLES #
+   #######################
+   local APIC_ORG='cp4i-demo-org'
+   local APIC_CATALOG='sandbox'
+   local APIC_PORTAL_TYPE='drupal'
+   local CATALOG_NAME="demo"
+   local CATALOG_TITLE="Demo"
+   local CATALOG_SUMMARY="Demo Catalog"
+   return
    ################################
    # LOGIN TO APIC WITH PORG USER #
    ################################
@@ -64,7 +84,6 @@ POrgMode()
    #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
    #apic catalogs:get --s
    apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
-   exit
    #########################
    # PROCESS RESPONSE FILE #
    #########################
@@ -107,32 +126,15 @@ POrgMode()
 ############################################################
 
 ############################################################
-# Set default values for variables                         #
+# Set default values for input parameters                  #
 ############################################################
-OP_MODE='admin'
-#########################
-# COMMON APIC VARIABLES #
-#########################
+OP_MODE='ADMIN'
+
+############################################################
+# Set glocal variable                                      #
+############################################################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
-########################
-# ADMIN APIC VARIABLES #
-########################
-APIC_ADMIN_USER='admin'
-APIC_REALM='admin/default-idp-1'
-APIC_ADMIN_ORG='admin'
-#APIC_USER_REGISTRY='api-manager-lur'
-APIC_USER_REGISTRY='integration-keycloak'
-APIC_AVAILABILITY_ZONE='availability-zone-default'
-#######################
-# PORG APIC VARIABLES #
-#######################
-APIC_ORG='cp4i-demo-org'
-APIC_CATALOG='sandbox'
-APIC_PORTAL_TYPE='drupal'
-CATALOG_NAME="demo"
-CATALOG_TITLE="Demo"
-CATALOG_SUMMARY="Demo Catalog"
 
 ValidatePreReqs
 
@@ -151,7 +153,8 @@ while getopts ${OPTSTRING} option; do
       n) # Update namespace value
          APIC_NAMESPACE=$OPTARG;;
       m) # Set operation mode
-         OP_MODE=$OPTARG;;
+         #OP_MODE=$OPTARG;;
+         OP_MODE=$(echo "$OPTARG" | tr '[a-z]' '[A-Z]');;
      \?) # Invalid option
          echo "Error: Invalid option"
          exit;;
@@ -160,21 +163,21 @@ done
 
 echo "Namespace:" $APIC_NAMESPACE
 echo "Instance name:" $APIC_INST_NAME
-echo "Operation Mode:" $OP_MODE
 
-#########################
-# GET APIC PLATFORM API #
-#########################
+############################################################
+# GET APIC PLATFORM API                                    #
+############################################################
 #APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 
-case "$OP_MODE" in
-   "ROKS") 
-      oc apply -f resources/00g-logging-instance-roks.yaml
-                ;;
-            "ODF") 
-                oc apply -f resources/00g-logging-instance-odf.yaml
-                ;;
-        esac
+if [ "$OP_MODE" = "PORG" ]
+then
+   echo "Calling POrgMode function..."
+   POrgMode
+else
+   if [ "$OP_MODE" != "ADMIN" ]; then echo "Invalid Operation Mode, ADMIN assumed"; fi;
+   echo "Calling AdminMode function..."
+   AdminMode
+fi
 
 echo "Done!"
 
