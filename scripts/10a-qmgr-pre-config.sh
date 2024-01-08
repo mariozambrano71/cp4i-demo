@@ -1,8 +1,33 @@
 #!/bin/sh
-echo "Preconfiguring Queue Manager..."
 ##################################
 # QUEUE MANAGER PRECONFIGURATION #
 ##################################
+if [ $(ls artifacts/mq* 2>/dev/null | wc -l) -gt 0 ]
+then 
+    echo "This script has been executed before."
+    echo "If this is a new installation and want to replace existing files, enter <1>"
+    echo "If you are re-configuring an existing installation, enter.............. <2>"
+    echo "If you want to exit without modifying existing configuration, enter.... <0>"
+    read -n 1 -p "Enter option..." USER_OPT
+    case "$USER_OPT" in
+        1)
+            echo "\nDeleting existing files..."
+            rm -f artifacts/mq*
+            ;;
+        2)
+            echo "\nDeleting existing files and OCP resources..."
+            rm -f artifacts/mq*
+            oc delete secret mq-demo-tls-secret -n tools
+            oc delete secret mq-demo-tls-secret -n cp4i
+            oc delete route qmgr-demo-tls-route -n tools
+            ;;
+        *)
+            echo "\nDo nothing and exit."
+            exit 1
+            ;;
+    esac 
+fi
+echo "Preconfiguring Queue Manager..."
 echo "Creating Certifcate..."
 openssl req -config resources/03a-qmgr-tls.conf -newkey rsa -keyout artifacts/qmgr-server-tls.key -x509 -days 365 -out artifacts/qmgr-server-tls.crt
 echo "Creating Secrets..."
