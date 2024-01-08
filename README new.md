@@ -40,7 +40,7 @@ Additionally you will need to have installed the following tools in your worksta
 * [jq](https://stedolan.github.io/jq/)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 
-Note some of the tools will be available after you deploy an instance of the capability you are workimng on. And you also need an account in the folllowing email service to configure APIC:
+Note some of the tools will be available after you deploy an instance of the capability you are working on. And you also need an account in the folllowing email service to configure APIC:
 
 * [mailtrap](https://mailtrap.io/)
 
@@ -49,7 +49,7 @@ And as part of the App Connect demosntration you will also need to have a SafesF
 * [ACE for Developers](https://www.ibm.com/docs/en/app-connect/12.0?topic=enterprise-download-ace-developer-edition-get-started)
 * [podman](https://podman.io/getting-started/installation)
 
-The demo also enables the configuration to access the Queue Manager from ourside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client install in your workstation.
+The demo also enables the configuration to access the Queue Manager from ourside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client installed in your workstation.
 
 Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.10.x and at least 80 vCPUs and 320 GB of memory, i.e. 5 worker nodes 16 vCPUs X 64 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster.
 
@@ -66,13 +66,15 @@ To select which version you want to deploy set up the correspponding environment
 ```
 export CP4I_VER=2022.2
 or
-export CP4I_VER=2023.2
+export CP4I_VER=2023.4
 ```
 
-If needed you can still use v2022.4, but it is not recommended since it is a CD release and there are no new fixes available. Check the following link for more details [IBM Cloud Pak for Integration Software Support Lifecycle Addendum](https://www.ibm.com/support/pages/ibm-cloud-pak-integration-software-support-lifecycle-addendum). If you want to go this route use the folowing command:
+If needed you can still use v2022.4, or v2023.2 but it is not recommended since theyare CD releases and there are no new fixes available. Check the following link for more details [IBM Cloud Pak for Integration Software Support Lifecycle Addendum](https://www.ibm.com/support/pages/ibm-cloud-pak-integration-software-support-lifecycle-addendum). If you want to go this route use the folowing command:
 
 ```
 export CP4I_VER=2022.4
+or
+export CP4I_VER=2023.2
 ```
 
 By default tracing will be enabled when possible to show this functionality. For clarify, when you are deploying CP4I v2022.2 tracing means **Operations Dashbaord**, and when using v2022.4 it is **Instana**. In any case, if your demo does not require this option you can disable it setting the environment variable `CP4I_TRACING` to any value and simplify the deployment process. You can use the following command as a reference if needed.
@@ -87,11 +89,22 @@ Before you start you can check you have the tools used by this repo running the 
 scripts/00a-cp4i-prereq-vaidation.sh
 ```
 
-We will start installing the overall prerequisites that will help to demonstrate the integration with OCP. To do so, run the following command to install the logging functionality. The script will track the progress and it will send you an email to your *mailtrap* inbox when the operators and logging instance are ready or in case any problem is detected, for that you need to set the environment variables with your *mailtrap* account as shown below.
+Some of the scripts will track progress and they will send you an email to your *mailtrap* inbox to let you know the outcome, for that you need to set the environment variables with your *mailtrap* account as shown below.
 
 ```
 export MAILTRAP_USER=<my-mailtrap-user>
 export MAILTRAP_PWD=<my-mailtrap-pwd>
+```
+
+Even thought it is not manadatory, we will start installing the overall prerequisites that will help to demonstrate the integration with OCP. 
+
+<details>
+<summary>
+If you do not need to demonstrate this functionality you can skip this step, otherwise expand the section and run the following command to install the logging functionality.
+</summary>
+&nbsp; 
+
+```
 scripts/00b-logging-install.sh
 ```
 
@@ -126,8 +139,14 @@ elasticsearch-im-audit-27947625-ht4jj           0/1     Completed   0          2
 elasticsearch-im-infra-27947625-r9j8c           0/1     Completed   0          2m58s
 kibana-746f699cc-72qfk                          2/2     Running     0          5m34s
 ```
+</details>
+&nbsp; 
 
-Next we will install the prerequisites for observability (aka Instana). To do so, run the following script.
+<details>
+<summary>
+Next we will install the prerequisites for observability (aka Instana). To do so, expand this section and run the following script, otherwise go to the next section.
+</summary>
+&nbsp; 
 
 ```
 scripts/01a-tracing-install.sh
@@ -191,6 +210,8 @@ instana-agent-xpj95   1/1     Running   0          5m6s
 instana-agent-xxncc   1/1     Running   0          5m6s
 instana-agent-zvflw   1/1     Running   0          5m6s
 ```
+</details>
+&nbsp; 
 
 Now we can proceed with the CP4I installation. We'll follow the GitOps framework in the installation process, so you will need one namespace called `tools` where you will deploy the different capabilities. You can create the namespaces the way you want or you can use the following script which also creates the secret for the `ibm entitlement key`:
 
@@ -299,8 +320,13 @@ The rest of the activities are executed from the *cli* but if you want to access
 scripts/03b-cp4i-access-info.sh
 ```
 
-Until CP4I v2022.4 License Service was installed as part of Platform UI, but starting with v2023.2 you need to install it separately. So if you plan to demo License Service you will need to deploy the corresponding instance if going the CD release route. You can use the following script if needed, otherwise skip this section altogether or go to the License Reporter section.
+<details>
+<summary>
+Until CP4I v2022.4 License Service was installed as part of Platform UI, but starting with v2023.2 you need to install it separately. So if you plan to demo License Service you will need to deploy the corresponding instance if going the CD release route, to do so expand this section and follow the instructions, otherwise skip this section.
+</summary>
+&nbsp; 
 
+Use the following script first.
 ```
 scripts/04a-license-service-inst-deploy.sh
 ```
@@ -334,6 +360,8 @@ You will get a response like this:
 ```
 ibm-license-service-reporter-instance-85dd967d7-bfr8m   3/3     Running     0             17h
 ```
+</details>
+&nbsp; 
 
 Now you can deploy an instance of the Asset Repository using the following script:
 
