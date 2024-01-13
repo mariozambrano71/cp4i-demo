@@ -21,11 +21,10 @@ oc apply -f ingress-ca.yaml -n ${DP_NAMESPACE}
 echo "Defining resources..."
 oc apply -f resources/13a-apic-dp-selfsigning-issuer.yaml -n ${DP_NAMESPACE}
 oc apply -f resources/13b-apic-dp-ingress-issuer.yaml -n ${DP_NAMESPACE}
-oc apply -f resources/13b-apic-dp-ingress-issuer.yaml -n ${DP_NAMESPACE}
 oc apply -f resources/13c-apic-dp-gw-service-certificate.yaml -n ${DP_NAMESPACE}
 oc apply -f resources/13d-apic-dp-gw-peering-certificate.yaml -n ${DP_NAMESPACE}
 oc -n ${DP_NAMESPACE} create secret generic admin-secret --from-literal=password=admin
-echi "Preparing YAML file..."
+echo "Preparing YAML file..."
 STACK_HOST=$(oc get route "${APIC_INST_NAME}-gw-gateway" -n ${APIC_NAMESPACE} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/common/22-apic-api-gwy-instance.yaml ;) | \
     STACK_HOST=${STACK_HOST} \
