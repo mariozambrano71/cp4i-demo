@@ -1,4 +1,6 @@
 #!/bin/sh
+# This script requires the oc command being installed in your environment
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 echo "Building API Secret for Assembly"
 ###################
 # INPUT VARIABLES #
