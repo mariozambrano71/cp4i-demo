@@ -17,13 +17,13 @@ spec:
     annotations:
       cert-manager.io/issuer: ingress-issuer
     hosts:
-    - name: rgw.apps.659da56ac459e10011508e5c.cloud.techzone.ibm.com
+    - name: "rgw.${STACK_HOST}"
       secretName: gwv6-endpoint
   gatewayManagerEndpoint:
     annotations:
       cert-manager.io/issuer: ingress-issuer
     hosts:
-    - name: rgwd.apps.659da56ac459e10011508e5c.cloud.techzone.ibm.com
+    - name: "rgwd.${STACK_HOST}"
       secretName: gwv6-manager-endpoint
   apicGatewayServiceTLS:
     secretName: gateway-service
@@ -36,8 +36,3 @@ spec:
     license: L-MMBZ-295QZQ
   adminUser:
     secretName: admin-secret
-  # syslogConfig:
-  #   enabled: false # if true, provide below details
-  #   remoteHost: $DATAPOWER_SYSLOG_TCP_REMOTE_HOST # must be a string
-  #   remotePort: $DATAPOWER_SYSLOG_TCP_REMOTE_PORT # must be an int
-  #   secretName: $DATAPOWER_SYSLOG_TCP_TLS_SECRET # must be a string
