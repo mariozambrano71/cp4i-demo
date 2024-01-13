@@ -1,4 +1,13 @@
 #!/bin/sh
+# This script requires the oc command being installed in your environment
+# This script requires the jq utility being installed in your environment
+# This script requires the apic command being installed in your environment
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
+if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
+###################
+# INPUT VARIABLES #
+###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
 APIC_REALM='admin/default-idp-1'
