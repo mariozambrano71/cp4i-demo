@@ -24,30 +24,31 @@ read -p "Press <Enter> to execute script..."
 echo "Installing Instana dependencies..."
 oc new-project instana-agent
 oc adm policy add-scc-to-user privileged -z instana-agent -n instana-agent
-b=$(oc get csv --no-headers -n instana-agent | awk '$(NF)=="Succeeded" { ++count } END { print count }')
-if [ -z $b ]; then b=0; fi;
-let "b+=1"
+#b=$(oc get csv --no-headers -n instana-agent | awk '$(NF)=="Succeeded" { ++count } END { print count }')
+#if [ -z $b ]; then b=0; fi;
+#let "b+=1"
+b=0
 oc apply -f resources/01f-instana-agent-subscription.yaml
 i=0
 echo "Waiting for the Instana dependencies to get ready..."
-while [ -z $(oc get csv --no-headers -n instana-agent | awk '$(NF)=="Succeeded" { ++count } END { print count }') ] && [ $i -lt 5 ]
+while [ -z $(oc get csv --no-headers -n instana-agent | grep instana-agent | awk '$(NF)=="Succeeded" { ++count } END { print count }') ] && [ $i -lt 5 ]
 do
-    echo "Checking status... " $i
+    echo "Checking status init... " $i
     echo "Sleeping for one minute..."
     sleep 60
     let "i++"
 done
-if [ ! -z $(oc get csv --no-headers -n instana-agent | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
+if [ ! -z $(oc get csv --no-headers -n instana-agent | grep instana-agent | awk '$(NF)=="Succeeded" { ++count } END { print count }') ]
 then
     i=0
-    while [ $(oc get csv --no-headers -n instana-agent | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $b ] && [ $i -lt 5 ]
+    while [ $(oc get csv --no-headers -n instana-agent | grep instana-agent | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -lt $b ] && [ $i -lt 5 ]
     do
-        echo "Checking status... " $i
+        echo "Checking status deploy... " $i
         echo "Sleeping for one minute..."
         sleep 60
         let "i++"
     done
-    if [ $(oc get csv --no-headers -n instana-agent | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
+    if [ $(oc get csv --no-headers -n instana-agent | grep instana-agent | awk '$(NF)=="Succeeded" { ++count1 } END { print count1 }') -ge $b ]
     then
         #########################
         # CREATE AGENT INSTANCE #
