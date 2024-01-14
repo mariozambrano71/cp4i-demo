@@ -4,7 +4,6 @@ metadata:
   annotations:
     com.ibm.mq/write-defaults-spec: 'false'
   name: qmgr-single
-  namespace: tools
 spec:
   annotations:
     productID: 151bec68564a4a47a14e6fa99266deff

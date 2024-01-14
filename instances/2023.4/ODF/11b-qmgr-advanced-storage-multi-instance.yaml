@@ -4,7 +4,6 @@ metadata:
   annotations:
     com.ibm.mq/write-defaults-spec: 'false'
   name: qmgr-multi-block
-  namespace: tools
 spec:
   annotations:
     productName: "IBM MQ Advanced Container Multi Instance for Non-Production Environments with CP4I License"
