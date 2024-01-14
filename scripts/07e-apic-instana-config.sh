@@ -4,9 +4,18 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is NOT enabled, no need to run this script."; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" != "2022.4" ]; then echo "This script is for CP4I v2022.4"; exit 1; fi;
-read -p "Press <Enter> to execute script..."
-echo "Configure APIC instance to communicate with Instana..."
+#if [ "$CP4I_VER" != "2022.4" ]; then echo "This script is for CP4I v2022.4"; exit 1; fi;
+#if [ ! "$CP4I_VER" =~ ^("2022.4"|"2023.2"|"2023.4")$ ]; then echo "This script is for CP4I v2022.4 or newer"; exit 1; fi;
+case "$CP4I_VER" in
+   "2022.4" | "2023.2" | "2023.4")
+      read -p "Press <Enter> to execute script..."
+      echo "Configuring APIC instance to communicate with Instana..."
+      ;;
+   *)
+      echo "This script is for CP4I v2022.4 or newer"
+      exit 1
+      ;;
+esac
 ###################
 # INPUT VARIABLES #
 ###################
