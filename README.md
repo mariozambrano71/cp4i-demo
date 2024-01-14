@@ -75,10 +75,10 @@ If needed you can still use v2022.4, but it is not recommended since it is a CD 
 export CP4I_VER=2022.4
 ```
 
-By default tracing will be enabled when possible to show this functionality. For clarify, when you are deploying CP4I v2022.2 tracing means **Operations Dashbaord**, and when using v2022.4 it is **Instana**. In any case, if your demo does not require this option you can disable it setting the environment variable `CP4I_TRACING` to any value and simplify the deployment process. You can use the following command as a reference if needed.
+By default tracing will not be enabled for simplicity. For clarify, when you are deploying CP4I v2022.2 tracing means **Operations Dashbaord**, and when using v2022.4 onwards it is **Instana**. In any case, if your demo does require this option you can enable it setting the environment variable `CP4I_TRACING` to any value. You can use the following command as a reference if needed.
 
 ```
-export CP4I_TRACING=NO
+export CP4I_TRACING=YES
 ```
 
 Before you start you can check you have the tools used by this repo running the following script:
@@ -127,7 +127,7 @@ elasticsearch-im-infra-27947625-r9j8c           0/1     Completed   0          2
 kibana-746f699cc-72qfk                          2/2     Running     0          5m34s
 ```
 
-Next we will install the prerequisites for observability (aka Instana). To do so, run the following script.
+Next we will install the prerequisites for observability (aka Instana) if needed. To do so, run the following script otherwise go to the next step.
 
 ```
 scripts/01a-tracing-install.sh
@@ -674,10 +674,10 @@ Followed by the corresponding MQ Policy for those integrations interaction with 
 scripts/12a-ace-config-policy-mq.sh
 ```
 
-Then we will configure the Designer SalesForce account that will allow us to connect with SalesForce. However, if showing the SalesForce connector is not relevant to you set the following environment variable to use a flow that doesn't use the SalesForce connector, otherwise proceed to configure the SalesForce account.
+Then we will simulate a Designer based  integration that connects to SalesForce. However, if you have a Sales Force account and want to demonstrate real integration then set the following environment variable to let the script know you will use Sales Force and then proceed to provide the parameters to configure your Sales Force account.
 
 ```
-export SF_CONNECTOR=NO
+export SF_CONNECTOR=YES
 ```
 
 You can use the following instructions to configure the SalesForce account.
@@ -691,10 +691,11 @@ export SF_LOGIN_URL=<my-sf-login-url>
 scripts/12b-ace-config-accounts-sf.sh
 ```
 
-Now that we have the dependencies we can deploy the Integrations directly related with the API. Run the following script.
+Now that we have the dependencies we can deploy the Integrations directly related with the API. Run the following scripts.
 
 ```
 scripts/12c-ace-is-apis-inst-deploy.sh
+scripts/12d-ace-is-sf-inst-deploy.sh
 ```
 
 After a few minutes you can use one of the following commands to confirm the deployments completed successfully.
