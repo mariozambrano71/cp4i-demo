@@ -4,7 +4,6 @@ metadata:
   annotations:
     com.ibm.mq/write-defaults-spec: 'false'
   name: qmgr-native-ha
-  namespace: tools
 spec:
   license:
     accept: true

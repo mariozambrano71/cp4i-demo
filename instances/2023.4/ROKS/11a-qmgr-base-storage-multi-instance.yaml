@@ -4,7 +4,6 @@ metadata:
   annotations:
     com.ibm.mq/write-defaults-spec: 'false'
   name: qmgr-multi-file
-  namespace: tools
 spec:
   annotations:
     productName: "IBM MQ Container Multi Instance for Non-Production Environments"
