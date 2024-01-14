@@ -10,17 +10,17 @@ if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided 
 echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" = "2022.2" ]; then echo "This script is for CP4I v2022.4"; exit 1; fi;
 echo "OCP_TYPE is set to" $OCP_TYPE
-if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is enabled"; else echo "CP4I Tracing is NOT eabled"; fi;
+if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is NOT enabled"; else echo "CP4I Tracing is enabled"; fi;
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
 if [ -z "$CP4I_TRACING" ]
 then
-    echo "Deploying APIC instance with tracing enabled..."
-    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/tracing/04-apic-emm-tracing-hpa-test-billing-instance.yaml
-else
     echo "Deploying APIC instance without tracing..."
     oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/04-apic-emm-hpa-test-billing-instance.yaml
+else
+    echo "Deploying APIC instance with tracing enabled..."
+    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/tracing/04-apic-emm-tracing-hpa-test-billing-instance.yaml
 fi
 i=0
 echo "Waiting for the APIC instance to get ready..."
