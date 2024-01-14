@@ -81,8 +81,8 @@ INTEGRATION_URL=$(apic integrations:get event-gateway --subcollection gateway-se
     DEFAULT_TLS_SERVER_PROFILE_URL=${DEFAULT_TLS_SERVER_PROFILE_URL} \
     INTEGRATION_URL=${INTEGRATION_URL} \
     sh > eem-apic-event-gateway.json
-echo "Wait to get TLS Profile ready..."
-sleep 45
+echo "Wait 60 seconds to get TLS Profile ready..."
+sleep 60
 apic gateway-services:create --server $APIC_MGMT_SERVER --availability-zone $APIC_AVAILABILITY_ZONE --org $APIC_ADMIN_ORG --format json eem-apic-event-gateway.json
 #
 echo "Cleaning up temp files..."
