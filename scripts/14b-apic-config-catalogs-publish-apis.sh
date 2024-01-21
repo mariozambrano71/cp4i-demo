@@ -5,6 +5,7 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
 echo "Configuring Catalogs..."
+
 ###################
 # INPUT VARIABLES #
 ###################
@@ -69,30 +70,37 @@ jq --arg PORTAL_URL $APIC_PORTAL_URL \
    catalog-setting.json > catalog-setting-demo.json
 echo "Enabling Portal in Catalog Demo..."
 apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME catalog-setting-demo.json
+#################################################
+# PUBLISH PRODUCT WITH REST API TO DEMO CATALOG #
+#################################################
+echo "Publishing Product with Rest API in Demo Catalog..."
+apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
 ####################################
 # UPDATE CATALOGS WITH EEM GATEWAY #
 ####################################
-echo "Updating Catalogs with EEM Gateway..."
-apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
-GATEWAY_SERVICE_NAME=$(jq -r '.name' "eem-gateway-service.json")
-GATEWAY_SERVICE_URL=$(jq -r '.url' "eem-gateway-service.json")
-GATEWAY_SERVICE_TYPE=$(jq -r '.gateway_service_type' "eem-gateway-service.json")
-( echo "cat <<EOF" ; cat templates/template-apic-configured-gateway-service.yaml ;) | \
-    GATEWAY_SERVICE_NAME=${GATEWAY_SERVICE_NAME} \
-    GATEWAY_SERVICE_URL=${GATEWAY_SERVICE_URL} \
-    GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
-    sh > apic-configured-gateway-service.yaml
-echo "Catalog " $APIC_CATALOG
-apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
-echo "Catalog " $CATALOG_NAME
-apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog apic-configured-gateway-service.yaml
-####################################
-# PUBLISH PRODUCTS TO DEMO CATALOG #
-####################################
-echo "Publishing Products in Demo Catalog..."
-apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
-#apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
-#apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
+if [ -z "$EEM_APIC_INT" ]
+then
+    echo "Updating Catalogs with EEM Gateway..."
+    apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
+    GATEWAY_SERVICE_NAME=$(jq -r '.name' "eem-gateway-service.json")
+    GATEWAY_SERVICE_URL=$(jq -r '.url' "eem-gateway-service.json")
+    GATEWAY_SERVICE_TYPE=$(jq -r '.gateway_service_type' "eem-gateway-service.json")
+    ( echo "cat <<EOF" ; cat templates/template-apic-configured-gateway-service.yaml ;) | \
+        GATEWAY_SERVICE_NAME=${GATEWAY_SERVICE_NAME} \
+        GATEWAY_SERVICE_URL=${GATEWAY_SERVICE_URL} \
+        GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
+        sh > apic-configured-gateway-service.yaml
+    echo "Catalog " $APIC_CATALOG
+    apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
+    echo "Catalog " $CATALOG_NAME
+    apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog apic-configured-gateway-service.yaml
+    #################################################
+    # PUBLISH PRODUCT WITH ASYNCAPI TO DEMO CATALOG #
+    #################################################
+    echo "Publishing Product with AsyncAPI in Demo Catalog..."
+    #apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
+    #apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
+fi
 #######################################
 echo "Cleaning up temp files..." 
 rm -f catalog-setting.json
