@@ -78,7 +78,7 @@ apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATA
 ####################################
 # UPDATE CATALOGS WITH EEM GATEWAY #
 ####################################
-if [ -z "$EEM_APIC_INT" ]
+if [ ! -z "$EEM_APIC_INT" ]
 then
     echo "Updating Catalogs with EEM Gateway..."
     apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
