@@ -5,6 +5,7 @@ echo "Creating Kafka configuration for APIC Analytics offloading"
 ###################
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
+ES_USER_ID='apic-analytics-offload-user'
 ########################
 # CREATE CONFIGURATION #
 ########################
@@ -19,9 +20,21 @@ oc create secret generic apim-demo-offload-a7s-certificate -n tools --from-file=
     sh > apic-offload-kafka-secret.yaml
 echo "Creating Kafka TrustStore Secret..."
 oc apply -f apic-offload-kafka-secret.yaml
+echo "Preparing patch file for Analytics..."
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
+ES_USER_PWD=`cat password`
+( echo "cat <<EOF" ; cat templates/template-apic-offload-kafka-scram.yaml ;) | \
+    ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+    ES_USER_PWD=${ES_USER_PWD} \
+    sh > apic-offload-kafka-scram.yaml
+oc patch apiconnectcluster apim-demo -n tools --type merge --patch-file apic-offload-kafka-scram.yaml
 echo "Cleaning up temp files..."
 rm -f ca.password
 rm -f ca.p12
+rm -f ca.crt
 rm -f es-cert.jks
 rm -f apic-offload-kafka-secret.yaml
+rm -f password
+rm -f apic-offload-kafka-scram.yaml
 echo "APIC Analytics Offload with Kafka configuration has been created."
