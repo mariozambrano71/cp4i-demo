@@ -31,7 +31,14 @@ STACK_HOST=$(oc get route "${APIC_INST_NAME}-gw-gateway" -n ${APIC_NAMESPACE} -o
     sh > temp-apic-api-gwy-instance.yaml
 echo "Creating API Gateway instance..."
 oc apply -f temp-apic-api-gwy-instance.yaml -n ${DP_NAMESPACE}
+echo "Preparing Route file..."
+( echo "cat <<EOF" ; cat templates/template-dp-route.yaml ;) | \
+    STACK_HOST=${STACK_HOST} \
+    sh > dp-route.yaml
+echo "Creating API Gateway route..."
+oc apply -f dp-route.yaml
 echo "Cleaning up temp files..."
 rm -f temp-apic-api-gwy-instance.yaml
 rm -f ingress-ca.yaml
+rm -f dp-route.yaml
 echo "API Gateway has been deployed."
