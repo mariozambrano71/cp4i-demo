@@ -27,3 +27,4 @@ spec:
   configurations:
     - github-barauth
     - ace-qmgr-demo-policy
+    - jgr-default-qmgr
