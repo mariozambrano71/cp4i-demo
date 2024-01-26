@@ -18,6 +18,18 @@ ES_NAMESPACE='tools'
 ##########################
 EEM_API=$(oc get route -n $EEM_NAMESPACE ${EEM_INST_NAME}-ibm-eem-admin -ojsonpath='https://{.spec.host}')
 echo $EEM_API
+
+    curl -X GET -s -k \
+         --dump-header eem-api-header \
+         -H 'Accept: application/json' \
+         -H 'Content-Type: application/json' \
+         -H "Authorization: Bearer $EEM_TOKEN" \
+         --output eem-response-data.json \
+         --write-out '%{response_code}' \
+         $EEM_API/eem/clusters
+
+exit
+
     curl -X GET -s -k \
          --dump-header eem-api-header \
          -H 'Accept: application/yaml' \

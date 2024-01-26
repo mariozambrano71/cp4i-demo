@@ -44,26 +44,41 @@ clusterId=$(jq .id eem-response-data.json)
 topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.NEW" "SENSOR.READINGS" "STOCK.MOVEMENT" "cp4i-es-demo-topic")
 for topic in "${topics[@]}"
 do
-    curl -X POST -s -k \
-         --dump-header eem-api-header \
-         -H 'Accept: application/json' \
-         -H 'Content-Type: application/json' \
-         -H "Authorization: Bearer $EEM_TOKEN" \
-         --data "$(cat resources/10-eem-eventsource-$topic.json | jq ".clusterId |= ${clusterId}")" \
-         --output eem-response-data.json \
-         --write-out '%{response_code}' \
-         $EEM_API/eem/eventsources
-    eventSourceId=$(jq .id eem-response-data.json)
+     curl -X POST -s -k \
+          --dump-header eem-api-header \
+          -H 'Accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer $EEM_TOKEN" \
+          --data "$(cat resources/10-eem-eventsource-$topic.json | jq ".clusterId |= ${clusterId}")" \
+          --output eem-response-data.json \
+          --write-out '%{response_code}' \
+          $EEM_API/eem/eventsources
+     eventSourceId=$(jq .id eem-response-data.json)
 
-    curl -X POST -s -k \
-         --dump-header eem-api-header \
-         -H 'Accept: application/json' \
-         -H 'Content-Type: application/json' \
-         -H "Authorization: Bearer $EEM_TOKEN" \
-         --data "$(cat resources/10-eem-option-$topic.json | jq ".eventSourceId |= ${eventSourceId}")" \
-         --output /dev/null \
-         --write-out '%{response_code}' \
-         $EEM_API/eem/options
+     curl -X POST -s -k \
+          --dump-header eem-api-header \
+          -H 'Accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer $EEM_TOKEN" \
+          --data "$(cat resources/10-eem-option-$topic.json | jq ".eventSourceId |= ${eventSourceId}")" \
+          --output eem-response-data.json \
+          --write-out '%{response_code}' \
+          $EEM_API/eem/options
+     asyncapiOptionId=$(jq -r .id eem-response-data.json)
+
+     if [ ! -z $EEM_APIC_INT ]
+     then
+          echo "Getting AsyncAPI for APIC..."
+          curl -X GET -s -k \
+               --dump-header eem-api-header \
+               -H 'Accept: application/yaml' \
+               -H 'Content-Type: application/json' \
+               -H "Authorization: Bearer $EEM_TOKEN" \
+               --output artifacts/$topic.yaml \
+               --write-out '%{response_code}' \
+               $EEM_API/eem/options/${asyncapiOptionId}/apicasyncapi
+     fi
+
 done
 echo "Cleaning up temp files..."
 rm -f ca.crt
