@@ -64,20 +64,23 @@ apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --o
 #############################################
 # CREATE SUSCRIPTION TO ASYNC PROD FROM APP #
 #############################################
-echo "Preparing Subscription File"
-SUBSCRIPTION_NAME=$(uuidgen | awk '{print tolower($0)}') 
-( echo "cat <<EOF" ; cat templates/template-apic-subscription.json ;) | \
-    PLAN_NAME='default-plan' \
-    PLAN_TITLE='Default Plan' \
-    SUBSCRIPTION_NAME=${SUBSCRIPTION_NAME} \
-    PRODUCT_URL=${PRODUCT_URL} \
-    PORG_URL=${PORG_URL} \
-    CATALOG_URL=${CATALOG_URL} \
-    CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
-    APP_URL=${APP_URL} \
-    sh > subscription.json
-echo "Creating Subscription for Default Plan in AsyncAPI..."
-#apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME subscription.json
+if [ ! -z "$EEM_APIC_INT" ]
+then
+    echo "Preparing Subscription File"
+    SUBSCRIPTION_NAME=$(uuidgen | awk '{print tolower($0)}') 
+    ( echo "cat <<EOF" ; cat templates/template-apic-subscription.json ;) | \
+        PLAN_NAME='default-plan' \
+        PLAN_TITLE='Default Plan' \
+        SUBSCRIPTION_NAME=${SUBSCRIPTION_NAME} \
+        PRODUCT_URL=${PRODUCT_URL} \
+        PORG_URL=${PORG_URL} \
+        CATALOG_URL=${CATALOG_URL} \
+        CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
+        APP_URL=${APP_URL} \
+        sh > subscription.json
+    echo "Creating Subscription for Default Plan in AsyncAPI..."
+    apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME subscription.json
+fi
 #######################################
 echo "Cleaning up temp files..." 
 rm -f demo-app.json

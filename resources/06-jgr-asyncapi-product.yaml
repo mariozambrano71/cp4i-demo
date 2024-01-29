@@ -9,10 +9,10 @@ plans:
     title: Default Plan
     description: Default Plan
     apis:
-      jgrasyncapi1.0.0: {}
+      cp4i-es-demo-topic1.0.0: {}
 apis:
-  jgrasyncapi1.0.0:
-    $ref: jgrasyncapi_1.0.0.yaml
+  cp4i-es-demo-topic1.0.0:
+    $ref: cp4i-es-demo-topic.yaml
 visibility:
   view:
     type: public

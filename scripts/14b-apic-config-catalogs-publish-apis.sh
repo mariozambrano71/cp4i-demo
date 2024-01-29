@@ -5,7 +5,6 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
 echo "Configuring Catalogs..."
-
 ###################
 # INPUT VARIABLES #
 ###################
@@ -98,8 +97,8 @@ then
     # PUBLISH PRODUCT WITH ASYNCAPI TO DEMO CATALOG #
     #################################################
     echo "Publishing Product with AsyncAPI in Demo Catalog..."
-    #apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
-    #apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
+    apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
+    apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
 fi
 #######################################
 echo "Cleaning up temp files..." 
@@ -109,7 +108,7 @@ rm -f catalog-setting-demo.json
 rm -f sandbox.json
 rm -f demo.json
 rm -f resources/jgrmqapi_1.2.0.yaml
-rm -f resources/jgrasyncapi_1.0.0.yaml
+rm -f resources/cp4i-es-demo-topic.yaml
 rm -f artifacts/jgrasyncapi-product_1.0.0.json
 rm -f eem-gateway-service.json
 rm -f apic-configured-gateway-service.yaml
