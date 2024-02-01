@@ -1,4 +1,5 @@
 #!/bin/sh
+if [ -z "$EEM_APIC_INT" ]; then echo "EMM is not configured."; exit 1; fi;
 echo "Building SetDBParms Configuration for ES"
 ###################
 # INPUT VARIABLES #

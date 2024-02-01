@@ -1,10 +1,11 @@
 #!/bin/sh
+if [ -z "$EEM_APIC_INT" ]; then echo "EMM is not configured."; exit 1; fi;
 echo "Building EEM Policy Configuration"
 ###################
 # INPUT VARIABLES #
 ###################
-APIC_INST_NAME='apim-demo'
-APIC_NAMESPACE='tools'
+EEM_GW_INST_NAME='eem-gw-demo'
+EEM_NAMESPACE='tools'
 CONFIG_NAME="ace-eem-egw-policy"
 CONFIG_TYPE="policyproject"
 CONFIG_NS="tools"
@@ -14,7 +15,8 @@ CONFIG_DESCRIPTION="Policy to connect to Event Endpoint Management Gateway"
 ##########################
 echo "Packaging Policy..."
 mkdir CP4IEEMGTWY && cp -a ../cp4i-ace-artifacts/CP4IEEMGTWY/. CP4IEEMGTWY/
-EGW_BOOTSTRAP_SERVER=$(oc get eventgatewaycluster ${APIC_INST_NAME}-egw -n ${APIC_NAMESPACE} -o=jsonpath='{range .status.endpoints[*]}{.name}{" "}{.uri}{"\n"}{end}' | awk '$1=="eventGateway" {print $2}')
+EGW_BOOTSTRAP_SERVER=$(oc get eventgateway ${EEM_GW_INST_NAME} -n ${EEM_NAMESPACE} -o=jsonpath='{range .status.endpoints[*]}{.name}{" "}{.uri}{"\n"}{end}' | awk '$1=="external-route-https" {print $2}' | cut -b 9-)
+EGW_BOOTSTRAP_SERVER=$EGW_BOOTSTRAP_SERVER':443'
 ( echo "cat <<EOF" ; cat CP4IEEMGTWY/eem-gateway.policyxml ;) | \
     EGW_BOOTSTRAP_SERVER=${EGW_BOOTSTRAP_SERVER} \
     sh > eem-gateway.policyxml

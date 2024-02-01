@@ -4,6 +4,9 @@ metadata:
   name: jgr-ws-mq
   namespace: tools
 spec:
+  forceFlowsHTTPS:
+    enabled: true
+    secretName: mq-demo-tls-secret
   license:
     accept: true
     license: L-UAZF-8ZYQDD
