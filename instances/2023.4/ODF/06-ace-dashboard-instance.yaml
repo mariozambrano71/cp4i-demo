@@ -15,7 +15,7 @@ spec:
   displayMode: IntegrationRuntimes
   license:
     accept: true
-    license: L-UAZF-8ZYQDD
+    license: L-DMRW-D3HQHQ
     use: CloudPakForIntegrationNonProduction
   pod:
     containers:

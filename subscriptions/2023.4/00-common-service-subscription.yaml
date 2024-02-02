@@ -4,7 +4,7 @@ metadata:
   name: ibm-common-service-operator
   namespace: openshift-operators
 spec:
-  channel: v4.3
+  channel: v4.4
   installPlanApproval: Automatic
   name: ibm-common-service-operator
   source: opencloud-operators
