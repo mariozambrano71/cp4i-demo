@@ -5,6 +5,7 @@ if [ ! command -v zip &> /dev/null ]; then echo "zip could not be found"; exit 1
 if [ ! command -v keytool &> /dev/null ]; then echo "keytool could not be found"; exit 1; fi;
 if [ ! command -v openssl &> /dev/null ]; then echo "openssl could not be found"; exit 1; fi;
 if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
+if [ ! command -v yq &> /dev/null ]; then echo "yq could not be found"; exit 1; fi;
 if [ ! command -v awk &> /dev/null ]; then echo "awk could not be found"; exit 1; fi;
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 echo "The minimum Pre-requisites are met to use this repo."
