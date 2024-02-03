@@ -38,7 +38,7 @@ spec:
           name: mq-demo-mqsc
           items:
             - mq-demo-resources.mqsc
-  version: 9.3.4.0-r1
+  version: 9.3.4.1-r1
   web:
     console:
       authentication:
