@@ -18,4 +18,4 @@ spec:
       class: ibmc-block-gold
     couchVolume:
       class: ibmc-block-gold
-  version: 2023.4.1-0
+  version: 2023.4.1
