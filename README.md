@@ -38,6 +38,7 @@ Additionally you will need to have installed the following tools in your worksta
 * keytool
 * openssl
 * [jq](https://stedolan.github.io/jq/)
+* [yq](https://github.com/mikefarah/yq)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 
 Note some of the tools will be available after you deploy an instance of the capability you are workimng on. And you also need an account in the folllowing email service to configure APIC:
