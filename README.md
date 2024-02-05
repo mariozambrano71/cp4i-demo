@@ -70,6 +70,8 @@ or
 export CP4I_VER=2023.2
 ```
 
+If you want to deploy v2023.4 use instead [this guide](CP4IV20234.md).
+
 If needed you can still use v2022.4, but it is not recommended since it is a CD release and there are no new fixes available. Check the following link for more details [IBM Cloud Pak for Integration Software Support Lifecycle Addendum](https://www.ibm.com/support/pages/ibm-cloud-pak-integration-software-support-lifecycle-addendum). If you want to go this route use the folowing command:
 
 ```
