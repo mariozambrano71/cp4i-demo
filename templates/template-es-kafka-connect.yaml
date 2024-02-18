@@ -64,7 +64,7 @@ spec:
       - name: datagen
         artifacts:
           - type: jar
-            url: https://github.com/IBM/kafka-connect-loosehangerjeans-source/releases/download/0.0.1/kafka-connect-loosehangerjeans-source-0.0.1-jar-with-dependencies.jar
+            url: https://github.com/IBM/kafka-connect-loosehangerjeans-source/releases/download/0.0.2/kafka-connect-loosehangerjeans-source-0.0.2-jar-with-dependencies.jar
       - name: mq-source
         artifacts:
           - type: jar
