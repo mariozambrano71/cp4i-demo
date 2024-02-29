@@ -15,7 +15,7 @@ spec:
     list:
       - kind: API
         metadata:
-          name: my-ir-api
+          name: jgr-esaapi-ia
         spec:
           definition:
             integrationRuntime: 
