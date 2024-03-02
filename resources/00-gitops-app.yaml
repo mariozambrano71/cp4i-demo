@@ -10,6 +10,6 @@ spec:
     server: 'https://kubernetes.default.svc'
   source:
     path: queue-manager-deployment/queue-managers
-    repoURL: 'https://github.com/gomezrjo/mq-gitops-samples'
+    repoURL: 'https://github.com/gomezrjo/mq-gitops-demo'
     targetRevision: main 
   project: default
