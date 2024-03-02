@@ -6,7 +6,7 @@ metadata:
 spec:
   destination:
     name: ''
-    namespace: tools
+    namespace: cp4i-mq
     server: 'https://kubernetes.default.svc'
   source:
     path: queue-manager-deployment/queue-managers
