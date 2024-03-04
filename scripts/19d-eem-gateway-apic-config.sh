@@ -14,8 +14,8 @@ APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
 APIC_AVAILABILITY_ZONE='availability-zone-default'
-EEM_MANAGER_INST_NAME='eem-mgr-demo'
-EEM_GATEWAY_INST_NAME='eem-gw-demo'
+EEM_MANAGER_INST_NAME='eem-demo-mgr'
+EEM_GATEWAY_INST_NAME='eem-demo-gw'
 EEM_NAMESPACE='tools'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
