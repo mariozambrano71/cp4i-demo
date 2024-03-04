@@ -16,3 +16,4 @@ spec:
     storage:
       storageClassName: ocs-storagecluster-ceph-rbd
       type: persistent-claim
+      size: 100M

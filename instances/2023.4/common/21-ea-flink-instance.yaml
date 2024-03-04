@@ -13,6 +13,7 @@ spec:
     state.checkpoints.num-retained: '3'
     taskmanager.numberOfTaskSlots: '4'
     table.exec.source.idle-timeout: 30 s
+    json.ignore-parse-errors: 'true'
   serviceAccount: flink
   podTemplate:
     apiVersion: v1
