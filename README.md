@@ -636,7 +636,7 @@ Now that the queue manager is ready we will complete the configuration of the *M
 
 ```
 oc apply -f resources/02b-es-mq-source.yaml
-oc apply -f resources/02e-es-mq-sink.yaml
+oc apply -f resources/02c-es-mq-sink.yaml
 ```
 
 You can check the connector is ready running the following command:
