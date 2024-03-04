@@ -17,7 +17,7 @@ echo "Deploying EEM Manager..."
 ###################
 # INPUT VARIABLES #
 ###################
-EEM_INST_NAME='eem-mgr-demo'
+EEM_INST_NAME='eem-demo-mgr'
 EEM_NAMESPACE='tools'
 oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/19-eem-manager-local-instance.yaml
 i=0

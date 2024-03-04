@@ -20,7 +20,7 @@ echo "Updating template with config info..."
     ES_SCHEMA_REGISTRY_URL=${ES_SCHEMA_REGISTRY_URL} \
     sh > es-kafka-connector-datagen.yaml
 echo "Creating Kafka Connector DataGen instance..."
-#oc apply -f es-kafka-connector-datagen.yaml
+oc apply -f es-kafka-connector-datagen.yaml
 echo "Cleaning up temp files..."
-#rm -f es-kafka-connector-datagen.yaml
+rm -f es-kafka-connector-datagen.yaml
 echo "Kafka Connector DataGen has been configured."

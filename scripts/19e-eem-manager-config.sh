@@ -9,7 +9,7 @@ echo "Event Endpoint Manager Configuration..."
 ###################
 # INPUT VARIABLES #
 ###################
-EEM_INST_NAME='eem-mgr-demo'
+EEM_INST_NAME='eem-demo-mgr'
 EEM_NAMESPACE='tools'
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
@@ -17,7 +17,7 @@ ES_NAMESPACE='tools'
 # PREPARE CONFIG CONTENT #
 ##########################
 EEM_API=$(oc get route -n $EEM_NAMESPACE ${EEM_INST_NAME}-ibm-eem-admin -ojsonpath='https://{.spec.host}')
-ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="authsslsvc" {print $2}')
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="authsslsvc" {print $2}')
 ES_BOOTSTRAP_SERVER=$(echo ${ES_BOOTSTRAP_SERVER%:*})
 #ES_CERTIFICATE=$(oc get eventstreams $ES_INST_NAME -n $ES_NAMESPACE -o jsonpath='{.status.kafkaListeners[?(@.name=="authsslsvc")].certificates[0]}')
 #ES_CERTIFICATE=${ES_CERTIFICATE//$'\n'/\\\\n}
@@ -49,7 +49,7 @@ do
           -H 'Accept: application/json' \
           -H 'Content-Type: application/json' \
           -H "Authorization: Bearer $EEM_TOKEN" \
-          --data "$(cat resources/10-eem-eventsource-$topic.json | jq ".clusterId |= ${clusterId}")" \
+          --data "$(cat templates/template-eem-eventsource-$topic.json | jq ".clusterId |= ${clusterId}")" \
           --output eem-response-data.json \
           --write-out '%{response_code}' \
           $EEM_API/eem/eventsources
@@ -60,7 +60,7 @@ do
           -H 'Accept: application/json' \
           -H 'Content-Type: application/json' \
           -H "Authorization: Bearer $EEM_TOKEN" \
-          --data "$(cat resources/10-eem-option-$topic.json | jq ".eventSourceId |= ${eventSourceId}")" \
+          --data "$(cat templates/template-eem-option-$topic.json | jq ".eventSourceId |= ${eventSourceId}")" \
           --output eem-response-data.json \
           --write-out '%{response_code}' \
           $EEM_API/eem/options

@@ -1,7 +1,7 @@
 apiVersion: events.ibm.com/v1beta1
 kind: EventGateway
 metadata:
-  name: eem-gw-demo
+  name: eem-demo-gw
   namespace: tools
 spec:
   license:
@@ -13,7 +13,7 @@ spec:
   gatewayGroupName: egw-group
   gatewayID: egw-1
   tls:
-    caSecretName: eem-mgr-demo-ibm-eem-manager-ca
+    caSecretName: eem-demo-mgr-ibm-eem-manager-ca
   template:
     pod:
       spec:

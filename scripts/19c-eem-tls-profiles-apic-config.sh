@@ -17,7 +17,7 @@ APIC_JWKS_URL=$(oc get apiconnectcluster $APIC_INST_NAME -n $APIC_NAMESPACE -ojs
 APIC_PLATFORM_API=$(oc get apiconnectcluster $APIC_INST_NAME -n $APIC_NAMESPACE -ojsonpath='{.status.endpoints[?(@.name=="platformApi")].uri}' | cut -b 9- | cut -d/ -f1)
 echo -n | openssl s_client -connect $APIC_PLATFORM_API:443 -servername $APIC_PLATFORM_API -showcerts | openssl x509 > ${APIC_INST_NAME}-platform-api.pem
 oc create secret generic ${APIC_INST_NAME}-cpd --from-file=ca.crt=./${APIC_INST_NAME}-platform-api.pem -n $APIC_NAMESPACE
-oc get EventEndpointManagement eem-mgr-demo -n tools -o json \
+oc get EventEndpointManagement eem-demo-mgr -n tools -o json \
   | jq --arg APIC_INST_NAME $APIC_INST_NAME \
        --arg APIC_JWKS_URL $APIC_JWKS_URL \
   '.spec.manager.apic.jwks += {"endpoint": ($APIC_JWKS_URL)} | 
