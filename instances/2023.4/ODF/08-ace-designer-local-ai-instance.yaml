@@ -29,7 +29,7 @@ spec:
         class: ocs-storagecluster-cephfs
   license:
     accept: true
-    license: L-DMRW-D3HQHQ
+    license: L-KZVS-2G3FW4
     use: CloudPakForIntegrationNonProduction
   replicas: 1
   switchServer:

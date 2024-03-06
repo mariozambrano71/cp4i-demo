@@ -5,6 +5,8 @@ metadata:
     com.ibm.mq/write-defaults-spec: 'false'
   name: qmgr-demo
   namespace: tools
+  labels:
+    assembly.integration.ibm.com/tools.jgr-demo: 'true'
 spec:
   annotations:
     productMetric: FREE
@@ -38,7 +40,7 @@ spec:
           name: mq-demo-mqsc
           items:
             - mq-demo-resources.mqsc
-  version: 9.3.4.1-r1
+  version: 9.3.5.0-r1
   web:
     console:
       authentication:

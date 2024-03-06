@@ -3,12 +3,14 @@ kind: IntegrationRuntime
 metadata:
   name: jgr-kafka-email
   namespace: tools
+  labels:
+    assembly.integration.ibm.com/tools.jgr-demo: 'true'
 spec:
   flowType:
     toolkitFlow: true
   license:
     accept: true
-    license: L-DMRW-D3HQHQ
+    license: L-KZVS-2G3FW4
     use: CloudPakForIntegrationNonProduction
   template:
     spec:

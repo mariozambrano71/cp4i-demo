@@ -3,10 +3,12 @@ kind: IntegrationRuntime
 metadata:
   name: jgr-mqfwd-event
   namespace: tools
+  labels:
+    assembly.integration.ibm.com/tools.jgr-demo: 'true'
 spec:
   license:
     accept: true
-    license: L-DMRW-D3HQHQ
+    license: L-KZVS-2G3FW4
     use: CloudPakForIntegrationNonProduction
   template:
     spec:

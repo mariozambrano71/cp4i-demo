@@ -1,11 +1,11 @@
 apiVersion: gateway.apiconnect.ibm.com/v1beta1
 kind: GatewayCluster
 metadata:
-  name: gwv6
+  name: remote-api-gw
   labels: {
     app.kubernetes.io/instance: "gateway",
     app.kubernetes.io/managed-by: "ibm-apiconnect",
-    app.kubernetes.io/name: "gwv6"
+    app.kubernetes.io/name: "remote-api-gw"
   }
 spec:
   version: 10.0.7.0
