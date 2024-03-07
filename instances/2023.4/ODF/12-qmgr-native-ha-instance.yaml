@@ -20,6 +20,7 @@ spec:
       queueManager:
         type: persistent-claim
       defaultClass: ocs-storagecluster-ceph-rbd
+      defaultDeleteClaim: true
     availability:
       type: NativeHA
   template:

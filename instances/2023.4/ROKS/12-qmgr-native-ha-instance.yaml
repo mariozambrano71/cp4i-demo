@@ -20,6 +20,7 @@ spec:
       queueManager:
         type: persistent-claim
       defaultClass: ibmc-block-gold
+      defaultDeleteClaim: true
     availability:
       type: NativeHA
   template:
