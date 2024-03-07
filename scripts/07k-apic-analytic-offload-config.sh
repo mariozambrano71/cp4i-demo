@@ -21,7 +21,8 @@ oc create secret generic apim-demo-offload-a7s-certificate -n tools --from-file=
 echo "Creating Kafka TrustStore Secret..."
 oc apply -f apic-offload-kafka-secret.yaml
 echo "Preparing patch file for Analytics..."
-ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+#ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
 oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
 ES_USER_PWD=`cat password`
 ( echo "cat <<EOF" ; cat templates/template-apic-offload-kafka-scram.yaml ;) | \
