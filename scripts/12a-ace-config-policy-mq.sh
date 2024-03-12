@@ -26,6 +26,7 @@ sh > ace-config-policy-mq.yaml
 ########################
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-policy-mq.yaml
+oc -n tools label configuration ace-qmgr-demo-policy assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -rf CP4iQMGRDEMO
 rm -f CP4iQMGRDEMO.zip

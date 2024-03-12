@@ -20,6 +20,7 @@ CONFIG_DATA_BASE64=$(base64 -i templates/template-ace-barauth-data.json)
     sh > ace-config-barauth.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-barauth.yaml
+oc -n tools label configuration github-barauth assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -f ace-config-barauth.yaml
 echo "BAR Auth Configuration has been created."
