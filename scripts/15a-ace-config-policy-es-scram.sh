@@ -34,6 +34,7 @@ CONFIG_CONTENT_BASE64=$(base64 -i CP4IESDEMOSCRAM.zip)
 ########################
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-policy-es-scram.yaml
+oc -n tools label configuration ace-es-demo-scram-policy assembly.integration.ibm.com/tools.jgr-demo=true
 #echo "Cleaning up temp files..."
 rm -rf CP4IESDEMOSCRAM
 rm -f CP4IESDEMOSCRAM.zip

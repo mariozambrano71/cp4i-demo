@@ -50,6 +50,7 @@ CONFIG_DATA_BASE64=$(base64 -i ace-config-account-sf.yaml)
     sh > ace-config-accounts-designer.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-accounts-designer.yaml
+oc -n tools label configuration ace-sf-designer-account assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -f ace-config-account-sf.yaml
 rm -f ace-config-accounts-designer.yaml

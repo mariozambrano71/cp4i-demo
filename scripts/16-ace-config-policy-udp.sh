@@ -26,6 +26,7 @@ CONFIG_CONTENT_BASE64=$(base64 -i CP4IDEMO.zip)
 ########################
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-policy-udp.yaml
+oc -n tools label configuration ace-cp4i-demo-policy assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -rf CP4IDEMO
 rm -f CP4IDEMO.zip

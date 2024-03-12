@@ -26,6 +26,7 @@ CONFIG_CONTENT_BASE64=$(base64 -i CP4IEMAIL.zip)
 ########################
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-policy-email.yaml
+oc -n tools label configuration ace-email-server-policy assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -rf CP4IEMAIL
 rm -f CP4IEMAIL.zip

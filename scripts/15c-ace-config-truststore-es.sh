@@ -26,6 +26,7 @@ CONFIG_DATA_BASE64=$(base64 -i es-cert.jks)
     sh > ace-config-truststore.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-truststore.yaml
+oc -n tools label configuration es-cert.jks assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -f ca.password
 rm -f ca.p12

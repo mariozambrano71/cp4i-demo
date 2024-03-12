@@ -34,6 +34,7 @@ CONFIG_DATA_BASE64=$(base64 -i ace-setdbparms-data-email.txt)
     sh > ace-config-setdbparms-email.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-setdbparms-email.yaml
+oc -n tools label configuration ace-email-server-secid assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -f ace-setdbparms-data-email.txt
 rm -f ace-config-setdbparms-email.yaml

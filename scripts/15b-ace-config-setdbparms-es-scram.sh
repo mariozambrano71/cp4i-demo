@@ -34,6 +34,7 @@ CONFIG_DATA_BASE64=$(base64 -i ace-setdbparms-data-es-scram.txt)
     sh > ace-config-setdbparms-es-scram.yaml
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-setdbparms-es-scram.yaml
+oc -n tools label configuration ace-es-demo-scram-secid assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -f ca.password
 rm -f password
