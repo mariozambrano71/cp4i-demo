@@ -16,6 +16,7 @@ spec:
   storage:
     assetDataVolume:
       class: ibmc-block-gold
+      size: 100Mi
     couchVolume:
       class: ibmc-block-gold
   version: 2023.4.1

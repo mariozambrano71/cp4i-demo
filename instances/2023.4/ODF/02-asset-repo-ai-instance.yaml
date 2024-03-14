@@ -16,6 +16,7 @@ spec:
   storage:
     assetDataVolume:
       class: ocs-storagecluster-ceph-rbd
+      size: 100Mi
     couchVolume:
       class: ocs-storagecluster-ceph-rbd
   version: 2023.4.1
