@@ -24,6 +24,7 @@ spec:
     storage:
       queueManager:
         type: persistent-claim
+      defaultDeleteClaim: true
       defaultClass: ocs-storagecluster-ceph-rbd
     availability:
       type: SingleInstance
