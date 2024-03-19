@@ -38,8 +38,7 @@ AdminMode()
    local APIC_ADMIN_ORG='admin'
    #local APIC_USER_REGISTRY='api-manager-lur'
    local APIC_USER_REGISTRY='integration-keycloak'
-   local ILABILITY_ZONE='availability-zone-default'
-   return
+   local APIC_AVAILABILITY_ZONE='availability-zone-default'
    local APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
    #################################
    # LOGIN TO APIC WITH ADMIN USER #
@@ -54,7 +53,9 @@ AdminMode()
    #apic truststores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-truststore
    #apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
    #apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
-   #apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY
+   apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY
+   #apic users:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY integration-admin
+   #apic users:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY new-user.yaml
    #apic gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE --format json eem-gateway-service
 }
@@ -167,7 +168,7 @@ echo "Instance name:" $APIC_INST_NAME
 ############################################################
 # GET APIC PLATFORM API                                    #
 ############################################################
-#APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
+APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 
 if [ "$OP_MODE" = "PORG" ]
 then
