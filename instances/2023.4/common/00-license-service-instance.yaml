@@ -12,3 +12,7 @@ spec:
   apiSecretToken: ibm-licensing-token
   datasource: datacollector
   httpsEnable: true
+  chargebackEnabled: true
+  features:
+    hyperThreading:
+      threadsPerCore: 2
