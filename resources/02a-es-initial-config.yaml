@@ -143,6 +143,36 @@ spec:
 apiVersion: eventstreams.ibm.com/v1beta2
 kind: KafkaTopic
 metadata:
+  name: fake-onlineorders
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '524288000'
+  partitions: 3
+  replicas: 3
+  topicName: ORDERS.ONLINE
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-outofstocks
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '524288000'
+  partitions: 3
+  replicas: 3
+  topicName: STOCK.NOSTOCK
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
   name: fake-orders-avro
   namespace: tools
   labels:
@@ -229,6 +259,156 @@ spec:
   partitions: 3
   replicas: 1
   topicName: SENSOR.READINGS.AVRO
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-onlineorders-avro
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 3
+  replicas: 1
+  topicName: ORDERS.ONLINE.AVRO
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-outofstocks-avro
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 3
+  replicas: 1
+  topicName: STOCK.NOSTOCK.AVRO
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-orders-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: ORDERS.NEW.REG
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-cancellations-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: CANCELLATIONS.REG
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-badgeevents-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: DOOR.BADGEIN.REG
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-stockmovement-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: STOCK.MOVEMENT.REG
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-customers-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: CUSTOMERS.NEW.REG
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-sensorreadings-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: SENSOR.READINGS.REG
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-onlineorders-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: ORDERS.ONLINE.REG
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: fake-outofstocks-reg
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  config:
+    min.insync.replicas: '1'
+    retention.bytes: '50000000'
+  partitions: 1
+  replicas: 1
+  topicName: STOCK.NOSTOCK.REG
 ---
 apiVersion: eventstreams.ibm.com/v1beta2
 kind: KafkaTopic

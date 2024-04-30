@@ -12,6 +12,8 @@ spec:
     config.storage.topic: connect-configs
     offset.storage.topic: connect-offsets
     status.storage.topic: connect-status
+    config.providers: file
+    config.providers.file.class: org.apache.kafka.common.config.provider.DirectoryConfigProvider
   bootstrapServers: ${ES_BOOTSTRAP_SERVER}
   resources:
     limits:
@@ -64,7 +66,7 @@ spec:
       - name: datagen
         artifacts:
           - type: jar
-            url: https://github.com/IBM/kafka-connect-loosehangerjeans-source/releases/download/0.0.2/kafka-connect-loosehangerjeans-source-0.0.2-jar-with-dependencies.jar
+            url: https://github.com/IBM/kafka-connect-loosehangerjeans-source/releases/download/0.0.6/kafka-connect-loosehangerjeans-source-0.0.6-jar-with-dependencies.jar
       - name: mq-source
         artifacts:
           - type: jar
@@ -77,9 +79,9 @@ spec:
           - artifact: apicurio-registry-serdes-avro-serde
             group: io.apicurio
             type: maven
-            version: 2.5.5.Final
+            version: 2.5.10.Final
           - artifact: apicurio-registry-utils-converter
             group: io.apicurio
             type: maven
-            version: 2.5.5.Final
+            version: 2.5.10.Final
         name: apicurio
