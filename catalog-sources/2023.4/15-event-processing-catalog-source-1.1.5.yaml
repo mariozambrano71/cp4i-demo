@@ -6,7 +6,7 @@ metadata:
 spec:
   displayName: ibm-eventprocessing-1.1.5-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:4faa544e08a3f2118f97ab822206cfbabe8d1145d52ac3a328313259321a30dc
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:11ec45bbb01225f640cddc2923eeae69b9a477b20fbacb4ccebfde2123cac913
   sourceType: grpc
   updateStrategy:
     registryPoll:
