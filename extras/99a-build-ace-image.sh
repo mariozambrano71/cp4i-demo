@@ -4,8 +4,8 @@ if [ ! command -v podman &> /dev/null ]; then echo "oc could not be found"; exit
 ######################
 # SET APIC VARIABLES #
 ######################
-ACE_SIGNATURE='7417b6c460e2d2f9add4ec22cd5df6a3f71ef26d5112c9c0b93ebba514aa8e89'
-ACE_VER='12.0.9.0-r3'
+ACE_SIGNATURE='c45d6e2bb78f0bad4865d38b52117fe8f57e2ef6c17d434a67c63838eef22d2d'
+ACE_VER='12.0.11.2-r1'
 QUAYIO_ACCT='jgomezr'
 echo "Getting ACEcc image..."
 podman pull cp.icr.io/cp/appc/ace-server-prod@sha256:${ACE_SIGNATURE}
