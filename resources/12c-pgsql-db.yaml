@@ -32,6 +32,10 @@ spec:
     leaderLeaseDurationSeconds: 30
     port: 8008
     syncPeriodSeconds: 10
+    dynamicConfiguration:
+      postgresql:
+        pg_hba:
+          - hostnossl pgsqldemo demouser all md5
   port: 5432
   postgresVersion: 15
   proxy:
