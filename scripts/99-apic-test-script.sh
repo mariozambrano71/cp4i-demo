@@ -60,7 +60,9 @@ AdminMode()
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE --format json eem-gateway-service
    #apic orgs:list --server $APIC_MGMT_SERVER
    #apic orgs:delete --server $APIC_MGMT_SERVER sudhakar-provider-organization
-   apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
+   #apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
+   #apic cloud-settings:get --server $APIC_MGMT_SERVER --output -
+   apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
 }
 
 POrgMode()
