@@ -58,8 +58,9 @@ AdminMode()
    #apic users:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY new-user.yaml
    #apic gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE --format json eem-gateway-service
-   apic orgs:list --server $APIC_MGMT_SERVER
+   #apic orgs:list --server $APIC_MGMT_SERVER
    #apic orgs:delete --server $APIC_MGMT_SERVER sudhakar-provider-organization
+   apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
 }
 
 POrgMode()
@@ -67,18 +68,27 @@ POrgMode()
    #######################
    # PORG APIC VARIABLES #
    #######################
+   local APIC_USER='integration-admin'
    local APIC_ORG='cp4i-demo-org'
+   local APIC_REALM='provider/integration-keycloak'
    local APIC_CATALOG='sandbox'
    local APIC_PORTAL_TYPE='drupal'
    local CATALOG_NAME="demo"
    local CATALOG_TITLE="Demo"
    local CATALOG_SUMMARY="Demo Catalog"
-   return
+   #return
    ################################
    # LOGIN TO APIC WITH PORG USER #
    ################################
-   echo "Login to APIC with CP4I Admin User using SSO..."
-   apic login --server $APIC_MGMT_SERVER --sso --context provider
+   echo "Login to APIC with CP4I Admin User,"
+   if [ -z "$APIC_API_KEY" ]
+   then
+      echo "   using SSO..."
+      apic login --server $APIC_MGMT_SERVER --sso --context provider
+   else
+      echo "   using API Key..."
+      apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
+   fi
    ###############################
    # TEST APIC CLI FOR PORG ROLE #
    ###############################
@@ -86,21 +96,22 @@ POrgMode()
    #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
    #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
    #apic catalogs:get --s
-   apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
+   apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
+   #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
    #########################
    # PROCESS RESPONSE FILE #
    #########################
-   GATEWAY_SERVICE_NAME=$(jq -r '.name' "eem-gateway-service.json")
-   GATEWAY_SERVICE_TITLE=$(jq -r '.title' "eem-gateway-service.json")
-   GATEWAY_SERVICE_SUMMARY=$(jq -r '.summary' "eem-gateway-service.json")
-   GATEWAY_SERVICE_URL=$(jq -r '.url' "eem-gateway-service.json")
-   GATEWAY_SERVICE_TYPE=$(jq -r '.gateway_service_type' "eem-gateway-service.json")
-   INTEGRATION_URL=$(jq -r '.integration_url' "eem-gateway-service.json")
-   AVAILABILITY_ZONE_URL=$(jq -r '.availability_zone_url' "eem-gateway-service.json")
-   ENDPOINT=$(jq -r '.endpoint' "eem-gateway-service.json")
-   API_ENDPOINT_BASE=$(jq -r '.api_endpoint_base' "eem-gateway-service.json")
-   TLS_CLIENT_PROFILE_URL=$(jq -r '.tls_client_profile_url' "eem-gateway-service.json")
-   TLS_SERVER_PROFILE_URL=$(jq -r '.sni[0].tls_server_profile_url' "eem-gateway-service.json")
+   #GATEWAY_SERVICE_NAME=$(jq -r '.name' "eem-gateway-service.json")
+   #GATEWAY_SERVICE_TITLE=$(jq -r '.title' "eem-gateway-service.json")
+   #GATEWAY_SERVICE_SUMMARY=$(jq -r '.summary' "eem-gateway-service.json")
+   #GATEWAY_SERVICE_URL=$(jq -r '.url' "eem-gateway-service.json")
+   #GATEWAY_SERVICE_TYPE=$(jq -r '.gateway_service_type' "eem-gateway-service.json")
+   #INTEGRATION_URL=$(jq -r '.integration_url' "eem-gateway-service.json")
+   #AVAILABILITY_ZONE_URL=$(jq -r '.availability_zone_url' "eem-gateway-service.json")
+   #ENDPOINT=$(jq -r '.endpoint' "eem-gateway-service.json")
+   #API_ENDPOINT_BASE=$(jq -r '.api_endpoint_base' "eem-gateway-service.json")
+   #TLS_CLIENT_PROFILE_URL=$(jq -r '.tls_client_profile_url' "eem-gateway-service.json")
+   #TLS_SERVER_PROFILE_URL=$(jq -r '.sni[0].tls_server_profile_url' "eem-gateway-service.json")
    #
    #ORG_URL=$(jq -r '.org_url' "sandbox.json")
    #CATALOG_URL=$(jq -r '.url' "sandbox.json")
@@ -144,7 +155,7 @@ ValidatePreReqs
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING="i:n:m:h"
+OPTSTRING="i:k:n:m:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
    case $option in
@@ -153,6 +164,8 @@ while getopts ${OPTSTRING} option; do
          exit;;
       i) # Update instance name
          APIC_INST_NAME=$OPTARG;;
+      k) # Set APIKey
+         APIC_API_KEY=$OPTARG;;
       n) # Update namespace value
          APIC_NAMESPACE=$OPTARG;;
       m) # Set operation mode
