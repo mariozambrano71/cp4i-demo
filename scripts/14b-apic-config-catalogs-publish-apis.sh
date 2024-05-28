@@ -24,8 +24,14 @@ APIC_AVAILABILITY_ZONE='availability-zone-default'
 #################
 # LOGIN TO APIC #
 #################
-echo "Login to APIC with CP4I Admin User using SSO..."
-apic login --server $APIC_MGMT_SERVER --sso --context provider
+if [ -z "$APIC_API_KEY" ]
+then
+    echo "Login to APIC with CP4I Admin User using SSO..."
+    apic login --server $APIC_MGMT_SERVER --sso --context provider
+else
+    echo "Login to APIC with CP4I Admin User using API Key..."
+    apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
+fi
 ###########################################
 # UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
 ###########################################

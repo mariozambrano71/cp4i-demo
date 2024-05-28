@@ -23,8 +23,14 @@ APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_N
 #################
 # LOGIN TO APIC #
 #################
-echo "Login to APIC with CP4I Admin User using SSO..."
-apic login --server $APIC_MGMT_SERVER --sso --context provider
+if [ -z "$APIC_API_KEY" ]
+then
+    echo "Login to APIC with CP4I Admin User using SSO..."
+    apic login --server $APIC_MGMT_SERVER --sso --context provider
+else
+    echo "Login to APIC with CP4I Admin User using API Key..."
+    apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
+fi
 PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $4}')
 USER_REGISTRY_URL=$(apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}-catalog" '$1 == catname {print $2}')
 CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}" '$1 == catname {print $2}')

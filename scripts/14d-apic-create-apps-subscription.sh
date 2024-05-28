@@ -19,8 +19,14 @@ CONSUMER_ORG_NAME='AppDevOrg'
 #################
 # LOGIN TO APIC #
 #################
-echo "Login to APIC with CP4I Admin User using SSO..."
-apic login --server $APIC_MGMT_SERVER --sso --context provider
+if [ -z "$APIC_API_KEY" ]
+then
+    echo "Login to APIC with CP4I Admin User using SSO..."
+    apic login --server $APIC_MGMT_SERVER --sso --context provider
+else
+    echo "Login to APIC with CP4I Admin User using API Key..."
+    apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
+fi
 PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $4}')
 CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}" '$1 == catname {print $2}')
 CONSUMER_ORG_URL=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk -v corgname="${CONSUMER_ORG_NAME}" '$1 == corgname {print $4}')
