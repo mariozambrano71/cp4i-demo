@@ -1,4 +1,4 @@
-# Igone MQ config & API files
+# Ignore MQ config & API files
 artifacts/*
 # exception to the rule
 !artifacts/.gitkeep 
