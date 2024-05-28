@@ -25,7 +25,7 @@ spec:
           share:
             apim:
               credentialsSecret: apim-credentials
-              providerOrg: user-demo-org
+              providerOrg: cp4i-demo-org
       - kind: IntegrationRuntime
         metadata:
           name: jgr-esapi-scram
