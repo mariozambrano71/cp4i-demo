@@ -20,6 +20,9 @@ spec:
         spec:
           containers:
             - name: manager
+              env:
+                - name: EI_AUTH_WEB_CLIENT_TIMEOUT
+                  value: '30000'
               resources:
                 requests:
                   cpu: '0.25'
