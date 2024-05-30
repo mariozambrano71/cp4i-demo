@@ -4,9 +4,9 @@ metadata:
   name: cloud-native-postgresql-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cloud-native-postgresql-4.18.0
+  displayName: ibm-cloud-native-postgresql-4.25.0
   publisher: IBM
-  image: icr.io/cpopen/ibm-cpd-cloud-native-postgresql-operator-catalog@sha256:c96aa2e6bce92f2e5e4874116cf1cc1cdd60676499cd04ab1631462b8b883357
+  image: icr.io/cpopen/ibm-cpd-cloud-native-postgresql-operator-catalog@sha256:0b46a3ec66622dd4a96d96243602a21d7a29cd854f67a876ad745ec524337a1f
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -18,9 +18,9 @@ metadata:
   name: opencloud-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cp-common-services-4.4.0
+  displayName: ibm-cp-common-services-4.6.2
   publisher: IBM
-  image: icr.io/cpopen/ibm-common-service-catalog@sha256:e639ec5b8bfc542ef13f8d615fecb8f70ace9231ef8210ad0eb68826e8cecdf3
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:601e84bf15e92a98e2b9a6e64320a2cd4f4912533bf49407eed4aeacca8d0c00
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -60,9 +60,9 @@ metadata:
   name: ibm-integration-platform-navigator-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-platform-navigator-7.2.2
+  displayName: ibm-integration-platform-navigator-7.2.4
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:2a9c0a8d0366854be78267abf6bbbe32a491786d347585340d1a38141fee857f
+  image: icr.io/cpopen/ibm-integration-platform-navigator-catalog@sha256:71d5b07bb009e9b111a5755c191a6dd3d5a80c24f371f93d25d30a22d6339a35
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -74,9 +74,9 @@ metadata:
   name: ibm-integration-asset-repository-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-asset-repository-1.6.2-linux-amd64
+  displayName: ibm-integration-asset-repository-1.6.4-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:0e8058df574f8163513928e1f289a6f533d695fdc8f950ac34754571be2048a8
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:7f63fb899609f79ef57eadb8ba1788d9d1ca09197ca56dc32e8916a68bd511c0
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -119,9 +119,9 @@ metadata:
   name: ibm-eventstreams-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventstreams-3.3.1
+  displayName: ibm-eventstreams-3.3.2
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:4cf53a33dee2e8e54e3c8b04a396cb0555a6bdd5cdcb91aed5d81716ab37b179
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:8c600c7208d8483d14711f47404f8c7f75fbd4600ff8f635cd25c5fa410f8320
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -133,9 +133,9 @@ metadata:
   name: ibmmq-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-mq-3.1.0
+  displayName: ibm-mq-3.1.3
   publisher: IBM
-  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:15ba6c490ae23c913e4809b753dbbcb888cf30bb108892a1a384a2a88b99d031
+  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:b6cf3b792a6b15165d1a80f2fbffc0eb59f31bcd571de42a03cfa104510ec917
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -147,9 +147,9 @@ metadata:
   name: appconnect-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-appconnect-11.3.0
+  displayName: ibm-appconnect-11.5.1
   publisher: IBM
-  image: icr.io/cpopen/appconnect-operator-catalog@sha256:f71741102e761c5607504b55c61856adbfbf351086e0fe24e1176c347f8e1f56
+  image: icr.io/cpopen/appconnect-operator-catalog@sha256:79a9cb9b855d7ee1e10056e914df7aea6061d2cbffc7bfd6387a21b7fed76842
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -175,9 +175,9 @@ metadata:
   name: aspera-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-aspera-hsts-operator-1.5.12
+  displayName: ibm-aspera-hsts-operator-1.5.13
   publisher: IBM
-  image: icr.io/cpopen/aspera-hsts-catalog@sha256:536446293eea0a8804abaec6ec290a7f448bbdf95de44f38d8c36aacf7c0b143
+  image: icr.io/cpopen/aspera-hsts-catalog@sha256:8f75ef2c31ee0d7cb39ae0e5efacbc315483e659bdc024957490a7974de49427
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -189,9 +189,9 @@ metadata:
   name: ibm-eventendpointmanagement-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventendpointmanagement-11.1.3
+  displayName: ibm-eventendpointmanagement-11.2.0
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:a6f9d7a55ae4512e2421d629211c10950ef2070e0eff0d2870ca3417c60a1829
+  image: icr.io/cpopen/ibm-eventendpointmanagement-operator-catalog@sha256:362b58b3d7d462e22af2a8210133382590cf5e5725b070940624647feefe5fea
   sourceType: grpc
   updateStrategy:
     registryPoll:
@@ -203,16 +203,13 @@ metadata:
   name: ibm-eventautomation-flink-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventautomation-flink-1.1.3-linux-amd64
+  displayName: ibm-eventautomation-flink-1.1.7
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:b1aca21993926bf5d5df775fcf80203be7a796ef839f4673856434ba7c8a5e72
+  image: icr.io/cpopen/ibm-eventautomation-flink-operator-catalog@sha256:383c5ee7c9d850bea7e9ec4ef2abba4af8e6340f96e2edae0606f4980fcf5439
   sourceType: grpc
   updateStrategy:
     registryPoll:
       interval: 30m0s
-  grpcPodConfig:
-    nodeSelector:
-      kubernetes.io/arch: amd64
 ---
 apiVersion: operators.coreos.com/v1alpha1
 kind: CatalogSource
@@ -220,13 +217,10 @@ metadata:
   name: ibm-eventprocessing-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventprocessing-1.1.3-linux-amd64
+  displayName: ibm-eventprocessing-1.1.7
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:361e96e5c399b5f028befc0ab323050d5020e0da1bf9639a221308596e2e7ef9
+  image: icr.io/cpopen/ibm-eventprocessing-operator-catalog@sha256:a08b3307ff18586d60c3ba76fc1e10b1ed40a160b742046c18b746cbc4f1a1d3
   sourceType: grpc
   updateStrategy:
     registryPoll:
       interval: 30m0s
-  grpcPodConfig:
-    nodeSelector:
-      kubernetes.io/arch: amd64
