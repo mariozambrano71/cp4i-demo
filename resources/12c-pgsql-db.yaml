@@ -36,6 +36,7 @@ spec:
       postgresql:
         pg_hba:
           - hostnossl pgsqldemo demouser all md5
+          - hostssl pgsqldemo demouser all scram-sha-256
   port: 5432
   postgresVersion: 15
   proxy:
