@@ -12,12 +12,6 @@ ES_NAMESPACE='tools'
 ################################
 # INITIAL EVENT STREAMS CONFIG #
 ################################
-if [ $CP4I_VER = "2022.4" ]
-then
-    ES_VERSION='11.1.6'
-else
-    ES_VERSION='11.2.5'
-fi
 case "$CP4I_VER" in
     "2022.4")
         ES_VERSION='11.1.6'
@@ -27,6 +21,9 @@ case "$CP4I_VER" in
         ;;
     "2023.4")
         ES_VERSION='11.3.2'
+        ;;
+    "16.1.0")
+        ES_VERSION='11.4.0'
         ;;
 esac 
 echo "Getting Bootstrap information..."

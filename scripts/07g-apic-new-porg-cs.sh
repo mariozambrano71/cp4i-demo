@@ -20,14 +20,16 @@ PORG_TITLE='CP4I Demo Provider Org'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
-if [ "$CP4I_VER" = "2023.4" ]
-then 
-    APIC_CMC_USER='integration-admin'
-    APIC_USER_REGISTRY='integration-keycloak'
-else
-    APIC_CMC_USER='admin'
-    APIC_USER_REGISTRY='common-services'
-fi
+case "$CP4I_VER" in
+   "2023.4" | "16.1.0")
+      APIC_CMC_USER='integration-admin'
+      APIC_USER_REGISTRY='integration-keycloak'
+      ;;
+   *)
+      APIC_CMC_USER='admin'
+      APIC_USER_REGISTRY='common-services'
+      ;;
+esac
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
 #################
