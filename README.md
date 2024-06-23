@@ -61,6 +61,8 @@ Note the scripts used in this guide have been developed and tested on mac os. Do
       scripts/00a-cp4i-prereq-vaidation.sh
       ```
 
+Once you confirm you have the required tools in your workstation you are ready to use the following guide:
+
 <details>
 <summary>
 A) Set environment variables:
