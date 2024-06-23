@@ -70,9 +70,9 @@ A) Set environment variables:
 
 1. Set the CP4I version you want to install. The options available are the latest LTS and CD versions, so use one of the following commands:
     ```
-    export CP4I_VER=2022.2
+    export CP4I_VER=2023.4
     or
-    export CP4I_VER=2023.2
+    export CP4I_VER=16.1.0
     ```
 2. Set the OCP type based on the storage classes in your cluster:
    ```
