@@ -16,3 +16,4 @@ spec:
     storage:
       storageClassName: ibmc-block-gold
       type: persistent-claim
+      size: 100M
