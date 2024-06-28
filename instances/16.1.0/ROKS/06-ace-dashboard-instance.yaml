@@ -39,3 +39,5 @@ spec:
     type: persistent-claim
     class: ibmc-file-gold-gid
   version: '12.0'
+  api:
+    enabled: true
