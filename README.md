@@ -725,7 +725,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    You should get a response like this:
    ```
-   ibm-eem-operator-58b798fb99-lg9sp                                 1/1     Running     0              3d23h
+   Succeeded
    ```
 3. Set passwords via environment variables:
    ```
