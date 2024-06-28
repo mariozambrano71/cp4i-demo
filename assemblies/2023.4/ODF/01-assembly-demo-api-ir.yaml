@@ -1,7 +1,7 @@
 apiVersion: integration.ibm.com/v1beta1
 kind: IntegrationAssembly
 metadata:
-  name: ia-demo
+  name: ia-demo-api-ir
   namespace: tools
 spec:
   license:
