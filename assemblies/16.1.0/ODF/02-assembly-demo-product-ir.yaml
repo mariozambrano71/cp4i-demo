@@ -37,6 +37,8 @@ spec:
           apis:
             integrationRuntimes:
               - name: jgr-customer-db-ir
+            security:
+              type: ClientIDSecret
           share:
             apim:
               credentialsSecret: apim-credentials

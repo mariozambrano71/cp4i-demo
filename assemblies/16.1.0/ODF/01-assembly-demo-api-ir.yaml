@@ -23,7 +23,7 @@ spec:
             integrationRuntime: 
               name: jgr-esapi-scram
             security:
-              type: ClientID
+              type: ClientIDSecret
           share:
             apim:
               credentialsSecret: apim-credentials
