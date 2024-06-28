@@ -287,7 +287,7 @@ F) Install Common Serviecs and its pre-requisites:
    ```
    Confirm the subscription has been completed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment cert-manager-operator-controller-manager -n cert-manager-operator -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment cert-manager-operator-controller-manager -n cert-manager-operator --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -327,7 +327,7 @@ F) Install Common Serviecs and its pre-requisites:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment/ibm-common-service-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment/ibm-common-service-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -375,7 +375,7 @@ H) Deploy Platform UI:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following commands:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -424,7 +424,7 @@ I) Deploy Asset Repo (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -491,8 +491,8 @@ J) Deploy APIC:
    ```
    Confirm the operators have been deployed successfully before moving to the next step running the following commands:
    ```
-   SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo   
-   SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo   
+   SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo   
+   SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo   
    ```
    You should get responses like these for both of them:
    ```
@@ -630,7 +630,7 @@ K) Deploy Event Streams:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo 
+   SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo 
    ```
    You should get a response like this:
    ```
@@ -721,7 +721,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-eem-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo 
+   SUB_NAME=$(oc get deployment ibm-eem-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo 
    ```
    You should get a response like this:
    ```
@@ -812,7 +812,7 @@ M) Deploy Enterprise Messaging - MQ:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -965,7 +965,7 @@ N) Deploy App Connect:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -1173,7 +1173,7 @@ P) Deploy Event Processing (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment flink-kubernetes-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment flink-kubernetes-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -1209,7 +1209,7 @@ P) Deploy Event Processing (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-ep-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-ep-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
@@ -1301,7 +1301,7 @@ Q) Enable Aspera (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-aspera-hsts-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-aspera-hsts-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    You should get a response like this:
    ```
