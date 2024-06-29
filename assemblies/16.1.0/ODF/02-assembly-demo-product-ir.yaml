@@ -25,7 +25,7 @@ spec:
             info:
               title: CustomerDB
               name: jgr-customer-db
-              version: '1.0'
+              version: '1.0.0'
             plans:
               default-plan:
                 rate-limits:
@@ -37,8 +37,8 @@ spec:
           apis:
             integrationRuntimes:
               - name: jgr-customer-db-ir
-            security:
-              type: ClientIDSecret
+                security:
+                  type: ClientIDSecret
           share:
             apim:
               credentialsSecret: apim-credentials
