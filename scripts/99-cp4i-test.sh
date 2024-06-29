@@ -3,6 +3,17 @@
 # Before running the script you need to set two environment variables called "MAILTRAP_USER" and "MAILTRAP_PWD" with your maintrap info, using these command: 
 # "export MAILTRAP_USER=my-mailtrap-user"
 # "export MAILTRAP_PWD=my-mailtrap-pwd"
+SUB_NAME=''
+while [ -z "$SUB_NAME" ]
+do
+   echo "Entering loop..."
+   SUB_NAME=$(oc get deployment cert-manager-operator-controller-manager -n cert-manager-operator --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')
+   echo "Sleeping for 5 seconds..."
+   sleep 5
+done
+echo $SUB_NAME
+oc get csv/$SUB_NAME -n cert-manager-operator --ignore-not-found -o jsonpath='{.status.phase}'
+exit 1
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
 ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
