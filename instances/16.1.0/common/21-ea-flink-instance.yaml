@@ -14,6 +14,9 @@ spec:
     taskmanager.numberOfTaskSlots: '4'
     table.exec.source.idle-timeout: 30 s
     json.ignore-parse-errors: 'true'
+    restart-strategy.type: 'none'
+    env.java.opts.jobmanager: '-Djavax.net.ssl.trustStore=/certs/eventautomation.jks -Djavax.net.ssl.trustStorePassword=eventautomationstore'
+    env.java.opts.taskmanager: '-Djavax.net.ssl.trustStore=/certs/eventautomation.jks -Djavax.net.ssl.trustStorePassword=eventautomationstore'
   serviceAccount: flink
   podTemplate:
     apiVersion: v1
@@ -26,9 +29,17 @@ spec:
           volumeMounts:
             - name: flink-logs
               mountPath: /opt/flink/log
+            - name: truststore
+              mountPath: /certs
       volumes:
         - name: flink-logs
           emptyDir: {}
+        - name: truststore
+          secret:
+            items:
+              - key: eventautomation.jks
+                path: eventautomation.jks
+            secretName: eventautomation-truststore
   jobManager:
     replicas: 1
     resource:

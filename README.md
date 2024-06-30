@@ -1179,7 +1179,11 @@ P) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
-3. Deploy Apache Flink instance:
+3. Prepare TrustStore for Event Automation:
+   ```
+   scripts/20d-ea-truststore-config.sh
+   ```
+4. Deploy Apache Flink instance:
    ```
    oc apply -f instances/${CP4I_VER}/common/21-ea-flink-instance.yaml
    ```
@@ -1191,7 +1195,7 @@ P) Deploy Event Processing (optional):
    ```
    READY
    ``` 
-4. Install Event Processing Catalog Source:
+5. Install Event Processing Catalog Source:
    ```
    oc apply -f catalog-sources/${CP4I_VER}/15-event-processing-catalog-source.yaml
    ```
@@ -1203,7 +1207,7 @@ P) Deploy Event Processing (optional):
    ```
    READY
    ```
-5. Install Event Processing Operator:
+6. Install Event Processing Operator:
    ```
    oc apply -f subscriptions/${CP4I_VER}/11-event-processing-subscription.yaml
    ```
@@ -1215,11 +1219,11 @@ P) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
-6. Set password via environment variables:
+7. Set password via environment variables:
    ```
    export EP_ADMIN_PWD=<ep-admin-pwd>
    ```
-7. Deploy Event Processing instance:
+8. Deploy Event Processing instance:
    ```
    scripts/20b-ea-ep-inst-deploy.sh
    ```
@@ -1231,7 +1235,7 @@ P) Deploy Event Processing (optional):
    ```
    Running
    ``` 
-8. Install PGSQL Operator:
+9. Install PGSQL Operator:
    ```
    oc apply -f resources/12a-pgsql-subscription.yaml
    ```
@@ -1243,11 +1247,11 @@ P) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
-9. Create configmap with db configuration:
+10. Create configmap with db configuration:
    ```
    oc apply -f resources/12b-pgsql-config.yaml
    ```
-10. Deploy a PGSQL DB instance:
+11. Deploy a PGSQL DB instance:
       ```
       oc apply -f resources/12c-pgsql-db.yaml
       ```
@@ -1259,7 +1263,7 @@ P) Deploy Event Processing (optional):
       ```
       True
       ``` 
-11. Get information to access EA instances:
+12. Get information to access EA instances:
       ```
       scripts/20c-ea-access-info.sh
       ```
