@@ -22,8 +22,9 @@ ES_USER_ID='ace-user'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 #ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
-oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
-ES_USER_PWD=`cat password`
+#oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
+#ES_USER_PWD=`cat password`
+ES_USER_PWD=$(oc get secret ${ES_USER_ID} -n ${ES_NAMESPACE} -o=jsonpath='{.data.password}' | base64 -d)
 oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
 ES_CA_CERT_PEM=`awk '{print "            "$0}' ca.crt`
 GUUID=$(uuidgen | awk '{print tolower($0)}') 
@@ -85,6 +86,6 @@ then
 fi
 #######################################
 echo "Cleaning up temp files..." 
-rm -f password
+#rm -f password
 rm -f ca.crt
 echo "APIs have been published to Drafts" 
