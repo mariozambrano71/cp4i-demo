@@ -1237,7 +1237,7 @@ P) Deploy Event Processing (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get csv/postgresoperator.v5.6.0 --ignore-not-found -o jsonpath='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment pgo -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
    ```
    You should get a response like this:
    ```
