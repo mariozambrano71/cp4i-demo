@@ -5,5 +5,5 @@
     "controls": [],
     "hidden": false,
     "allowSubscriptions": true,
-    "gatewayGroups": [ "gateway-group" ]
+    "gatewayGroups": [ "egw-group" ]
 }
