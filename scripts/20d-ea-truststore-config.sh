@@ -5,7 +5,7 @@ echo "Creating TrustStore for Event Automation..."
 ###################
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
-EEM_GW_INST_NAME='eem-gw-demo'
+EEM_GW_INST_NAME='eem-demo-gw'
 EEM_NAMESPACE='tools'
 # PREPARE TRUSTSTORE
 oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
