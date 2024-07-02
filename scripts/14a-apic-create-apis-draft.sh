@@ -21,13 +21,13 @@ ES_USER_ID='ace-user'
 ######################
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 #ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
-ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+#ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
 #oc extract secret/${ES_USER_ID} -n ${ES_NAMESPACE} --keys=password
 #ES_USER_PWD=`cat password`
-ES_USER_PWD=$(oc get secret ${ES_USER_ID} -n ${ES_NAMESPACE} -o=jsonpath='{.data.password}' | base64 -d)
-oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
-ES_CA_CERT_PEM=`awk '{print "            "$0}' ca.crt`
-GUUID=$(uuidgen | awk '{print tolower($0)}') 
+#ES_USER_PWD=$(oc get secret ${ES_USER_ID} -n ${ES_NAMESPACE} -o=jsonpath='{.data.password}' | base64 -d)
+#oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
+#ES_CA_CERT_PEM=`awk '{print "            "$0}' ca.crt`
+#GUUID=$(uuidgen | awk '{print tolower($0)}') 
 #################
 # LOGIN TO APIC #
 #################
@@ -72,20 +72,18 @@ apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/
 # AsyncAPI
 if [ ! -z "$EEM_APIC_INT" ]
 then
-    #( echo "cat <<EOF" ; cat templates/template-apic-api-def-asyncapi.yaml ;) | \
-    #    ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
-    #    ES_USER_ID=${ES_USER_ID} \
-    #    ES_USER_PWD=${ES_USER_PWD} \
-    #    ES_CA_CERT_PEM=${ES_CA_CERT_PEM} \
-    #    GUUID=${GUUID} \
-    #    BOOTSTRAP_VAL='$(bootstrapServerAddress)' \
-    #    sh > resources/jgrasyncapi_1.0.0.yaml
     cp artifacts/cp4i-es-demo-topic.yaml resources/
     echo "Publishing AsyncAPI and Product in Draft mode..."
     apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/06-jgr-asyncapi-product.yaml
 fi
+# WatsonX API
+if [ ! -z "$EA_WATSONX" ]
+then
+    echo "Publishing WatsonX API and Product in Draft mode..."
+    apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/15-watsonx-ea-product.yaml
+fi
 #######################################
 echo "Cleaning up temp files..." 
 #rm -f password
-rm -f ca.crt
+#rm -f ca.crt
 echo "APIs have been published to Drafts" 
