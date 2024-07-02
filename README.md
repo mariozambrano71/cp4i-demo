@@ -697,6 +697,15 @@ K) Deploy Event Streams:
    ```
    scripts/07k-apic-analytic-offload-config.sh
    ```
+9. Enable APIC to work with EA for WatsonX (optional):
+   1. Run script:
+      ```
+      scripts/07l-apic-gw-config-ea-watsonx.sh
+      ```
+   2. Set environment variable:
+      ```
+      export EA_WATSONX=YES
+      ```
 </details>
 &nbsp; 
 
