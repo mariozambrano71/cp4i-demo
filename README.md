@@ -1130,6 +1130,10 @@ N) Deploy App Connect:
       ```
       oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/02-assembly-demo-product-ir.yaml
       ```
+22. Deploy Assembly with managed Integration Runtime and Declarative API Product without security (optional):
+      ```
+      oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/03-assembly-demo-product-ir.yaml
+      ```
 </details>
 &nbsp; 
 
