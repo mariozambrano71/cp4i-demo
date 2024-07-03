@@ -9,7 +9,7 @@ spec:
     - ${APIC_HOST}
   issuerRef:
     group: cert-manager.io
-    kind: xtraer
+    kind: ClusterIssuer
     name: selfsigned-issuer
   privateKey:
     algorithm: RSA
