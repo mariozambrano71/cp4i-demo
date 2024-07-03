@@ -48,7 +48,7 @@ jq --arg PORTAL_URL $APIC_PORTAL_URL \
    del(.created_at, .updated_at)' \
    catalog-setting.json > catalog-setting-sandbox.json
 echo "Enabling Portal in Catalog Sandbox..."
-apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-sandbox.json
+#apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-sandbox.json
 #########################################
 # CREATE DEMO CATALOG AND ENABLE PORTAL #
 #########################################

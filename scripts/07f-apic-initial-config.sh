@@ -56,6 +56,8 @@ apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p
 ################################################## 
 echo "Enabling API Key multiple time usage..."
 apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
+echo "Update session expiration time to live..."
+apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
 echo "Getting Mail Server Info..."
 apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json $APIC_MAILSERVER_NAME
 echo "Updating Mail Server Info..."
