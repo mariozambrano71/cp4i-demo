@@ -291,7 +291,7 @@ F) Install Common Serviecs and its pre-requisites:
    ```
    You should get a response like this:
    ```
-   =Succeeded
+   Succeeded
    ```
 2. Install Postgress SQL Catalog Source:
    ```
@@ -1125,6 +1125,10 @@ N) Deploy App Connect:
 21. Deploy Assembly with managed Integration Runtime and Declarative API related to ES (optional):
       ```
       oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/01-assembly-demo-api-ir.yaml
+      ```
+22. Deploy Assembly with managed Integration Runtime and Declarative API Product with Security enabled (optional):
+      ```
+      oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/02-assembly-demo-product-ir.yaml
       ```
 </details>
 &nbsp; 
