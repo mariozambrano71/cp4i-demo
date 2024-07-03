@@ -80,6 +80,11 @@ apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalo
 #################################################
 echo "Publishing Product with Rest API in Demo Catalog..."
 apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
+if [ ! -z "$EA_WATSONX" ]
+then
+    echo "Publishing Product with WatsonX API in Demo Catalog..."
+    apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/15-watsonx-ea-product.yaml
+fi
 ####################################
 # UPDATE CATALOGS WITH EEM GATEWAY #
 ####################################

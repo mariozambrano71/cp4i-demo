@@ -55,7 +55,6 @@ x-ibm-configuration:
           graphql-send-type: detect
           websocket-upgrade: false
           target-url: $(target-url)$(request.path)$(request.search)
-          tls-profile: tls-client-profile-catalog-default:1.0.0
       - parse:
           version: 2.2.0
           title: parse
