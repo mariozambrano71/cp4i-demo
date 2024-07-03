@@ -43,7 +43,7 @@ spec:
             apim:
               credentialsSecret: apim-credentials
               providerOrg: cp4i-demo-org
-              catalog: sandbox
+              catalog: demo
       - kind: IntegrationRuntime
         metadata:
           name: jgr-customer-db-ir
