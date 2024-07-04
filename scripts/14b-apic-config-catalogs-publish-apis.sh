@@ -37,21 +37,22 @@ fi
 ###########################################
 echo "Getting Portal URL..."
 APIC_PORTAL_URL=$(apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG | awk '{print $4}')
-echo $APIC_PORTAL_URL
-echo "Getting Sandbox Catalog Settings..."
-apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
-echo "Updating Catalog Settings File..."
-jq --arg PORTAL_URL $APIC_PORTAL_URL \
-   --arg APIC_PORTAL_TYPE $APIC_PORTAL_TYPE \
-   '.portal.type=$APIC_PORTAL_TYPE |
-   .portal.portal_service_url=$PORTAL_URL |
-   del(.created_at, .updated_at)' \
-   catalog-setting.json > catalog-setting-sandbox.json
-echo "Enabling Portal in Catalog Sandbox..."
+#echo $APIC_PORTAL_URL
+#echo "Getting Sandbox Catalog Settings..."
+#apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
+#echo "Updating Catalog Settings File..."
+#jq --arg PORTAL_URL $APIC_PORTAL_URL \
+#   --arg APIC_PORTAL_TYPE $APIC_PORTAL_TYPE \
+#   '.portal.type=$APIC_PORTAL_TYPE |
+#   .portal.portal_service_url=$PORTAL_URL |
+#   del(.created_at, .updated_at)' \
+#   catalog-setting.json > catalog-setting-sandbox.json
+#echo "Enabling Portal in Catalog Sandbox..."
 #apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG catalog-setting-sandbox.json
 #########################################
 # CREATE DEMO CATALOG AND ENABLE PORTAL #
 #########################################
+echo "Getting Sandbox Catalog definition..."
 apic catalogs:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json $APIC_CATALOG
 jq --arg CATALOG_NAME $CATALOG_NAME \
    --arg CATALOG_TITLE $CATALOG_TITLE \
@@ -64,13 +65,14 @@ jq --arg CATALOG_NAME $CATALOG_NAME \
 echo "Creating Demo Catalog..."
 CATALOG_URL=$(apic catalogs:create --server $APIC_MGMT_SERVER --org $APIC_ORG demo.json | awk '{print $2}')
 echo "Getting Demo Catalog Settings..."
-rm -f catalog-setting.json
+#rm -f catalog-setting.json
 apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
 echo "Updating Catalog Settings File..."
 jq --arg PORTAL_URL $APIC_PORTAL_URL \
    --arg APIC_PORTAL_TYPE $APIC_PORTAL_TYPE \
    '.portal.type=$APIC_PORTAL_TYPE |
    .portal.portal_service_url=$PORTAL_URL |
+   .consumer_catalog_enabled=false |
    del(.created_at, .updated_at)' \
    catalog-setting.json > catalog-setting-demo.json
 echo "Enabling Portal in Catalog Demo..."
@@ -114,7 +116,7 @@ fi
 #######################################
 echo "Cleaning up temp files..." 
 rm -f catalog-setting.json
-rm -f catalog-setting-sandbox.json
+#rm -f catalog-setting-sandbox.json
 rm -f catalog-setting-demo.json
 rm -f sandbox.json
 rm -f demo.json

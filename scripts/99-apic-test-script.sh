@@ -102,9 +102,9 @@ POrgMode()
    ###############################
    #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
    #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
-   #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
+   apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
    #apic catalogs:get --s
-   apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
+   #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
    #########################
    # PROCESS RESPONSE FILE #
