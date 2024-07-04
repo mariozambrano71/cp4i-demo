@@ -1126,10 +1126,6 @@ N) Deploy App Connect:
       ```
       oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/01-assembly-demo-api-ir.yaml
       ```
-22. Deploy Assembly with managed Integration Runtime and Declarative API Product with Security enabled (optional):
-      ```
-      oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/02-assembly-demo-product-ir.yaml
-      ```
 22. Deploy Assembly with managed Integration Runtime and Declarative API Product without security (optional):
       ```
       oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/03-assembly-demo-product-ir.yaml
@@ -1162,7 +1158,11 @@ O) Configure APIC for demo:
    ```
    scripts/14d-apic-create-apps-subscription.sh
    ```
-6. Get Portal access info:
+6. Deploy Assembly with managed Integration Runtime and Declarative API Product with Security enabled in Demo Catalog (optional):
+      ```
+      oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/02-assembly-demo-product-ir.yaml
+      ```
+7. Get Portal access info:
    ```
    scripts/14f-apic-ptl-access-info.sh
    ```
