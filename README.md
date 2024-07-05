@@ -653,6 +653,7 @@ K) Deploy Event Streams:
    oc apply -f resources/02a-es-initial-config-jgr-topics.yaml
    oc apply -f resources/02a-es-initial-config-jgr-users.yaml
    oc apply -f resources/02a-es-initial-config-ea-topics.yaml -n tools
+   oc apply -f resources/02a-es-initial-config-watsonx-topics.yaml -n tools
    ```
 5. Enable Kafka Connect:
    ```
