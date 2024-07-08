@@ -40,16 +40,22 @@ apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p
 ###########################
 # CREATE NEW PROVIDER ORG #
 ###########################
-echo "Getting Values to Create Provider Organization..."
-USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $4}')
-echo "Preparing POrg File for user " $APIC_CMC_USER
-( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
-    PORG_NAME=${PORG_NAME} \
-    PORG_TITLE=${PORG_TITLE} \
-    USER_URL=${USER_URL} \
-    sh > provider-org.json
-echo "Creating PORG for user " $APIC_CMC_USER
-apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
-echo "Cleaning up temp files..."
-rm -f provider-org.json
-echo "Provider Organization has been created."
+PORG=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname=$PORG_NAME '$1 == porgname { ++count } END { print count }')
+if [ -z $PORG ] 
+then 
+   echo "Getting Values to Create Provider Organization..."
+   USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $4}')
+   echo "Preparing POrg File for user " $APIC_CMC_USER
+   ( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
+       PORG_NAME=${PORG_NAME} \
+       PORG_TITLE=${PORG_TITLE} \
+       USER_URL=${USER_URL} \
+       sh > provider-org.json
+   echo "Creating PORG for user " $APIC_CMC_USER
+   apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
+   echo "Cleaning up temp files..."
+   rm -f provider-org.json
+   echo "Provider Organization has been created."
+else 
+   echo "Provider Organization already existed."
+fi 
