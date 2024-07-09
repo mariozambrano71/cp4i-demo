@@ -9,7 +9,7 @@ echo "Event Endpoint Manager Configuration..."
 ###################
 # INPUT VARIABLES #
 ###################
-EEM_INST_NAME='eem-mgr-demo'
+EEM_INST_NAME='eem-demo-mgr'
 EEM_NAMESPACE='tools'
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
@@ -18,6 +18,16 @@ ES_NAMESPACE='tools'
 ##########################
 EEM_API=$(oc get route -n $EEM_NAMESPACE ${EEM_INST_NAME}-ibm-eem-admin -ojsonpath='https://{.spec.host}')
 echo $EEM_API
+
+RESPONSE=$(curl -X POST -s -k \
+     --dump-header eem-api-header \
+     -H 'Accept: application/json' \
+     -H 'Content-Type: application/json' \
+     -H "Authorization: Bearer $EEM_TOKEN" \
+     --data @eem-es-cluster.json \
+     --output eem-response-data.json \
+     --write-out '%{response_code}' \
+     $EEM_API/eem/clusters)
 
     curl -X GET -s -k \
          --dump-header eem-api-header \
@@ -28,17 +38,45 @@ echo $EEM_API
          --write-out '%{response_code}' \
          $EEM_API/eem/clusters
 
-exit
+#jq '.[] | select (.name | contains("es-demo"))' eem-response-data.json
+clusterId=$(jq 'map(select(.name | contains("es-demo"))) | .[] .id' eem-response-data.json)
+if [ -z $clusterId ]
+then
+     echo "Cluster does NOT exist"
+else
+     echo "Cluster does exist"
+fi
 
     curl -X GET -s -k \
          --dump-header eem-api-header \
-         -H 'Accept: application/yaml' \
+         -H 'Accept: application/json' \
          -H 'Content-Type: application/json' \
          -H "Authorization: Bearer $EEM_TOKEN" \
          --output eem-response-data.json \
          --write-out '%{response_code}' \
-         $EEM_API/eem/options/d76c45c1-1a7b-405b-a655-7c70f88301e5/apicasyncapi
-#eventSourceId=$(jq .id eem-response-data.json)
+         $EEM_API/eem/eventsources
+
+#eventSourceId=$(jq 'map(select(.topic.name | contains("CANCELLATIONS"))) | .[] .id' eem-response-data.json)
+topicName="CANCELLATIONS.AVRO"
+eventSourceId=$(jq --arg topicName "$topicName" 'map(select(.topic.name==$topicName)) | .[] .id' eem-response-data.json)
+if [ -z $eventSourceId ]
+then
+     echo "Event Source does NOT exist"
+else
+     echo "Event Source does exist"
+fi
+
+    curl -X GET -s -k \
+         --dump-header eem-api-header \
+         -H 'Accept: application/json' \
+         -H 'Content-Type: application/json' \
+         -H "Authorization: Bearer $EEM_TOKEN" \
+         --output eem-response-data.json \
+         --write-out '%{response_code}' \
+         $EEM_API/eem/options
+
+jq 'map(select(.alias=="CANCELS")) | .[] .id' eem-response-data.json
+jq -r 'map(select(.alias=="CANCELS")) | .[] .id' eem-response-data.json
 
 exit
 
