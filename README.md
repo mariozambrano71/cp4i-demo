@@ -473,7 +473,19 @@ J) Deploy APIC:
    ```
    READY
    ```
-2. Install APIC Catalog Source:
+2. Install DataPower Operator:
+   ```
+   oc apply -f subscriptions/${CP4I_VER}/03-datapower-subscription.yaml 
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo 
+   ```
+   You should get responses like these for both of them:
+   ```
+   Succeeded
+   ```
+3. Install APIC Catalog Source:
    ```
    oc apply -f catalog-sources/${CP4I_VER}/07-api-connect-catalog-source.yaml
    ```
@@ -485,20 +497,19 @@ J) Deploy APIC:
    ```
    READY
    ```
-3. Install APIC Operator (including DataPower):
+4. Install APIC Operator:
    ```
    oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml 
    ```
-   Confirm the operators have been deployed successfully before moving to the next step running the following commands:
-   ```
-   SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo   
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```  
    SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo   
    ```
    You should get responses like these for both of them:
    ```
    Succeeded
    ```
-4. Deploy APIC instance with some extra features enabled:
+5. Deploy APIC instance with some extra features enabled:
    ```
    scripts/07d-apic-inst-deploy-instana.sh
    ```
@@ -510,19 +521,19 @@ J) Deploy APIC:
    ```
    Ready
    ```
-5. Configure APIC integration with Instana (optional):
+6. Configure APIC integration with Instana (optional):
    ```
    scripts/07e-apic-instana-config.sh
    ```
-6. Configure the email server in APIC:
+7. Configure the email server in APIC:
    ```
    scripts/07f-apic-initial-config.sh
    ```
-7. Create a Provider Organization for admin user:
+8. Create a Provider Organization for admin user:
    ```
    scripts/07g-apic-new-porg-cs.sh
    ```
-8. Create a Provider Organization for user in local registry (optional):
+9. Create a Provider Organization for user in local registry (optional):
    1. Set environment variables:
       ```
       export USER_NAME=<your-user-name>
@@ -535,17 +546,17 @@ J) Deploy APIC:
       ```
       scripts/07h-apic-new-porg-lur.sh
       ```
-9. Set API Key for post deployment configuration:
+10. Set API Key for post deployment configuration:
    1. Get API Key following instructions listed [here](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=applications-managing-platform-rest-api-keys#taskcapim_mng_apikeys__steps__1)
    2. Set environment variable for API Key:
       ```
       export APIC_API_KEY=<my-apic-api-key>
       ```
-10. Create Secret for Assemblies (optional):
+11. Create Secret for Assemblies (optional):
       ```
       scripts/07i-apic-secret-cp4i-alt.sh
       ```
-11. Deploy extra API Gateway (optional):
+12. Deploy extra API Gateway (optional):
       ```
       scripts/07j-apic-extra-gw-deploy.sh
       ```
@@ -557,7 +568,7 @@ J) Deploy APIC:
       ```
       Running
       ```
-12. Enable WebUI for extra API Gateway (optional):
+13. Enable WebUI for extra API Gateway (optional):
       1. Attach to the API Gateway pod:
          ```
          oc attach -it gwv6-0 -n cp4i-dp
@@ -580,7 +591,7 @@ J) Deploy APIC:
          ```
       11. Go to your favorite browser and enter the URL.
          *Note*: This is ONLY for demo purposes and show the Web UI but you shouldn't be making changes to a DP Gateway running on containers via the Web UI.
-13. Post extra gateway deploy configuration (optional):
+14. Post extra gateway deploy configuration (optional):
       1. Get the required info:
          ```
          scripts/07g-apic-extra-dp-info.sh
