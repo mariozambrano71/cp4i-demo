@@ -57,10 +57,10 @@ then
      clusterId=$(jq .id eem-response-data.json)
 else
      echo "Cluster does exist."
+     echo "ClusterID = " $clusterId
 fi
 #topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.ONLINE" "ORDERS.NEW" "STOCK.NOSTOCK" "SENSOR.READINGS" "STOCK.MOVEMENT" "cp4i-es-demo-topic")
 topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.ONLINE" "ORDERS.NEW" "STOCK.NOSTOCK" "SENSOR.READINGS" "STOCK.MOVEMENT" "PRODUCT.RETURNS" "PRODUCT.REVIEWS" "cp4i-es-demo-topic")
-topicName
 for topic in "${topics[@]}"
 do
      echo "Checking if Topic already exists..."
@@ -90,8 +90,9 @@ do
           eventSourceId=$(jq .id eem-response-data.json)
      else
           echo "Event Source does exist"
+          echo "EventSourceID = " $eventSourceId
      fi
-     echo "Checking if Topic already exists..."
+     echo "Checking if Option already exists..."
      curl -X GET -s -k \
           --dump-header eem-api-header \
           -H 'Accept: application/json' \
@@ -100,8 +101,8 @@ do
           --output eem-response-data.json \
           --write-out '%{response_code}' \
           $EEM_API/eem/options
-     optionName=$(jq -r '.alias'  templates/template-eem-eventsource-$topic.json)    
-     asyncapiOptionId=$(jq --arg optionName "$optionName" 'map(select(.alias==$optionName)) | .[] .id' eem-response-data.json)
+     optionName=$(jq -r '.alias' templates/template-eem-option-$topic.json)    
+     asyncapiOptionId=$(jq -r --arg optionName "$optionName" 'map(select(.alias==$optionName)) | .[] .id' eem-response-data.json)
      if [ -z $asyncapiOptionId ]
      then
           echo "Option does NOT exist"
@@ -118,6 +119,7 @@ do
           asyncapiOptionId=$(jq -r .id eem-response-data.json)
      else
           echo "Option does exist"
+          echo "AsyncAPIOptionID = " $asyncapiOptionId
      fi
      if [ ! -z $EEM_APIC_INT ]
      then
