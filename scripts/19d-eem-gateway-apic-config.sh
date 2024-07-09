@@ -39,7 +39,14 @@ INTEGRATION_URL=$(apic integrations:get event-gateway --subcollection gateway-se
     DEFAULT_TLS_SERVER_PROFILE_URL=${DEFAULT_TLS_SERVER_PROFILE_URL} \
     INTEGRATION_URL=${INTEGRATION_URL} \
     sh > eem-apic-event-gateway.json
-apic gateway-services:create --server $APIC_MGMT_SERVER --availability-zone $APIC_AVAILABILITY_ZONE --org $APIC_ADMIN_ORG --format json eem-apic-event-gateway.json
+GTWYSVCS_LIST=$(apic gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE | awk '$1 == "eem-gateway-service" { ++count } END { print count }')
+if [ -z $GTWYSVCS_LIST ] 
+then 
+    echo "Creating Gateway Service for EEM..."
+    apic gateway-services:create --server $APIC_MGMT_SERVER --availability-zone $APIC_AVAILABILITY_ZONE --org $APIC_ADMIN_ORG --format json eem-apic-event-gateway.json
+else
+    echo "Gateway Service for EEM already exists."
+fi
 #
 echo "Cleaning up temp files..."
 rm -f eem-apic-event-gateway.json
