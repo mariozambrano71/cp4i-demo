@@ -666,7 +666,7 @@ K) Deploy Event Streams:
    oc apply -f resources/02a-es-initial-config-ea-topics.yaml -n tools
    oc apply -f resources/02a-es-initial-config-watsonx-topics.yaml -n tools
    ```
-5. Enable Kafka Connect:
+5. Enable Kafka Connect base:
    ```
    scripts/08c-event-streams-kafka-connect-config.sh
    ```
@@ -678,7 +678,19 @@ K) Deploy Event Streams:
    ```
    Ready
    ```
-6. Enable Kafka Bridge (Optional):
+6. Enable Kafka Connect for WatsonX (optional):
+   ```
+   scripts/08f-event-streams-kafka-connect-watsonx-config.sh
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   oc get kafkaconnects watsonx-demo-sources -n tools -o jsonpath='{.status.conditions[0].type}';echo
+   ```
+   Note this will take few minutes, but at the end you should get a response like this:
+   ```
+   Ready
+   ```
+7. Enable Kafka Bridge (Optional):
    ```
    scripts/08d-event-streams-kafka-bridge-config.sh
    ```
@@ -690,7 +702,7 @@ K) Deploy Event Streams:
    ```
    Ready
    ```
-7. Enable Kafka Connector:
+8. Enable Kafka Connector base:
    ```
    scripts/08e-event-streams-kafka-connector-datagen-config.sh
    ```
@@ -705,11 +717,29 @@ K) Deploy Event Streams:
    kafka-datagen-avro   jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
    kafka-datagen-reg    jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
    ```
-8. Enable APIC Analytics offloading to Kafka Topic (optional):
+9. Enable Kafka Connector Weather for WatsonX (optional):
+   1. Set environment variable:
+      ```
+      export OPEN_WEATHER_API_KEY=<your-open-weather-api-key>
+      ```
+   2. Run script:
+      ```
+      scripts/08g-event-streams-kafka-connector-weather-config.sh
+      ```
+10. Enable Kafka Connector Weather for WatsonX (optional):
+   1. Set environment variable:
+      ```
+      export ALPHA_VANTAGE_API_KEY=<your-alpha-vantage-api-key>
+      ```
+   2. Run script:
+      ```
+      scripts/08h-event-streams-kafka-connector-stock-prices-config.sh
+      ```
+11. Enable APIC Analytics offloading to Kafka Topic (optional):
    ```
    scripts/07k-apic-analytic-offload-config.sh
    ```
-9. Enable APIC to work with EA for WatsonX (optional):
+12. Enable APIC to work with EA for WatsonX (optional):
    1. Run script:
       ```
       scripts/07l-apic-gw-config-ea-watsonx.sh

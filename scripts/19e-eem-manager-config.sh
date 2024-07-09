@@ -31,42 +31,94 @@ ES_PASSWORD=$(oc get secret eem-user -n $ES_NAMESPACE -ojsonpath='{.data.passwor
     ES_CERTIFICATE=${ES_CERTIFICATE} \
     ES_PASSWORD=${ES_PASSWORD} \
     sh > eem-es-cluster.json
-curl -X POST -s -k \
+echo "Checking if ES Cluster exists..."
+curl -X GET -s -k \
      --dump-header eem-api-header \
      -H 'Accept: application/json' \
      -H 'Content-Type: application/json' \
      -H "Authorization: Bearer $EEM_TOKEN" \
-     --data @eem-es-cluster.json \
      --output eem-response-data.json \
      --write-out '%{response_code}' \
      $EEM_API/eem/clusters
-clusterId=$(jq .id eem-response-data.json)
-#topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.ONLINE" "ORDERS.NEW" "STOCK.NOSTOCK" "SENSOR.READINGS" "STOCK.MOVEMENT" "cp4i-es-demo-topic")
-topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.ONLINE" "ORDERS.NEW" "STOCK.NOSTOCK" "SENSOR.READINGS" "STOCK.MOVEMENT" "PRODUCT.RETURNS" "PRODUCT.REVIEWS" "cp4i-es-demo-topic")
-for topic in "${topics[@]}"
-do
+clusterId=$(jq 'map(select(.name=="es-demo")) | .[] .id' eem-response-data.json)
+if [ -z $clusterId ]
+then
+     echo "Cluster does NOT exist."
+     echo "Creating ES Cluster reference in EEM..."
      curl -X POST -s -k \
           --dump-header eem-api-header \
           -H 'Accept: application/json' \
           -H 'Content-Type: application/json' \
           -H "Authorization: Bearer $EEM_TOKEN" \
-          --data "$(cat templates/template-eem-eventsource-$topic.json | jq ".clusterId |= ${clusterId}")" \
+          --data @eem-es-cluster.json \
+          --output eem-response-data.json \
+          --write-out '%{response_code}' \
+          $EEM_API/eem/clusters
+     clusterId=$(jq .id eem-response-data.json)
+else
+     echo "Cluster does exist."
+fi
+#topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.ONLINE" "ORDERS.NEW" "STOCK.NOSTOCK" "SENSOR.READINGS" "STOCK.MOVEMENT" "cp4i-es-demo-topic")
+topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.ONLINE" "ORDERS.NEW" "STOCK.NOSTOCK" "SENSOR.READINGS" "STOCK.MOVEMENT" "PRODUCT.RETURNS" "PRODUCT.REVIEWS" "cp4i-es-demo-topic")
+topicName
+for topic in "${topics[@]}"
+do
+     echo "Checking if Topic already exists..."
+     curl -X GET -s -k \
+          --dump-header eem-api-header \
+          -H 'Accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer $EEM_TOKEN" \
           --output eem-response-data.json \
           --write-out '%{response_code}' \
           $EEM_API/eem/eventsources
-     eventSourceId=$(jq .id eem-response-data.json)
-
-     curl -X POST -s -k \
+     topicName=$(jq -r '.topic.name'  templates/template-eem-eventsource-$topic.json)    
+     eventSourceId=$(jq --arg topicName "$topicName" 'map(select(.topic.name==$topicName)) | .[] .id' eem-response-data.json)
+     if [ -z $eventSourceId ]
+     then
+          echo "Event Source does NOT exist"
+          echo "Creating Topic..." $topicName
+          curl -X POST -s -k \
+               --dump-header eem-api-header \
+               -H 'Accept: application/json' \
+               -H 'Content-Type: application/json' \
+               -H "Authorization: Bearer $EEM_TOKEN" \
+               --data "$(cat templates/template-eem-eventsource-$topic.json | jq ".clusterId |= ${clusterId}")" \
+               --output eem-response-data.json \
+               --write-out '%{response_code}' \
+               $EEM_API/eem/eventsources
+          eventSourceId=$(jq .id eem-response-data.json)
+     else
+          echo "Event Source does exist"
+     fi
+     echo "Checking if Topic already exists..."
+     curl -X GET -s -k \
           --dump-header eem-api-header \
           -H 'Accept: application/json' \
           -H 'Content-Type: application/json' \
           -H "Authorization: Bearer $EEM_TOKEN" \
-          --data "$(cat templates/template-eem-option-$topic.json | jq ".eventSourceId |= ${eventSourceId}")" \
           --output eem-response-data.json \
           --write-out '%{response_code}' \
           $EEM_API/eem/options
-     asyncapiOptionId=$(jq -r .id eem-response-data.json)
-
+     optionName=$(jq -r '.alias'  templates/template-eem-eventsource-$topic.json)    
+     asyncapiOptionId=$(jq --arg optionName "$optionName" 'map(select(.alias==$optionName)) | .[] .id' eem-response-data.json)
+     if [ -z $asyncapiOptionId ]
+     then
+          echo "Option does NOT exist"
+          echo "Creating Option..." $optionName
+          curl -X POST -s -k \
+               --dump-header eem-api-header \
+               -H 'Accept: application/json' \
+               -H 'Content-Type: application/json' \
+               -H "Authorization: Bearer $EEM_TOKEN" \
+               --data "$(cat templates/template-eem-option-$topic.json | jq ".eventSourceId |= ${eventSourceId}")" \
+               --output eem-response-data.json \
+               --write-out '%{response_code}' \
+               $EEM_API/eem/options
+          asyncapiOptionId=$(jq -r .id eem-response-data.json)
+     else
+          echo "Option does exist"
+     fi
      if [ ! -z $EEM_APIC_INT ]
      then
           echo "Getting AsyncAPI for APIC..."
@@ -79,7 +131,6 @@ do
                --write-out '%{response_code}' \
                $EEM_API/eem/options/${asyncapiOptionId}/apicasyncapi
      fi
-
 done
 echo "Cleaning up temp files..."
 rm -f ca.crt

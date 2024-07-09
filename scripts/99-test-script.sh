@@ -65,3 +65,13 @@ echo "$OCSTATUS"
 #else
 #    echo "Something is wrong"
 #fi
+topics=("CANCELLATIONS" "CUSTOMERS.NEW" "DOOR.BADGEIN" "ORDERS.ONLINE" "ORDERS.NEW" "STOCK.NOSTOCK" "SENSOR.READINGS" "STOCK.MOVEMENT" "PRODUCT.RETURNS" "PRODUCT.REVIEWS" "cp4i-es-demo-topic")
+topicName=("JGR" "IAHA" "CAGH" "MJGH")
+i=0
+for topic in "${topics[@]}"
+do
+   echo $topic
+   echo $i
+   let "i+=1"
+   echo ${topicName[0]}
+done
