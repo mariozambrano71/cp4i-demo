@@ -60,7 +60,7 @@ echo "Preparing Consumer Org File"
     PORG_URL=${PORG_URL} \
     CATALOG_URL=${CATALOG_URL} \
     sh > consumer-org.json
-CORG_LIST=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk '$1 == "AppDevOrg" { ++count } END { print count }')
+CORG_LIST=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk -v conorgname=$CONSUMER_ORG_NAME '$1 == conorgname { ++count } END { print count }')
 if [ -z $CORG_LIST ]
 then
     echo "Creating Consumer Org..."

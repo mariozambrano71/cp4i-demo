@@ -92,6 +92,8 @@ POrgMode()
    local CATALOG_NAME="demo"
    local CATALOG_TITLE="Demo"
    local CATALOG_SUMMARY="Demo Catalog"
+   local CONSUMER_ORG_NAME='AppDevOrg'
+   local APP_NAME='CP4I-Demo-App'
    #return
    ################################
    # LOGIN TO APIC WITH PORG USER #
@@ -152,7 +154,10 @@ POrgMode()
    #apic products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog
    #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
    #apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog
-   apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME
+   #apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME
+   #apic apps:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME
+   SUBS_LIST=$(apic subscriptions:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME | awk '{ ++count } END { print count }')
+   echo $SUBS_LIST
 }
 
 ############################################################

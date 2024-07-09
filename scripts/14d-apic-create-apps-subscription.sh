@@ -44,8 +44,14 @@ APP_NAME='CP4I-Demo-App'
     CATALOG_URL=${CATALOG_URL} \
     CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
     sh > demo-app.json
-echo "Creating Demo App for Consumer Org in Catalog Demo..."
-apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME demo-app.json
+APPS_LIST=$(apic apps:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME | awk -v appname=$APP_NAME '$1 == appname { ++count } END { print count }')
+if [ -z $APPS_LIST ]
+then
+    echo "Creating Demo App for Consumer Org in Catalog Demo..."
+    apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME demo-app.json
+else
+    echo "Demo App for Consumer Org in Catalog Demo already exists."
+fi
 APP_URL=$(jq -r '.url' "artifacts/CP4I-Demo-App.json")
 # Dflt App
 ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
@@ -55,8 +61,14 @@ APP_URL=$(jq -r '.url' "artifacts/CP4I-Demo-App.json")
     CATALOG_URL=${CATALOG_URL} \
     CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
     sh > dflt-app.json
-echo "Creating Dflt App for Consumer Org in Catalog Demo..."
-apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME dflt-app.json
+APPS_LIST=$(apic apps:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME | awk '$1 == "CP4I-Dflt-App" { ++count } END { print count }')
+if [ -z $APPS_LIST ]
+then
+    echo "Creating Dflt App for Consumer Org in Catalog Demo..."
+    apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME dflt-app.json
+else
+    echo "Dflt App for Consumer Org in Catalog Demo already exists."
+fi
 # Prem App
 ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
     APP_NAME='CP4I-Prem-App' \
@@ -65,8 +77,14 @@ apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --o
     CATALOG_URL=${CATALOG_URL} \
     CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
     sh > prem-app.json
-echo "Creating Prem App for Consumer Org in Catalog Demo..."
-apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME prem-app.json
+APPS_LIST=$(apic apps:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME | awk '$1 == "CP4I-Prem-App" { ++count } END { print count }')
+if [ -z $APPS_LIST ]
+then
+    echo "Creating Prem App for Consumer Org in Catalog Demo..."
+    apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME prem-app.json
+else
+    echo "Prem App for Consumer Org in Catalog Demo already exists."
+fi
 #############################################
 # CREATE SUSCRIPTION TO ASYNC PROD FROM APP #
 #############################################
@@ -84,8 +102,14 @@ then
         CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
         APP_URL=${APP_URL} \
         sh > subscription.json
-    echo "Creating Subscription for Default Plan in AsyncAPI..."
-    apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME subscription.json
+    SUBS_LIST=$(apic subscriptions:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME | awk '{ ++count } END { print count }')
+    if [ -z $APPS_LIST ]
+    then
+        echo "Creating Subscription for Default Plan in AsyncAPI..."
+        apic subscriptions:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME subscription.json
+    else
+        echo "Subscription for Default Plan in AsyncAPI already exists."
+    fi
 fi
 #######################################
 echo "Cleaning up temp files..." 
