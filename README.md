@@ -718,14 +718,14 @@ K) Deploy Event Streams:
    kafka-datagen-reg    jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
    ```
 9. Enable Kafka Connector Weather for WatsonX (optional):
-   1. Set environment variable:
-      ```
-      export OPEN_WEATHER_API_KEY=<your-open-weather-api-key>
-      ```
-   2. Run script:
-      ```
-      scripts/08g-event-streams-kafka-connector-weather-config.sh
-      ```
+      1. Set environment variable:
+         ```
+         export OPEN_WEATHER_API_KEY=<your-open-weather-api-key>
+         ```
+      2. Run script:
+         ```
+         scripts/08g-event-streams-kafka-connector-weather-config.sh
+         ```
 10. Enable Kafka Connector Weather for WatsonX (optional):
    1. Set environment variable:
       ```
