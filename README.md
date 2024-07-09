@@ -736,18 +736,18 @@ K) Deploy Event Streams:
          scripts/08h-event-streams-kafka-connector-stock-prices-config.sh
          ```
 11. Enable APIC Analytics offloading to Kafka Topic (optional):
-   ```
-   scripts/07k-apic-analytic-offload-config.sh
-   ```
+      ```
+      scripts/07k-apic-analytic-offload-config.sh
+      ```
 12. Enable APIC to work with EA for WatsonX (optional):
-   1. Run script:
-      ```
-      scripts/07l-apic-gw-config-ea-watsonx.sh
-      ```
-   2. Set environment variable:
-      ```
-      export EA_WATSONX=YES
-      ```
+      1. Run script:
+         ```
+         scripts/07l-apic-gw-config-ea-watsonx.sh
+         ```
+      2. Set environment variable:
+         ```
+         export EA_WATSONX=YES
+         ```
 </details>
 &nbsp; 
 
