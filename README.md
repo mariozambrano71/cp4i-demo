@@ -727,14 +727,14 @@ K) Deploy Event Streams:
          scripts/08g-event-streams-kafka-connector-weather-config.sh
          ```
 10. Enable Kafka Connector Weather for WatsonX (optional):
-   1. Set environment variable:
-      ```
-      export ALPHA_VANTAGE_API_KEY=<your-alpha-vantage-api-key>
-      ```
-   2. Run script:
-      ```
-      scripts/08h-event-streams-kafka-connector-stock-prices-config.sh
-      ```
+      1. Set environment variable:
+         ```
+         export ALPHA_VANTAGE_API_KEY=<your-alpha-vantage-api-key>
+         ```
+      2. Run script:
+         ```
+         scripts/08h-event-streams-kafka-connector-stock-prices-config.sh
+         ```
 11. Enable APIC Analytics offloading to Kafka Topic (optional):
    ```
    scripts/07k-apic-analytic-offload-config.sh
