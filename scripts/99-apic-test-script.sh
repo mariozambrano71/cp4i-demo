@@ -150,7 +150,9 @@ POrgMode()
    #apic draft-products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog
-   apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
+   #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
+   #apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog
+   apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME
 }
 
 ############################################################

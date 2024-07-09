@@ -44,8 +44,15 @@ echo "Preparing Consumer Org User File"
     PORG_URL=${PORG_URL} \
     USER_REGISTRY_URL=${USER_REGISTRY_URL} \
     sh > consumer-org-user.json
-echo "Creating Consumer Org User"
-OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $4}')
+CORG_USER=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk '$1 == "andre" { ++count } END { print count }')
+if [ -z $CORG_USER ]
+then
+    echo "Creating Consumer Org User..."
+    OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $4}')
+else
+    echo "Consumer Org User andre already exists."
+    OWNER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk '$1 == "andre" {print $4}')
+fi 
 echo "Preparing Consumer Org File"
 ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org.json ;) | \
     ORG_NAME=${CONSUMER_ORG_NAME} \
@@ -53,8 +60,14 @@ echo "Preparing Consumer Org File"
     PORG_URL=${PORG_URL} \
     CATALOG_URL=${CATALOG_URL} \
     sh > consumer-org.json
-echo "Creating Consumer Org..."
-apic consumer-orgs:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME consumer-org.json
+CORG_LIST=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk '$1 == "AppDevOrg" { ++count } END { print count }')
+if [ -z $CORG_LIST ]
+then
+    echo "Creating Consumer Org..."
+    apic consumer-orgs:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME consumer-org.json
+else
+    echo "Consumer Org AppDevOrg already exists."
+fi
 #######################################
 echo "Cleaning up temp files..." 
 rm -f consumer-org-user.json
