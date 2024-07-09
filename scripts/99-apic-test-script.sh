@@ -50,8 +50,11 @@ AdminMode()
    # TEST APIC CLI FOR ADMIN ROLE #
    ################################
    #apic keystores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-keystore
+   #apic keystores:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic truststores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-truststore
+   #apic truststores:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
+   apic tls-client-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic user-registries:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json integration-keycloak
    #apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
@@ -61,13 +64,13 @@ AdminMode()
    #apic gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE --format json eem-gateway-service
    #apic orgs:list --server $APIC_MGMT_SERVER
-   porgs=$(apic orgs:list --server $APIC_MGMT_SERVER | awk '$1=="cp4i-demo-org" { ++count } END { print count }')
-   if [ -z $porgs ] 
-   then 
-      echo "does NOT exist"
-   else 
-      echo "does exist"
-   fi 
+   #porgs=$(apic orgs:list --server $APIC_MGMT_SERVER | awk '$1=="cp4i-demo-org" { ++count } END { print count }')
+   #if [ -z $porgs ] 
+   #then 
+   #   echo "does NOT exist"
+   #else 
+   #   echo "does exist"
+   #fi 
    #apic orgs:get --server $APIC_MGMT_SERVER dummy-porg
    #apic orgs:delete --server $APIC_MGMT_SERVER sudhakar-provider-organization
    #apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
