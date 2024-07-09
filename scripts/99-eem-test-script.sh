@@ -19,24 +19,14 @@ ES_NAMESPACE='tools'
 EEM_API=$(oc get route -n $EEM_NAMESPACE ${EEM_INST_NAME}-ibm-eem-admin -ojsonpath='https://{.spec.host}')
 echo $EEM_API
 
-RESPONSE=$(curl -X POST -s -k \
-     --dump-header eem-api-header \
-     -H 'Accept: application/json' \
-     -H 'Content-Type: application/json' \
-     -H "Authorization: Bearer $EEM_TOKEN" \
-     --data @eem-es-cluster.json \
-     --output eem-response-data.json \
-     --write-out '%{response_code}' \
-     $EEM_API/eem/clusters)
-
-    curl -X GET -s -k \
-         --dump-header eem-api-header \
-         -H 'Accept: application/json' \
-         -H 'Content-Type: application/json' \
-         -H "Authorization: Bearer $EEM_TOKEN" \
-         --output eem-response-data.json \
-         --write-out '%{response_code}' \
-         $EEM_API/eem/clusters
+     curl -X GET -s -k \
+          --dump-header eem-api-header \
+          -H 'Accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer $EEM_TOKEN" \
+          --output eem-response-data.json \
+          --write-out '%{response_code}' \
+          $EEM_API/eem/clusters
 
 #jq '.[] | select (.name | contains("es-demo"))' eem-response-data.json
 clusterId=$(jq 'map(select(.name | contains("es-demo"))) | .[] .id' eem-response-data.json)
@@ -47,14 +37,14 @@ else
      echo "Cluster does exist"
 fi
 
-    curl -X GET -s -k \
-         --dump-header eem-api-header \
-         -H 'Accept: application/json' \
-         -H 'Content-Type: application/json' \
-         -H "Authorization: Bearer $EEM_TOKEN" \
-         --output eem-response-data.json \
-         --write-out '%{response_code}' \
-         $EEM_API/eem/eventsources
+     curl -X GET -s -k \
+          --dump-header eem-api-header \
+          -H 'Accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer $EEM_TOKEN" \
+          --output eem-response-data.json \
+          --write-out '%{response_code}' \
+          $EEM_API/eem/eventsources
 
 #eventSourceId=$(jq 'map(select(.topic.name | contains("CANCELLATIONS"))) | .[] .id' eem-response-data.json)
 topicName="CANCELLATIONS.AVRO"
@@ -66,17 +56,28 @@ else
      echo "Event Source does exist"
 fi
 
-    curl -X GET -s -k \
-         --dump-header eem-api-header \
-         -H 'Accept: application/json' \
-         -H 'Content-Type: application/json' \
-         -H "Authorization: Bearer $EEM_TOKEN" \
-         --output eem-response-data.json \
-         --write-out '%{response_code}' \
-         $EEM_API/eem/options
+     curl -X GET -s -k \
+          --dump-header eem-api-header \
+          -H 'Accept: application/json' \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer $EEM_TOKEN" \
+          --output eem-response-data.json \
+          --write-out '%{response_code}' \
+          $EEM_API/eem/options
 
-jq 'map(select(.alias=="CANCELS")) | .[] .id' eem-response-data.json
-jq -r 'map(select(.alias=="CANCELS")) | .[] .id' eem-response-data.json
+asyncapiOptionId=$(jq -r 'map(select(.alias=="CANCELS")) | .[] .id' eem-response-data.json)
+echo $asyncapiOptionId
+#jq 'map(select(.alias=="CANCELS")) | .[] .id' eem-response-data.json
+
+     echo "Getting AsyncAPI for APIC..."
+     curl -X GET -s -k \
+          --dump-header eem-api-header \
+          -H 'Accept: application/yaml' \
+          -H 'Content-Type: application/json' \
+          -H "Authorization: Bearer $EEM_TOKEN" \
+          --output asyncAPI.yaml \
+          --write-out '%{response_code}' \
+          $EEM_API/eem/options/${asyncapiOptionId}/apicasyncapi
 
 exit
 
