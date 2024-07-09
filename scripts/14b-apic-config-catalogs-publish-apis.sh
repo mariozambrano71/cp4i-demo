@@ -62,8 +62,16 @@ jq --arg CATALOG_NAME $CATALOG_NAME \
    .summary=$CATALOG_SUMMARY |
    del(.id, .created_at, .updated_at, .url)' \
    sandbox.json > demo.json
-echo "Creating Demo Catalog..."
-CATALOG_URL=$(apic catalogs:create --server $APIC_MGMT_SERVER --org $APIC_ORG demo.json | awk '{print $2}')
+echo "Checking if Demo Catalog already exists..."
+CATALOGS=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname=$CATALOG_NAME '$1 == catname { ++count } END { print count }')
+if [ -z $CATALOGS ] 
+then 
+    echo "Creating Demo Catalog..."
+    CATALOG_URL=$(apic catalogs:create --server $APIC_MGMT_SERVER --org $APIC_ORG demo.json | awk '{print $2}')
+else
+    echo "Demo Catalog already exists."
+    CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname=$CATALOG_NAME '$1 == catname { print $2 }')
+fi
 echo "Getting Demo Catalog Settings..."
 #rm -f catalog-setting.json
 apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
@@ -80,12 +88,24 @@ apic catalog-settings:update --server $APIC_MGMT_SERVER --org $APIC_ORG --catalo
 #################################################
 # PUBLISH PRODUCT WITH REST API TO DEMO CATALOG #
 #################################################
-echo "Publishing Product with Rest API in Demo Catalog..."
-apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
+PRODLIST=$(apic products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog | awk '$1 == "jgrmqapi-product:1.2.0" { ++count } END { print count }')
+if [ -z $PRODLIST ] 
+then
+    echo "Publishing Product with Rest API in Demo Catalog..."
+    apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/05-jgr-mqapi-product.yaml
+else
+    echo "jgrmqapi-product:1.2.0 already exists."
+fi
 if [ ! -z "$EA_WATSONX" ]
 then
-    echo "Publishing Product with WatsonX API in Demo Catalog..."
-    apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/15-watsonx-ea-product.yaml
+    PRODLIST=$(apic products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog | awk '$1 == "watsonx-product:1.0.0" { ++count } END { print count }')
+    if [ -z $PRODLIST ] 
+    then
+        echo "Publishing Product with WatsonX API in Demo Catalog..."
+        apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/15-watsonx-ea-product.yaml
+    else
+        echo "watsonx-product:1.0.0 already exists."
+    fi
 fi
 ####################################
 # UPDATE CATALOGS WITH EEM GATEWAY #
@@ -103,15 +123,33 @@ then
         GATEWAY_SERVICE_TYPE=${GATEWAY_SERVICE_TYPE} \
         sh > apic-configured-gateway-service.yaml
     echo "Catalog " $APIC_CATALOG
-    apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
+    EEM_GTWY_SVC=$(apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog | awk '$1 == "eem-gateway-service" { ++count } END { print count }')
+    if [ -z $EEM_GTWY_SVC ]
+    then
+        apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
+    else
+        echo "eem-gateway-service already created in catalog " $APIC_CATALOG
+    fi
     echo "Catalog " $CATALOG_NAME
-    apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog apic-configured-gateway-service.yaml
+    EEM_GTWY_SVC=$(apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog | awk '$1 == "eem-gateway-service" { ++count } END { print count }')
+    if [ -z $EEM_GTWY_SVC ]
+    then
+        apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog apic-configured-gateway-service.yaml
+    else
+        echo "eem-gateway-service already created in catalog " $CATALOG_NAME
+    fi
     #################################################
     # PUBLISH PRODUCT WITH ASYNCAPI TO DEMO CATALOG #
     #################################################
-    echo "Publishing Product with AsyncAPI in Demo Catalog..."
-    apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
-    apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
+    PRODLIST=$(apic products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog | awk '$1 == "jgrasyncapi-product:1.0.0" { ++count } END { print count }')
+    if [ -z $PRODLIST ] 
+    then
+        echo "Publishing Product with AsyncAPI in Demo Catalog..."
+        apic products:publish --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME resources/06-jgr-asyncapi-product.yaml
+        apic products:get --scope catalog --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product:1.0.0
+    else
+        echo "jgrasyncapi-product:1.0.0 already exists."
+    fi
 fi
 #######################################
 echo "Cleaning up temp files..." 

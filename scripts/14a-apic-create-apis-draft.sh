@@ -68,19 +68,37 @@ echo "Preparing REST API File..."
     ref='$ref' \
     sh > resources/jgrmqapi_1.2.0.yaml
 echo "Publishing RES API and Product in Draft mode..."
-apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/05-jgr-mqapi-product.yaml
+DPROD=$(apic draft-products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG | awk '$1 == "jgrmqapi-product:1.2.0" { ++count } END { print count }')
+if [ -z $DPROD ] 
+then 
+    apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/05-jgr-mqapi-product.yaml
+else
+    echo "jgrmqapi-product:1.2.0 already exists."
+fi
 # AsyncAPI
 if [ ! -z "$EEM_APIC_INT" ]
 then
     cp artifacts/cp4i-es-demo-topic.yaml resources/
     echo "Publishing AsyncAPI and Product in Draft mode..."
-    apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/06-jgr-asyncapi-product.yaml
+    DPROD=$(apic draft-products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG | awk '$1 == "jgrasyncapi-product:1.0.0" { ++count } END { print count }')
+    if [ -z $DPROD ] 
+    then 
+        apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/06-jgr-asyncapi-product.yaml
+    else
+        echo "jgrasyncapi-product:1.0.0 already exists."
+    fi
 fi
 # WatsonX API
 if [ ! -z "$EA_WATSONX" ]
 then
     echo "Publishing WatsonX API and Product in Draft mode..."
-    apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/15-watsonx-ea-product.yaml
+    DPROD=$(apic draft-products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG | awk '$1 == "watsonx-product:1.0.0" { ++count } END { print count }')
+    if [ -z $DPROD ] 
+    then 
+        apic draft-products:create --server $APIC_MGMT_SERVER --org $APIC_ORG resources/15-watsonx-ea-product.yaml
+    else
+        echo "watsonx-product:1.0.0 already exists."
+    fi
 fi
 #######################################
 echo "Cleaning up temp files..." 

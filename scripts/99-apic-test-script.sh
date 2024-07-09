@@ -110,7 +110,7 @@ POrgMode()
    ###############################
    #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
    #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
-   apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
+   #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
    #apic catalogs:get --s
    #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
@@ -147,6 +147,10 @@ POrgMode()
    #    sh > apic-configured-gateway-service.yaml
    #apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json eem-gateway-service
+   #apic draft-products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG
+   #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
+   #apic products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog
+   apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
 }
 
 ############################################################
