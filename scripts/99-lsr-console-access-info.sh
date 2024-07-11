@@ -2,7 +2,15 @@
 # This script requires the oc command being installed in your environment 
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER has been set to " $CP4I_VER
-if [ "$CP4I_VER" != "2023.4" ]; then echo "This script is for CP4I v2023.4"; exit 1; fi;
+case "$CP4I_VER" in
+   "2023.4" | "16.1.0")
+      ;;
+   *)
+      echo "This script is for CP4I v2023.4 or v16.1.0"
+      exit 1
+      ;;
+esac
+#if [ "$CP4I_VER" != "2023.4" ]; then echo "This script is for CP4I v2023.4"; exit 1; fi;
 LSR_HOST=$(oc get route ibm-lsr-console -n ibm-licensing -o jsonpath={.spec.host})
 LSR_PATH=$(oc get route ibm-lsr-console -n ibm-licensing -o jsonpath={.spec.path})
 LSR_USER_NAME=$(oc get secret ibm-license-service-reporter-credentials -o jsonpath={.data.username} -n ibm-licensing | base64 -D)

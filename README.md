@@ -1406,11 +1406,11 @@ R) Install License Service (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get csv ibm-licensing-operator.v4.2.4 -n ibm-licensing --ignore-not-found -o jsonpath=='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-licensing-operator -n ibm-licensing --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n ibm-licensing --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
    ```
    You should get a response like this:
    ```
-   =Succeeded
+   Succeeded
    ```
    Once the operator is ready check the instance has been deployes successfully running the following command:
    ```
@@ -1438,11 +1438,11 @@ R) Install License Service (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get csv ibm-license-service-reporter-operator.v4.2.4 -n ibm-licensing --ignore-not-found -o jsonpath=='{.status.phase}';echo
+   SUB_NAME=$(oc get deployment ibm-license-service-reporter-operator -n ibm-licensing --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n ibm-licensing --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
    ```
    You should get a response like this:
    ```
-   =Succeeded
+   Succeeded
    ```
 7. Deploy a License Reporter instance:
    ```
