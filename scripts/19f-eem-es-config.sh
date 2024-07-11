@@ -19,6 +19,8 @@ oc extract secret/${EEM_INST_NAME}-ibm-eem-manager -n ${EEM_NAMESPACE} --keys=ca
 EEM_CERTIFICATE=$(awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' ca.crt)
 #EEM_API_HOST=$(oc get eem ${EEM_INST_NAME} -n ${EEM_NAMESPACE} -o jsonpath='{range .status.endpoints[*]}{.name} {.uri}{"\n"}{end}' | awk '$1=="admin" {print $2}')
 #EEM_UI_URL=$(oc get eem ${EEM_INST_NAME} -n ${EEM_NAMESPACE} -o jsonpath='{range .status.endpoints[*]}{.name} {.uri}{"\n"}{end}' | awk '$1=="ui" {print $2}')
+#EEM_API_HOST=$(oc get eem ${EEM_INST_NAME} -n ${EEM_NAMESPACE} -o jsonpath='{.status.endpoints[?(@.name=="admin")].uri}')
+#EEM_UI_URL=$(oc get eem ${EEM_INST_NAME} -n ${EEM_NAMESPACE} -o jsonpath='{.status.endpoints[?(@.name=="ui")].uri}')
 EEM_API_HOST=$(oc get route ${EEM_INST_NAME}-ibm-eem-admin -n ${EEM_NAMESPACE} -o jsonpath={.spec.host})
 EEM_UI_URL=$(oc get route ${EEM_INST_NAME}-ibm-eem-manager -n ${EEM_NAMESPACE} -o jsonpath={.spec.host})
 ( echo "cat <<EOF" ; cat templates/template-es-kafka-eem-configmap.yaml ;) | \

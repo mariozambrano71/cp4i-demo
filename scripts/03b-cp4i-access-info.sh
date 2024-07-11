@@ -4,7 +4,7 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
 read -p "Press <Enter> to execute script..."
-CP4I_URL=$(oc get platformnavigator cp4i-navigator -n tools -o jsonpath='{range .status.endpoints[?(@.name=="navigator")]}{.uri}{end}')
+CP4I_URL=$(oc get platformnavigator cp4i-navigator -n tools -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}')
 case "$CP4I_VER" in
    "2023.4" | "16.1.0")
       CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)

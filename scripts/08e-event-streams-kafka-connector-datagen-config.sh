@@ -12,7 +12,8 @@ echo "Configuring Kafka Connector DataGen..."
 echo "Getting configuration information..."
 ES_USER_PWD=$(oc get secret kafka-connect-user -n ${ES_NAMESPACE} -o jsonpath='{.data.password}' | base64 -d)
 ES_CERT_PWD=$(oc get secret ${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} -o=jsonpath='{.data.ca\.password}' | base64 -d)
-ES_SCHEMA_REGISTRY_URL=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.endpoints[*]}{.name} {.uri}{"\n"}{end}' | awk '$1=="apicurioregistry" {print $2}')
+#ES_SCHEMA_REGISTRY_URL=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.endpoints[*]}{.name} {.uri}{"\n"}{end}' | awk '$1=="apicurioregistry" {print $2}')
+ES_SCHEMA_REGISTRY_URL=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{.status.endpoints[?(@.name=="apicurioregistry")].uri}')
 echo "Updating template with config info..."
 ( echo "cat <<EOF" ; cat templates/template-es-kafka-connector-datagen.yaml ;) | \
     ES_USER_PWD=${ES_USER_PWD} \

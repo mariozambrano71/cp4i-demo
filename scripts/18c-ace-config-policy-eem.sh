@@ -4,7 +4,7 @@ echo "Building EEM Policy Configuration"
 ###################
 # INPUT VARIABLES #
 ###################
-EEM_GW_INST_NAME='eem-gw-demo'
+EEM_GW_INST_NAME='eem-demo-gw'
 EEM_NAMESPACE='tools'
 CONFIG_NAME="ace-eem-egw-policy"
 CONFIG_TYPE="policyproject"
@@ -15,7 +15,8 @@ CONFIG_DESCRIPTION="Policy to connect to Event Endpoint Management Gateway"
 ##########################
 echo "Packaging Policy..."
 mkdir CP4IEEMGTWY && cp -a ../cp4i-ace-artifacts/CP4IEEMGTWY/. CP4IEEMGTWY/
-EGW_BOOTSTRAP_SERVER=$(oc get eventgateway ${EEM_GW_INST_NAME} -n ${EEM_NAMESPACE} -o=jsonpath='{range .status.endpoints[*]}{.name}{" "}{.uri}{"\n"}{end}' | awk '$1=="external-route-https" {print $2}' | cut -b 9-)
+#EGW_BOOTSTRAP_SERVER=$(oc get eventgateway ${EEM_GW_INST_NAME} -n ${EEM_NAMESPACE} -o=jsonpath='{range .status.endpoints[*]}{.name}{" "}{.uri}{"\n"}{end}' | awk '$1=="external-route-https" {print $2}' | cut -b 9-)
+EGW_BOOTSTRAP_SERVER=$(oc get eventgateway ${EEM_GW_INST_NAME} -n ${EEM_NAMESPACE} -o=jsonpath='{.status.endpoints[?(@.name=="external-route-https")].uri}' | cut -b 9-)
 EGW_BOOTSTRAP_SERVER=$EGW_BOOTSTRAP_SERVER':443'
 ( echo "cat <<EOF" ; cat CP4IEEMGTWY/eem-gateway.policyxml ;) | \
     EGW_BOOTSTRAP_SERVER=${EGW_BOOTSTRAP_SERVER} \

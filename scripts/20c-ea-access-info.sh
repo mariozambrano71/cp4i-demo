@@ -14,8 +14,10 @@ case "$CP4I_VER" in
       ES_USER_PWD=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n tools -o jsonpath={.data.admin_password} | base64 -d)
       ;;
 esac
-EEM_URL=$(oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
-EP_URL=$(oc get eventprocessing ep-demo -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
+#EEM_URL=$(oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
+EEM_URL=$(oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.endpoints[?(@.name=="ui")].uri}')
+#EP_URL=$(oc get eventprocessing ep-demo -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
+EP_URL=$(oc get eventprocessing ep-demo -n tools -o jsonpath='{.status.endpoints[?(@.name=="ui")].uri}')
 JDBC_URI=$(oc get secret pgsqldemo-pguser-demouser -n tools -o jsonpath='{.data.jdbc\-uri}' | base64 -d)
 echo "Event Streams..."
 echo "   UI URL:" $ES_URL
