@@ -513,7 +513,7 @@ J) Deploy APIC:
    ```
    scripts/07d-apic-inst-deploy-instana.sh
    ```
-   Confirm the installation completed successfully after receiving the email before moving to the next step running the following commands:
+   Confirm the installation completed successfully before moving to the next step running the following commands:
    ```
    oc get APIConnectCluster apim-demo -n tools -o jsonpath='{.status.phase}';echo
    ```
@@ -889,12 +889,11 @@ M) Deploy Enterprise Messaging - MQ:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get queuemanager -n tools
+   oc get queuemanager qmgr-demo -n tools -o jsonpath='{.status.phase}';echo
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
-   NAME        PHASE
-   qmgr-demo   Running
+   Running
    ```
 7. Create CCDT (optional):
    ```
