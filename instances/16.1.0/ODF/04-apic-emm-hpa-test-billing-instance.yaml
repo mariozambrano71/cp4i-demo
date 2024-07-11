@@ -23,6 +23,9 @@ spec:
   management:
     billing:
       enabled: true
+    discovery:
+      enabled: true
+      proxyCollectorEnabled: true
     governance:
       enabled: true
     testAndMonitor:
