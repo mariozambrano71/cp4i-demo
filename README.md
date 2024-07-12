@@ -927,11 +927,15 @@ M) Deploy Enterprise Messaging - MQ:
          ```
          oc apply -f resources/03d-qmgr-uniform-cluster-config.yaml
          ```
-      2. Deploy Queue Manager 1:
+      2. Prepare certificates for Queue Managers:
+         ```
+         scripts/10d-qmgr-uc-pre-config.sh
+         ```
+      3. Deploy Queue Manager 1:
          ```
          oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/13a-qmgr-uniform-cluster-qm1.yaml -n cp4i
          ```
-      3. Deploy Queue Manager 2:
+      4. Deploy Queue Manager 2:
          ```
          oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/13b-qmgr-uniform-cluster-qm2.yaml -n cp4i
          ```

@@ -13,7 +13,7 @@ spec:
     keys:
       - name: default
         secret:
-          secretName: mq-demo-tls-secret
+          secretName: uniform-cluster-qm2-tls-secret
           items: 
           - tls.key
           - tls.crt
