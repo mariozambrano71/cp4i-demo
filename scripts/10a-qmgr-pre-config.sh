@@ -10,6 +10,7 @@ QMGR_NAMESPACE='tools'
 # QUEUE MANAGER PRECONFIGURATION #
 ##################################
 echo "Preconfiguring Queue Manager..."
+oc apply -f resources/00-gitops-clusterissuer.yaml
 echo "Creating Certificate Template..."
 OCP_CLUSTER_DOMAIN=$(oc get IngressController default -n openshift-ingress-operator -o jsonpath='{.status.domain}')
 ( echo "cat <<EOF" ; cat templates/template-mq-certificate.yaml ;) | \
