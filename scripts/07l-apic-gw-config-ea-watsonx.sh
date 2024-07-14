@@ -38,12 +38,26 @@ APIC_CERT=$(awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' tls-combined.pem)
     APIC_INST_NAME=${APIC_INST_NAME} \
     APIC_CERT=${APIC_CERT} \
     sh > ea-watsonx-apic-keystore.json
-apic keystores:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json ea-watsonx-apic-keystore.json    
+KEYS_LIST=$(apic keystores:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG | awk '$1 == "eem-keystore" { ++count } END { print count }')
+if [ -z $KEYS_LIST ] 
+then 
+    echo "Creating KeyStore for API Gateway Service with WatsonX..."
+    apic keystores:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json ea-watsonx-apic-keystore.json    
+else
+    echo "KeyStore for API Gateway Service already exists."
+fi
 KEYSTORE_URL=$(apic keystores:get ea-watsonx-keystore --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG | awk '{print$3}')
 ( echo "cat <<EOF" ; cat templates/template-ea-watsonx-tls-server-profile.json ;) | \
     KEYSTORE_URL=${KEYSTORE_URL} \
     sh > ea-watsonx-tls-server-profile.json
-apic tls-server-profiles:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json ea-watsonx-tls-server-profile.json
+TLS_SP_LIST=$(apic tls-server-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG | awk '$1 == "ea-watsonx-tls-server-profile:1.0.0" { ++count } END { print count }')
+if [ -z $TLS_SP_LIST ] 
+then 
+    echo "Creating TLS Server Profile for WatsonX..."
+    apic tls-server-profiles:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json ea-watsonx-tls-server-profile.json
+else
+    echo "TLS Server Profile for WatsonX already exists."
+fi
 TLS_SERVER_PROFILE_URL=$(apic tls-server-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json ea-watsonx-tls-server-profile:1.0.0 | awk '{print$3}') 
 ( echo "cat <<EOF" ; cat templates/template-apic-api-gateway-settings.json ;) | \
     TLS_SERVER_PROFILE_URL=${TLS_SERVER_PROFILE_URL} \
