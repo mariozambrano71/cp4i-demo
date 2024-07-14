@@ -38,7 +38,7 @@ APIC_CERT=$(awk 'NF {sub(/\r/, ""); printf "%s\\n",$0;}' tls-combined.pem)
     APIC_INST_NAME=${APIC_INST_NAME} \
     APIC_CERT=${APIC_CERT} \
     sh > ea-watsonx-apic-keystore.json
-KEYS_LIST=$(apic keystores:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG | awk '$1 == "eem-keystore" { ++count } END { print count }')
+KEYS_LIST=$(apic keystores:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG | awk '$1 == "ea-watsonx-keystore" { ++count } END { print count }')
 if [ -z $KEYS_LIST ] 
 then 
     echo "Creating KeyStore for API Gateway Service with WatsonX..."

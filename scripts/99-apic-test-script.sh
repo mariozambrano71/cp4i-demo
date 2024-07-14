@@ -55,7 +55,8 @@ AdminMode()
    #apic truststores:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
    #apic tls-client-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
-   apic tls-server-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
+   #apic tls-server-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
+   apic keystores:get ea-watsonx-keystore --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic user-registries:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json integration-keycloak
    #apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
