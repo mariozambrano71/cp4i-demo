@@ -18,7 +18,7 @@ APIC_PLATFORM_API=$(oc get apiconnectcluster $APIC_INST_NAME -n $APIC_NAMESPACE 
 echo -n | openssl s_client -connect $APIC_PLATFORM_API:443 -servername $APIC_PLATFORM_API -showcerts | openssl x509 > ${APIC_INST_NAME}-platform-api.pem
 if [ $(oc get secrets -n $APIC_NAMESPACE | grep ${APIC_INST_NAME}-cpd | wc -l) -eq 0 ]
 then
-    "Creating Secret for EEM Gateway Service..."
+    echo "Creating Secret for EEM Gateway Service..."
     oc create secret generic ${APIC_INST_NAME}-cpd --from-file=ca.crt=./${APIC_INST_NAME}-platform-api.pem -n $APIC_NAMESPACE
 else
     echo "Secret for EEM Gateway Service already exists."

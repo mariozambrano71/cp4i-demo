@@ -56,7 +56,7 @@ AdminMode()
    #apic tls-client-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-tls-client-profile:1.0.0
    #apic tls-client-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic tls-server-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
-   apic keystores:get ea-watsonx-keystore --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
+   #apic keystores:get ea-watsonx-keystore --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic user-registries:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json integration-keycloak
    #apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
@@ -76,7 +76,7 @@ AdminMode()
    #apic orgs:get --server $APIC_MGMT_SERVER dummy-porg
    #apic orgs:delete --server $APIC_MGMT_SERVER sudhakar-provider-organization
    #apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
-   #apic cloud-settings:get --server $APIC_MGMT_SERVER --output -
+   apic cloud-settings:get --server $APIC_MGMT_SERVER --output -
    #apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
    #apic tls-server-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic tls-server-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json tls-server-profile-default:1.0.0
@@ -103,6 +103,7 @@ POrgMode()
    ################################
    # LOGIN TO APIC WITH PORG USER #
    ################################
+   #apic client-creds:clear
    echo "Login to APIC with CP4I Admin User,"
    if [ -z "$APIC_API_KEY" ]
    then
@@ -155,14 +156,14 @@ POrgMode()
    #apic configured-gateway-services:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog apic-configured-gateway-service.yaml
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --format json eem-gateway-service
    #apic draft-products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG
-   #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
+   apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic products:list-all --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --scope catalog
    #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
    #apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog
    #apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME
    #apic apps:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME
-   SUBS_LIST=$(apic subscriptions:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME | awk '{ ++count } END { print count }')
-   echo $SUBS_LIST
+   #SUBS_LIST=$(apic subscriptions:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME --app $APP_NAME | awk '{ ++count } END { print count }')
+   #echo $SUBS_LIST
 }
 
 ############################################################
