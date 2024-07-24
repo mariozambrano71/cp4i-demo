@@ -360,3 +360,5 @@ G) Deploy Event Processing (optional):
       ```
 </details>
 &nbsp; 
+
+Now you are ready to start the tutorials. Have fun!
