@@ -857,7 +857,7 @@ M) Deploy Enterprise Messaging - MQ:
    ```
    You should get a response like this:
    ```
-   ibmmq-operator-catalogsource-4h9ql                                1/1     Running     0              3d23h
+   READY
    ```
 2. Install MQ Operator:
    ```
