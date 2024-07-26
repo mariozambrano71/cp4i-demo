@@ -3,7 +3,14 @@
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" = "2022.2" ]; then echo "This script is for CP4I v2022.4 onwards"; exit 1; fi;
+case "$CP4I_VER" in
+   "2023.4" | "16.1.0")
+      ;;
+   *)
+      echo "This script is for CP4I v2023.4 or v16.1.0"
+      exit 1
+      ;;
+esac
 echo "OCP_TYPE is set to" $OCP_TYPE
 if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is NOT enabled"; else echo "CP4I Tracing is enabled"; fi;
 read -p "Press <Enter> to execute script..."
