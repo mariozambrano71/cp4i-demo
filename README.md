@@ -27,7 +27,7 @@ To demonstrate the added value capabilities provided by CP4I you will deploy an 
 
 * Platform UI (formerly known as Platform Navigator)
 * Automation Foundation Assets (formerly known as Asset Repository)
-* Operations Dashboard
+* Assemblies
 
 To use this guide you will need to clone this repo to your workstation alongside with the `cp4i-ace-artifacts` repo located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts) that includes the App Connect Integrations.
 
@@ -50,28 +50,28 @@ And as part of the App Connect demosntration you will also need to have a SafesF
 * [ACE for Developers](https://www.ibm.com/docs/en/app-connect/12.0?topic=enterprise-download-ace-developer-edition-get-started)
 * [podman](https://podman.io/getting-started/installation)
 
-The demo also enables the configuration to access the Queue Manager from ourside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client install in your workstation.
+The demo also enables the configuration to access the Queue Manager from outside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client install in your workstation.
 
-Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.12.x and at least 80 vCPUs and 320 GB of memory, i.e. 5 worker nodes 16 vCPUs X 64 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster.
+Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.15.x and at least 80 vCPUs and 320 GB of memory, i.e. 5 worker nodes 16 vCPUs X 64 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster.
 
 Based on where you have deployed your OCP cluster you will need to set up an environment vairiabe to use the proper `storage classes` when deploying the instances. The two option available at the moment are ROKS and ODF.
 
-Note the scripts used in this guide have been developed and tested on mac os. Do not forget to clone repo `cp4i-ace-artifacts` to your workstation alongside with this repo. The repo is located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts), it includes the App Connect Integrations. And check the list of pre-requisites before using this guide using the following command:
+Do not forget to clone repo `cp4i-ace-artifacts` to your workstation alongside with this repo. The repo is located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts), it includes the App Connect Integrations. And check the list of pre-requisites before using this guide using the following command:
       ```
       scripts/00a-cp4i-prereq-vaidation.sh
       ```
 
-Once you confirm you have the required tools in your workstation you are ready to use the following guide:
+Once you confirm you have the required tools in your workstation you are ready to use the following guide. 
+
+Note the scripts used in this guide have been developed and tested on mac os. 
 
 <details>
 <summary>
 A) Set environment variables:
 </summary>
 
-1. Set the CP4I version you want to install. The options available are the latest LTS and CD versions, so use one of the following commands:
+1. Set the CP4I version you want to install. The option available is the latest LTS, so use the following commands:
     ```
-    export CP4I_VER=2023.4
-    or
     export CP4I_VER=16.1.0
     ```
 2. Set the OCP type based on the storage classes in your cluster:
