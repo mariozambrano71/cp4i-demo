@@ -2,6 +2,14 @@
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER has been set to " $CP4I_VER
+case "$CP4I_VER" in
+   "2023.4" | "16.1.0")
+      ;;
+   *)
+      echo "This script is for CP4I v2023.4 or v16.1.0"
+      exit 1
+      ;;
+esac
 read -p "Press <Enter> to execute script..."
 echo "Configuring Kafka Connect..."
 ###################

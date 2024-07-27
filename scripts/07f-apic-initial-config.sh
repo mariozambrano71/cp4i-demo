@@ -11,6 +11,14 @@ if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the c
 if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
+case "$CP4I_VER" in
+   "2023.4" | "16.1.0")
+      ;;
+   *)
+      echo "This script is for CP4I v2023.4 or v16.1.0"
+      exit 1
+      ;;
+esac
 echo "MAILTRAP_USER is set to" $MAILTRAP_USER
 echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
@@ -30,16 +38,8 @@ APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
 APIC_MAILSERVER_NAME='dummy-mail-server'
-case "$CP4I_VER" in
-   "2023.4" | "16.1.0")
-      APIC_CMC_USER='integration-admin'
-      APIC_USER_REGISTRY='integration-keycloak'
-      ;;
-   *)
-      APIC_CMC_USER='admin'
-      APIC_USER_REGISTRY='common-services'
-      ;;
-esac
+APIC_CMC_USER='integration-admin'
+APIC_USER_REGISTRY='integration-keycloak'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
 APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
 #################
@@ -56,8 +56,8 @@ apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p
 ################################################## 
 echo "Enabling API Key multiple time usage..."
 apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
-echo "Update session expiration time to live..."
-apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
+#echo "Update session expiration time to live..."
+#apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
 echo "Getting Mail Server Info..."
 apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json $APIC_MAILSERVER_NAME
 echo "Updating Mail Server Info..."
