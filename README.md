@@ -2,7 +2,7 @@
 
 This document describes multiple use cases that highlight the multi-style integration patterns needed by an Integration Specialist to implement a digital transformation initiative that showcase the value Cloud Pak for Integration can provide.
 
-In this case a customer has a system of record that has used for many years which was designed to work with MQ to process requirements, and now they want to extend the application to expose an API in a asecure way as part of their mobile app.
+In this case a customer has a system of record that has used for many years which was designed to work with MQ to process requirements, and now they want to extend the application to expose an API in a secure way as part of their mobile app.
 
 But the requirement doesn't end there, they are also implementing a new CRM system as a Service and they want to keep both systems in sync without having to modify the original system of record.
 
@@ -41,11 +41,11 @@ Additionally you will need to have installed the following tools in your worksta
 * [yq](https://github.com/mikefarah/yq)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 
-Note some of the tools will be available after you deploy an instance of the capability you are workimng on. And you also need an account in the folllowing email service to configure APIC:
+Note some of the tools will be available after you deploy an instance of the capability you are working on. And you also need an account in the following email service to configure APIC:
 
 * [mailtrap](https://mailtrap.io/)
 
-And as part of the App Connect demosntration you will also need to have a SafesForce Developer Account. And in case you want to use the integration that uses the Event End Point Management Gateway you will also need the following tools in your workstation:
+And as part of the App Connect demonstration you will also need to have a SafesForce Developer Account. And in case you want to use the integration that uses the Event End Point Management Gateway you will also need the following tools in your workstation:
 
 * [ACE for Developers](https://www.ibm.com/docs/en/app-connect/12.0?topic=enterprise-download-ace-developer-edition-get-started)
 * [podman](https://podman.io/getting-started/installation)
@@ -54,7 +54,7 @@ The demo also enables the configuration to access the Queue Manager from outside
 
 Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.15.x and at least 80 vCPUs and 320 GB of memory, i.e. 5 worker nodes 16 vCPUs X 64 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster.
 
-Based on where you have deployed your OCP cluster you will need to set up an environment vairiabe to use the proper `storage classes` when deploying the instances. The two option available at the moment are ROKS and ODF.
+Based on where you have deployed your OCP cluster you will need to set up an environment variable to use the proper `storage classes` when deploying the instances. The two option available at the moment are ROKS and ODF.
 
 Do not forget to clone repo `cp4i-ace-artifacts` to your workstation alongside with this repo. The repo is located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts), it includes the App Connect Integrations. And check the list of pre-requisites before using this guide using the following command:
       ```
@@ -210,7 +210,7 @@ D) Install ArgoCD (optional):
 E) Install Instana and prerequisites (optional):
 </summary>
 
-1. Deploy prerequisites runnning script:
+1. Deploy prerequisites running this script:
    ```
    scripts/01a-tracing-install.sh
    ```
@@ -276,7 +276,7 @@ E) Install Instana and prerequisites (optional):
 
 <details>
 <summary>
-F) Install Common Serviecs and its pre-requisites:
+F) Install Common Services and its pre-requisites:
 </summary>   
 
 1. Install Cert Manager Operator:
