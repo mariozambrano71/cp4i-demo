@@ -39,7 +39,7 @@ spec:
             product: 1.0.0
           share:
             apim:
-              catalog: sandbox
+              catalog: demo
               credentialsSecret: apim-credentials
               providerOrg: cp4i-demo-org
           state: Published

@@ -1417,7 +1417,7 @@ R) Install License Service (optional):
    ```
    Once the operator is ready check the instance has been deployes successfully running the following command:
    ```
-   oc get IBMLicensing instance -n ibm-licensing -o jsonpath='{.status.licensingPods[0].conditions[1].status}';echo
+   oc get IBMLicensing instance -n ibm-licensing --ignore-not-found -o jsonpath='{.status.licensingPods[0].conditions[1].status}';echo
    ```
    You should get a response like this:
    ```
@@ -1453,7 +1453,7 @@ R) Install License Service (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get IBMLicenseServiceReporter ibm-lsr-instance -n ibm-licensing -o jsonpath='{.status.LicenseServiceReporterPods[0].conditions[1].status}';echo
+   oc get IBMLicenseServiceReporter ibm-lsr-instance -n ibm-licensing --ignore-not-found -o jsonpath='{.status.LicenseServiceReporterPods[0].conditions[1].status}';echo
    ```
    After a few minutes you should get a response like this:
    ```
