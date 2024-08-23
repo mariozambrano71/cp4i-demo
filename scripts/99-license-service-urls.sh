@@ -4,18 +4,15 @@ if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the c
 echo "CP4I_VER has been set to " $CP4I_VER
 read -p "Press <Enter> to execute script..."
 case "$CP4I_VER" in
-   "2023.4" | "16.1.0")
-        #URL=$(oc get route ibm-license-service-reporter -n ibm-licensing --no-headers |  awk '{print $2}')
-        URL=$(oc get routes -n ibm-licensing | grep ibm-licensing-service-instance | awk '{print $2}')
-        #TKN=$(oc get secret ibm-license-service-reporter-token -o jsonpath={.data.token} -n ibm-licensing | base64 -D)
-        TKN=$(oc get secret ibm-licensing-token -o jsonpath={.data.token} -n ibm-licensing | base64 -D
-        echo "License Service Version URL: https://"$URL"/version"
-        echo "License Service Data Sources URL: https://"$URL"/datasources?token="$TKN
-        ;;
+   "2023.4" | "16.1.0")      
+      URL=$(oc get routes -n ibm-licensing | grep ibm-licensing-service-instance | awk '{print $2}')
+      TKN=$(oc get secret ibm-licensing-token -o jsonpath={.data.token} -n ibm-licensing | base64 -d)
+      echo "License Service Version URL: https://"$URL"/version"
+      echo "License Service Data Sources URL: https://"$URL"/datasources?token="$TKN
+      ;;
    *)
-        URL=$(oc get routes -n ibm-common-services | grep ibm-licensing-service-instance | awk '{print $2}')
-        TKN=$(oc get secret ibm-licensing-token -o jsonpath={.data.token} -n ibm-common-services | base64 -D)
-        #echo "License Service Status Report URL: https://"$URL"/status?token="$TKN
+      URL=$(oc get routes -n ibm-common-services | grep ibm-licensing-service-instance | awk '{print $2}')
+      TKN=$(oc get secret ibm-licensing-token -o jsonpath={.data.token} -n ibm-common-services | base64 -d)
       ;;
 esac
 #if [ "$CP4I_VER" = "2023.4" ]
