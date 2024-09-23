@@ -4,9 +4,9 @@ metadata:
   name: ibmmq-operator-catalogsource
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-mq-3.2.3
+  displayName: ibm-mq-3.2.4
   publisher: IBM
-  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:f17b7b956674ed48d89f6f2ee9f0d7f5249b35842fc3ab59c5175fef4914e4a7
+  image: icr.io/cpopen/ibm-mq-operator-catalog@sha256:570234b2baeddb02ddb250879fe7c738def36aed2bdc38ce2f33264c83872af9
   sourceType: grpc
   updateStrategy:
     registryPoll:

@@ -9,7 +9,7 @@ spec:
   version: latest
   license:
     accept: true
-    license: L-HRZF-DWHH7A
+    license: L-KCVZ-JL5CRM
     use: EventAutomationNonProduction
   adminApi: {}
   adminUI:

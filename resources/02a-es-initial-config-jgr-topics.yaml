@@ -66,7 +66,20 @@ spec:
 apiVersion: eventstreams.ibm.com/v1beta2
 kind: KafkaTopic
 metadata:
-  name: feedback
+  name: customer-service-feedback
+  namespace: tools
+  labels:
+    eventstreams.ibm.com/cluster: es-demo
+spec:
+  partitions: 1
+  replicas: 3
+  config:
+    retention.ms: '86400000'
+---
+apiVersion: eventstreams.ibm.com/v1beta2
+kind: KafkaTopic
+metadata:
+  name: service-at-risk
   namespace: tools
   labels:
     eventstreams.ibm.com/cluster: es-demo

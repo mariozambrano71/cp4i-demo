@@ -6,7 +6,7 @@ metadata:
 spec:
   license:
     accept: true
-    license: L-HRZF-DWHH7A
+    license: L-KCVZ-JL5CRM
     metric: VIRTUAL_PROCESSOR_CORE
     use: EventAutomationNonProduction
   managerEndpoint: "https://${EEM_GATEWAY_ROUTE}"

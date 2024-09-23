@@ -4,9 +4,9 @@ metadata:
   name: ibm-integration-asset-repository-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-integration-asset-repository-1.7.2-linux-amd64
+  displayName: ibm-integration-asset-repository-1.7.3-linux-amd64
   publisher: IBM
-  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:0b9d22a5e4cc72c829ead622030a442f69b26da2551d78e0926329fe77d5c8bf
+  image: icr.io/cpopen/ibm-integration-asset-repository-catalog@sha256:3ff180652fbcce8ea700080d87bb8a27ff88390839f291315089a2c32036b472
   sourceType: grpc
   updateStrategy:
     registryPoll:

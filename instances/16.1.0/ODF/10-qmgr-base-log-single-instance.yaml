@@ -36,7 +36,7 @@ spec:
             - name: MQSNOAUT
               value: 'yes'
           name: qmgr
-  version: 9.4.0.0-r3
+  version: 9.4.0.5-r1
   web:
     console:
       authentication:
