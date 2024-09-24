@@ -547,11 +547,11 @@ J) Deploy APIC:
       scripts/07h-apic-new-porg-lur.sh
       ```
 10. Set API Key for post deployment configuration:
-         1. Get API Key following instructions listed [here](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=applications-managing-platform-rest-api-keys#taskcapim_mng_apikeys__steps__1)
-         2. Set environment variable for API Key:
-             ```
-            export APIC_API_KEY=<my-apic-api-key>
-            ```
+      1. Get API Key following instructions listed [here](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=applications-managing-platform-rest-api-keys#taskcapim_mng_apikeys__steps__1)
+      2. Set environment variable for API Key:
+         ```
+         export APIC_API_KEY=<my-apic-api-key>
+         ```
 11. Create Secret for Assemblies (optional):
       ```
       scripts/07i-apic-secret-cp4i-alt.sh
