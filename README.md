@@ -789,27 +789,6 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    scripts/19a-eem-manager-inst-deploy.sh
    ```
-   Note that the current version may introduce an issue and instead of a positive response at the end of the script you may get the following message:
-   ```
-   Something is wrong!
-   ```
-   If that is the case, then run the following commands to fix the problem:
-   ```
-   oc exec -it -n tools eem-demo-mgr-ibm-eem-manager-0 -- rmdir /opt/storage/lost+found
-   oc delete pod -n tools eem-demo-mgr-ibm-eem-manager-0
-   ``` 
-   Then run the following command to confirm the pod has been restarted:
-   ```
-   oc get pods -n tools | grep eem-demo-mgr
-   ```
-   Confirm you get the following response before proceding to the next step:
-   ```
-   eem-demo-mgr-ibm-eem-manager-0                                                  1/1     Running     0          51s
-   ```
-   Now rerun the script and you should get the expected result:
-   ```
-   scripts/19a-eem-manager-inst-deploy.sh
-   ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
    oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo
