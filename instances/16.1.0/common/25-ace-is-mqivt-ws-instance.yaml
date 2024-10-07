@@ -6,7 +6,7 @@ metadata:
 spec:
   forceFlowsHTTPS:
     enabled: true
-    secretName: mq-demo-tls-secret
+    secretName: qmgr-demo-tls-secret
   license:
     accept: true
     license: L-XRNH-47FJAW
