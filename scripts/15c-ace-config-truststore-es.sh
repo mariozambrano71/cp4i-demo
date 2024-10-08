@@ -18,7 +18,7 @@ TRUSTSTORE_PWD=$(oc get secret ${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE
 oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.p12
 cp ca.p12 es-cert.p12
 keytool -importkeystore -srckeystore ca.p12 -srcstoretype PKCS12 -destkeystore es-cert.jks  -deststoretype JKS -srcstorepass ${TRUSTSTORE_PWD} -deststorepass ${TRUSTSTORE_PWD} -srcalias ca.crt -destalias ca.crt -noprompt
-CONFIG_DATA_BASE64=$(base64 -i es-cert.p12)
+CONFIG_DATA_BASE64=$(base64 -i es-cert.p12 | tr -d '\n')
 ( echo "cat <<EOF" ; cat templates/template-ace-config-data.yaml ;) | \
     CONFIG_NAME=${CONFIG_NAME} \
     CONFIG_TYPE=${CONFIG_TYPE} \

@@ -17,7 +17,7 @@ cat <<EOF >ace-setdbparms-data-eem-gateway.txt
 truststore::truststorePass dummy password
 kafka::eemegwSecId $EEM_USER_ID $EEM_USER_PWD
 EOF
-CONFIG_DATA_BASE64=$(base64 -i ace-setdbparms-data-eem-gateway.txt)
+CONFIG_DATA_BASE64=$(base64 -i ace-setdbparms-data-eem-gateway.txt | tr -d '\n')
 ########################
 # CREATE CONFIGURATION #
 ########################

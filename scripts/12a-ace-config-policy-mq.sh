@@ -13,7 +13,7 @@ CONFIG_DESCRIPTION="Policy to connect to Demo Queue Manager"
 echo "Packaging Policy..."
 mkdir CP4iQMGRDEMO && cp -a ../cp4i-ace-artifacts/CP4iQMGRDEMO/. CP4iQMGRDEMO/
 zip -r CP4iQMGRDEMO.zip CP4iQMGRDEMO
-CONFIG_CONTENT_BASE64=$(base64 -i CP4iQMGRDEMO.zip)
+CONFIG_CONTENT_BASE64=$(base64 -i CP4iQMGRDEMO.zip | tr -d '\n')
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
 CONFIG_NAME=${CONFIG_NAME} \
 CONFIG_TYPE=${CONFIG_TYPE} \

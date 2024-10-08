@@ -23,7 +23,7 @@ EGW_BOOTSTRAP_SERVER=$EGW_BOOTSTRAP_SERVER':443'
     sh > eem-gateway.policyxml
 mv -f eem-gateway.policyxml CP4IEEMGTWY/eem-gateway.policyxml
 zip -r CP4IEEMGTWY.zip CP4IEEMGTWY
-CONFIG_CONTENT_BASE64=$(base64 -i CP4IEEMGTWY.zip)
+CONFIG_CONTENT_BASE64=$(base64 -i CP4IEEMGTWY.zip | tr -d '\n')
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
     CONFIG_NAME=${CONFIG_NAME} \
     CONFIG_TYPE=${CONFIG_TYPE} \

@@ -37,7 +37,7 @@ ACCOUNT_NAME="JGRSFAcct"
     SF_CLIENT_SECRET=${SF_CLIENT_SECRET} \
     SF_LOGIN_URL=${SF_LOGIN_URL} \
     sh > ace-config-account-sf.yaml
-CONFIG_DATA_BASE64=$(base64 -i ace-config-account-sf.yaml)
+CONFIG_DATA_BASE64=$(base64 -i ace-config-account-sf.yaml | tr -d '\n')
 ########################
 # CREATE CONFIGURATION #
 ########################

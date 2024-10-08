@@ -40,10 +40,10 @@ then
        (echo "cat <<EOF" ; cat templates/template-ep-user-credentials.json ;) | \
            EP_ADMIN_PWD=${EP_ADMIN_PWD} \
            sh > ep-user-credentials.json
-        SECRET_DATA_BASE64=$(base64 -i ep-user-credentials.json)
+        SECRET_DATA_BASE64=$(base64 -i ep-user-credentials.json | tr -d '\n')
         oc patch secret ${EP_INST_NAME}-ibm-ep-user-credentials -n $EP_NAMESPACE --patch '{"data":{"user-credentials.json":"'$SECRET_DATA_BASE64'"}}' --type=merge
 #        oc patch secret ${EP_INST_NAME}-ibm-ep-user-credentials -n $EP_NAMESPACE --patch '{"data":{"user-credentials.json":"ewogICAgInVzZXJzIjogWwogICAgICAgIHsKICAgICAgICAgICAgInVzZXJuYW1lIjogImVwLWFkbWluIiwKICAgICAgICAgICAgInBhc3N3b3JkIjogIlRoMSRJU1RoM0FkbTFuUGEkU1cwUmQiCiAgICAgICAgfQogICAgXQp9Cg=="}}' --type=merge
-        SECRET_DATA_BASE64=$(base64 -i resources/11-ep-user-roles.json)
+        SECRET_DATA_BASE64=$(base64 -i resources/11-ep-user-roles.json | tr -d '\n')
         oc patch secret ${EP_INST_NAME}-ibm-ep-user-roles -n $EP_NAMESPACE --patch '{"data":{"user-mapping.json":"'$SECRET_DATA_BASE64'"}}' --type=merge
 #        oc patch secret ${EP_INST_NAME}-ibm-ep-user-roles -n $EP_NAMESPACE --patch '{"data":{"user-mapping.json":"ewogICAgIm1hcHBpbmdzIjogWwogICAgICAgIHsKICAgICAgICAgICAgImlkIjogImVwLWFkbWluIiwKICAgICAgICAgICAgInJvbGVzIjogWwogICAgICAgICAgICAgICAgInVzZXIiCiAgICAgICAgICAgIF0KICAgICAgICB9CiAgICBdCn0="}}' --type=merge
         echo "Cleaning up temp files..." 
