@@ -21,7 +21,7 @@ CONFIG_NS="tools"
 #echo -n | openssl s_client -connect $EGW_HOST:443 -servername $EGW_HOST -showcerts | openssl x509 > egw-cert.crt
 #keytool -import -alias egwcert -file egw-cert.crt -keystore egw-cert.p12 -storetype pkcs12 -storepass password --noprompt
 #keytool -importkeystore -srckeystore egw-cert.p12 -srcstoretype PKCS12 -destkeystore egw-cert.jks  -deststoretype JKS -srcstorepass password -deststorepass password -srcalias egwcert -destalias egwcert -noprompt
-CONFIG_DATA_BASE64=$(base64 -i egw-cert.jks)
+CONFIG_DATA_BASE64=$(base64 -i egw-cert.jks | tr -d '\n')
 ( echo "cat <<EOF" ; cat templates/template-ace-config-data.yaml ;) | \
     CONFIG_NAME=${CONFIG_NAME} \
     CONFIG_TYPE=${CONFIG_TYPE} \

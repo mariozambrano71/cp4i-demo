@@ -7,7 +7,7 @@ CONFIG_NAME="jgr-default-qmgr"
 CONFIG_TYPE="serverconf"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Default QMgr for ACH Flows"
-CONFIG_DATA_BASE64=$(base64 -i templates/template-ace-server-config-ach-hl7.yaml)
+CONFIG_DATA_BASE64=$(base64 -i templates/template-ace-server-config-ach-hl7.yaml | tr -d '\n')
 ########################
 # CREATE CONFIGURATION #
 ########################
