@@ -4,9 +4,9 @@ metadata:
   name: opencloud-operators
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-cp-common-services-4.6.6
+  displayName: ibm-cp-common-services-4.6.7
   publisher: IBM
-  image: icr.io/cpopen/ibm-common-service-catalog@sha256:e54ec8842dc8b694703c57b4d0254f75ed574d7116f34d358803d6b5a771c310
+  image: icr.io/cpopen/ibm-common-service-catalog@sha256:4d745bf5a8d6cf10f0fbd702ea5f5f37d75e9fe4026bc2215515c4db0400f570
   sourceType: grpc
   updateStrategy:
     registryPoll:
