@@ -814,11 +814,19 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       scripts/19c-eem-tls-profiles-apic-config.sh
       ```
-   2. Run script:
+   2. Wait for the EEM Manager instance to restart before moving to the next step running the following command:
+      ```
+      oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo
+      ```
+      Note this will take few minutes, so be patient, but at the end you should get a response like this:
+      ```
+      Running
+      ```
+   3. Run script:
       ```
       scripts/19d-eem-gateway-apic-config.sh
       ```
-   3. Set environment variable:
+   4. Set environment variable:
       ```
       export EEM_APIC_INT=YES
       ```
