@@ -19,9 +19,9 @@ spec:
       - name: default
         secret:
           secretName: qmgr-demo-tls-secret
-          items: 
-          - tls.key
-          - tls.crt
+          items:
+            - tls.key
+            - tls.crt
   queueManager:
     name: QMGRDEMO
     resources:

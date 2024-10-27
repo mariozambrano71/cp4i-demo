@@ -26,7 +26,7 @@ oc apply -f resources/13d-apic-dp-gw-peering-certificate.yaml -n ${DP_NAMESPACE}
 oc -n ${DP_NAMESPACE} create secret generic admin-secret --from-literal=password=admin
 echo "Preparing YAML file..."
 STACK_HOST=$(oc get route "${APIC_INST_NAME}-gw-gateway" -n ${APIC_NAMESPACE} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/common/22-apic-api-gwy-instance.yaml ;) | \
+( echo "cat <<EOF" ; cat instances/${CP4I_VER}/23-apic-api-gwy-instance.yaml ;) | \
     STACK_HOST=${STACK_HOST} \
     sh > temp-apic-api-gwy-instance.yaml
 echo "Creating API Gateway instance..."

@@ -3,27 +3,29 @@
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
+if [ "$CP4I_VER" != "16.1.0" ]; then echo "This script is for CP4I v16.1.0"; exit 1; fi;
 if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is NOT enabled"; else echo "CP4I Tracing is eabled"; fi;
 if [ -z "$SF_CONNECTOR" ]; then echo "SalesForce Integration is NOT enabled"; else echo "SalesForce Integration is enabled"; fi;
 read -p "Press <Enter> to execute script..."
-if [ -z "$CP4I_TRACING" ]
+echo "Set BAR File for SalesForce Integration..."
+if [ -z "$SF_CONNECTOR" ]
 then
-    if [ -z "$SF_CONNECTOR" ]
-    then
-        echo "Deploying Integration SFLEADS without SF and no tracing..."
-        oc apply -f instances/${CP4I_VER}/common/12b-ace-is-designer-sfleads-instance.yaml
-    else
-        echo "Deploying Integration SFLEADS with SF and no tracing..."
-        oc apply -f instances/${CP4I_VER}/common/12a-ace-is-designer-sfleads-instance.yaml
-    fi
+    echo "Using BAR File without SF Integration..."
+    BAR_FILE='SFLeadsX.bar'
 else
-    if [ -z "$SF_CONNECTOR" ]
-    then
-        echo "Deploying Integration SFLEADS without SF and tracing enabled..."
-        oc apply -f instances/${CP4I_VER}/common/tracing/12b-ace-is-designer-sfleads-tracing-instance.yaml
-    else
-        echo "Deploying Integration SFLEADS with SF and tracing enabled..."
-        oc apply -f instances/${CP4I_VER}/common/tracing/12a-ace-is-designer-sfleads-tracing-instance.yaml
-    fi
+    echo "Using BAR File with SF Integration..."
+    BAR_FILE='SFLeads.bar'
 fi
-echo "Done!"
+( echo "cat <<EOF" ; cat instances/${CP4I_VER}/12b-ace-is-designer-sfleads-instance.yaml ;) | \
+BAR_FILE=${BAR_FILE} \
+sh > 12b-ace-is-designer-sfleads-instance.yaml
+if [ ! -z "$CP4I_TRACING" ]
+then
+    echo "Configuring Tracing for Integration SFLEADS..."
+    yq -i '.spec.telemetry.tracing.openTelemetry.enabled = true' 12b-ace-is-designer-sfleads-instance.yaml
+fi
+echo "Deploying Integration SFLEADS..."
+oc apply -f 12b-ace-is-designer-sfleads-instance.yaml
+echo "Cleaning up temp files..."
+rm -f 12b-ace-is-designer-sfleads-instance.yaml
+echo "Done! Check progress..."

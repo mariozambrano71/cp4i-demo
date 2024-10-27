@@ -293,19 +293,7 @@ F) Install Common Services and its pre-requisites:
    ```
    Succeeded
    ```
-2. Install Postgress SQL Catalog Source:
-   ```
-   oc apply -f catalog-sources/${CP4I_VER}/01-postgress-sql-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command:
-   ```
-   oc get catalogsources cloud-native-postgresql-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-3. Install Common Services Catalog Source:
+2. Install Common Services Catalog Source:
    ```
    oc apply -f catalog-sources/${CP4I_VER}/02-common-services-catalog-source.yaml
    ```
@@ -317,11 +305,11 @@ F) Install Common Services and its pre-requisites:
    ```
    READY
    ```
-4. Create the Common Services namespace:
+3. Create the Common Services namespace:
    ```
    oc create namespace ibm-common-services
    ```
-5. Install Common Services Operator:
+4. Install Common Services Operator:
    ```
    oc apply -f subscriptions/${CP4I_VER}/00-common-service-subscription.yaml
    ```
@@ -383,7 +371,7 @@ H) Deploy Platform UI:
    ```
 3. Deploy a Platform UI instance:
    ```
-   oc apply -f instances/${CP4I_VER}/common/01-platform-navigator-instance.yaml
+   scripts/03a-platform-navigator-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -432,7 +420,7 @@ I) Deploy Asset Repo (optional):
    ```
 3. Deploy an Asset Repo instance:
    ```
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/02-asset-repo-ai-instance.yaml
+   scripts/05-asset-repo-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -649,7 +637,7 @@ K) Deploy Event Streams:
    ```
 3. Deploy Event Streams instance:
    ```
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/05-event-streams-instance.yaml
+   scripts/08a-event-streams-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -780,24 +768,28 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Succeeded
    ```
-3. Set passwords via environment variables:
-   ```
-   export EEM_ADMIN_PWD=<eem-admin-pwd>
-   export EEM_USER_PWD=<es-user-pwd> 
-   ```
-4. Deploy EEM Manager instance:
+3. Deploy EEM Manager instance:
    ```
    scripts/19a-eem-manager-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo
+   oc get eventendpointmanagement eem-demo-mgr -n tools --ignore-not-found -o jsonpath='{.status.phase}';echo
    ```
    Note this will take few minutes, so be patient, but at the end you should get a response like this:
    ```
    Running
    ```
-5. Deploy EEM Gateway instance:
+4. Set passwords via environment variables:
+   ```
+   export EEM_ADMIN_PWD=<eem-admin-pwd>
+   export EEM_USER_PWD=<es-user-pwd> 
+   ```
+5. Configure EEM Manager security:
+   ```
+   scripts/19a-eem-manager-config-sec.sh 
+   ```
+6. Deploy EEM Gateway instance:
    ```
    scripts/19b-eem-gateway-inst-deploy.sh
    ```
@@ -809,7 +801,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-6. Integrate EEM with APIC instance (optional):
+7. Integrate EEM with APIC instance (optional):
    1. Run script:
       ```
       scripts/19c-eem-tls-profiles-apic-config.sh
@@ -830,20 +822,20 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       export EEM_APIC_INT=YES
       ```
-7. Integrate EEM with ES instance (optional):
+8. Integrate EEM with ES instance (optional):
    1. Run script:
       ```
       scripts/19f-eem-es-config.sh
       ```
-8. Get token for post deployment configuration:
+9. Get token for post deployment configuration:
 
    Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
 
-9. Set environment variable for token:
+10. Set environment variable for token:
    ```
    export EEM_TOKEN=<my-eem-token>
    ```
-10. Populate EEM Catalog:
+11. Populate EEM Catalog:
    ```
    scripts/19e-eem-manager-config.sh
    ```
@@ -1037,7 +1029,7 @@ N) Deploy App Connect:
    ```
 3. Deploy Dashboard instance:
    ```
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/06-ace-dashboard-instance.yaml
+   scripts/09a-ace-dashboard-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -1050,7 +1042,7 @@ N) Deploy App Connect:
 4. Deploy Designer Authoring instance with support for Callable Flows (optional): 
    1. Deploy Switch Server instance:
    ```
-   oc apply -f instances/${CP4I_VER}/common/07-ace-switch-server-instance.yaml
+   scripts/09b-ace-switch-server-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -1062,7 +1054,7 @@ N) Deploy App Connect:
    ```
    2. Deploy Designer Authoring instance (optional)
    ```
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/08-ace-designer-local-ai-instance.yaml
+   scripts/09c-ace-designer-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -1134,12 +1126,12 @@ N) Deploy App Connect:
       ```
 15. Deploy Integration Runtime instance with fry approach (optional):
       ```
-      oc apply -f instances/${CP4I_VER}/common/18a-ace-is-aceivt-instance-fry.yaml
-      oc apply -f instances/${CP4I_VER}/common/18b-ace-is-aceivt-instance-fry.yaml
+      oc apply -f instances/${CP4I_VER}/18a-ace-is-aceivt-instance-fry.yaml
+      oc apply -f instances/${CP4I_VER}/18b-ace-is-aceivt-instance-fry.yaml
       ```
 16. Deploy Integration Runtime instance with bake approach (optional):
       ```
-      oc apply -f instances/${CP4I_VER}/common/19a-ace-is-aceivt-instance-bake.yaml
+      oc apply -f instances/${CP4I_VER}/19a-ace-is-aceivt-instance-bake.yaml
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
@@ -1177,11 +1169,11 @@ N) Deploy App Connect:
       ```
 21. Deploy Assembly with managed Integration Runtime and Declarative API related to ES (optional):
       ```
-      oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/01-assembly-demo-api-ir.yaml
+      scripts/23a-assembly-inst-deploy.sh
       ```
 22. Deploy Assembly with managed Integration Runtime and Declarative API Product without security (optional):
       ```
-      oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/03-assembly-demo-product-ir.yaml
+      scripts/23b-assembly-inst-deploy.sh
       ```
 </details>
 &nbsp; 
@@ -1213,7 +1205,7 @@ O) Configure APIC for demo:
    ```
 6. Deploy Assembly with managed Integration Runtime and Declarative API Product with Security enabled in Demo Catalog (optional):
       ```
-      oc apply -f assemblies/${CP4I_VER}/${OCP_TYPE}/02-assembly-demo-product-ir.yaml
+      scripts/23c-assembly-inst-deploy.sh
       ```
 7. Get Portal access info:
    ```
@@ -1257,7 +1249,7 @@ P) Deploy Event Processing (optional):
    ```
 4. Deploy Apache Flink instance:
    ```
-   oc apply -f instances/${CP4I_VER}/common/21-ea-flink-instance.yaml
+   oc apply -f instances/${CP4I_VER}/21-ea-flink-instance.yaml
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -1291,11 +1283,7 @@ P) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
-7. Set password via environment variables:
-   ```
-   export EP_ADMIN_PWD=<ep-admin-pwd>
-   ```
-8. Deploy Event Processing instance:
+7. Deploy Event Processing instance:
    ```
    scripts/20b-ea-ep-inst-deploy.sh
    ```
@@ -1307,7 +1295,15 @@ P) Deploy Event Processing (optional):
    ```
    Running
    ``` 
-9. Install PGSQL Operator:
+8. Set password via environment variables:
+   ```
+   export EP_ADMIN_PWD=<ep-admin-pwd>
+   ```
+9. Configure Event Processing security:
+   ```
+   scripts/20b-ea-ep-config-sec.sh
+   ```
+10. Install PGSQL Operator:
    ```
    oc apply -f resources/12a-pgsql-subscription.yaml
    ```
@@ -1319,11 +1315,11 @@ P) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
-10. Create configmap with db configuration:
+11. Create configmap with db configuration:
    ```
    oc apply -f resources/12b-pgsql-config.yaml
    ```
-11. Deploy a PGSQL DB instance:
+12. Deploy a PGSQL DB instance:
       ```
       oc apply -f resources/12c-pgsql-db.yaml
       ```
@@ -1335,7 +1331,7 @@ P) Deploy Event Processing (optional):
       ```
       True
       ``` 
-12. Get information to access EA instances:
+13. Get information to access EA instances:
       ```
       scripts/20c-ea-access-info.sh
       ```
@@ -1457,7 +1453,7 @@ R) Install License Service (optional):
    ```
 7. Deploy a License Reporter instance:
    ```
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/00-license-reporter-instance.yaml
+   scripts/25-lic-reporter-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```

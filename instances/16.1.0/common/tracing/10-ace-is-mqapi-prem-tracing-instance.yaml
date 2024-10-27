@@ -4,6 +4,7 @@ metadata:
   name: jgr-mqapi-prem
   namespace: tools
   labels:
+    backup.appconnect.ibm.com/component: integrationruntime
     assembly.integration.ibm.com/tools.jgr-demo: 'true'
 spec:
   license:
