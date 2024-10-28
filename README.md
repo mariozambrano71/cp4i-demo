@@ -910,11 +910,11 @@ M) Deploy Enterprise Messaging - MQ:
       ```
 9. Deploy other queue managers (optional):
    ```
+   oc apply -f instances/${CP4I_VER}/common/09-qmgr-ephemeral-single-instance.yaml -n ${MQ_NAMESPACE}
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/10-qmgr-base-log-single-instance.yaml -n ${MQ_NAMESPACE}
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11a-qmgr-base-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11b-qmgr-advanced-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/12-qmgr-native-ha-instance.yaml -n ${MQ_NAMESPACE}
-   oc apply -f instances/${CP4I_VER}/common/09-qmgr-ephemeral-single-instance.yaml -n ${MQ_NAMESPACE}
+   scripts/10e-qmgr-extra-inst-deploy.sh
    ```
    You can check the status using the following command:
    ```
