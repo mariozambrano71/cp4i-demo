@@ -23,8 +23,14 @@ esac
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/22-event-processing-instance.yaml ;) | \
 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 sh > 22-event-processing-instance.yaml
-echo "Deploying Event Processing..."
-oc apply -f 22-event-processing-instance.yaml
+if [ -z "$EA_OIDC" ]
+then
+    echo "Deploying Event Processing instance with local security..."
+    oc apply -f 22-event-processing-instance.yaml
+else
+    echo "Deploying Event Processing instance with OIDC security..."
+    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/22-event-processing-instance-keycloak.yaml
+fi
 echo "Cleaning up temp files..."
 rm -f 22-event-processing-instance.yaml
 echo "Done! Check progress..."
