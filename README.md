@@ -782,6 +782,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
 4. Configure EEM Manager security:
    1. Decide if you will use local security or if you will integrate with KeyCloak:
+
       If local security, set the user passwords via environment variables and go to the next step:
       ```
       export EEM_ADMIN_PWD=<eem-admin-pwd>
@@ -1309,6 +1310,7 @@ P) Deploy Event Processing (optional):
    ``` 
 8. Configure Event Processing security:
    1. Decide if you will use local security or if you will integrate with KeyCloak:
+      
       If local security, set the user password via environment variable and go to the next step:
       ```
       export EP_ADMIN_PWD=<ep-admin-pwd>
