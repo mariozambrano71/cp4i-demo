@@ -780,16 +780,27 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-4. Set passwords via environment variables:
-   ```
-   export EEM_ADMIN_PWD=<eem-admin-pwd>
-   export EEM_USER_PWD=<es-user-pwd> 
-   ```
-5. Configure EEM Manager security:
-   ```
-   scripts/19a-eem-manager-config-sec.sh 
-   ```
-6. Deploy EEM Gateway instance:
+4. Configure EEM Manager security:
+   1. Decide if you will use local security or if you will integrate with KeyCloak:
+      If local security, set the user passwords via environment variables and go to the next step:
+      ```
+      export EEM_ADMIN_PWD=<eem-admin-pwd>
+      export EEM_USER_PWD=<es-user-pwd> 
+      ```      
+      If KeyCloak, take the following steps:
+      1. Set the following environment variable:
+         ```
+         export EA_OIDC=YES
+         ```
+      2. Get the id (aka subject) for *integration admin* and set the corresponding environment variable:
+         ```
+         export OIDC_SUB=<integration-admin-sub>
+         ```
+   2. Execute the corresponding script:
+      ```
+      scripts/19a-eem-manager-config-sec.sh 
+      ```
+5. Deploy EEM Gateway instance:
    ```
    scripts/19b-eem-gateway-inst-deploy.sh
    ```
@@ -801,7 +812,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-7. Integrate EEM with APIC instance (optional):
+6. Integrate EEM with APIC instance (optional):
    1. Run script:
       ```
       scripts/19c-eem-tls-profiles-apic-config.sh
@@ -822,20 +833,20 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       export EEM_APIC_INT=YES
       ```
-8. Integrate EEM with ES instance (optional):
+7. Integrate EEM with ES instance (optional):
    1. Run script:
       ```
       scripts/19f-eem-es-config.sh
       ```
-9. Get token for post deployment configuration:
+8. Get token for post deployment configuration:
 
    Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
 
-10. Set environment variable for token:
+9. Set environment variable for token:
    ```
    export EEM_TOKEN=<my-eem-token>
    ```
-11. Populate EEM Catalog:
+10. Populate EEM Catalog:
    ```
    scripts/19e-eem-manager-config.sh
    ```
