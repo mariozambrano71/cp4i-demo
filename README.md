@@ -792,7 +792,8 @@ L) Deploy Event Endpoint Management - EEM (optional):
          ```
          export EA_OIDC=YES
          ```
-      2. Get the id (aka subject) for *integration admin* and set the corresponding environment variable:
+      2. Assign the EEM Author role to *integration admin* 
+      3. If you plan to populate the EEM Catalog automatically get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise go to the next step:
          ```
          export OIDC_SUB=<integration-admin-sub>
          ```
@@ -1306,15 +1307,28 @@ P) Deploy Event Processing (optional):
    ```
    Running
    ``` 
-8. Set password via environment variables:
-   ```
-   export EP_ADMIN_PWD=<ep-admin-pwd>
-   ```
-9. Configure Event Processing security:
-   ```
-   scripts/20b-ea-ep-config-sec.sh
-   ```
-10. Install PGSQL Operator:
+8. Configure Event Processing security:
+   1. Decide if you will use local security or if you will integrate with KeyCloak:
+      If local security, set the user password via environment variable and go to the next step:
+      ```
+      export EP_ADMIN_PWD=<ep-admin-pwd>
+      ```
+      If KeyCloak, take the following steps:
+      1. Set the following environment variable:
+         ```
+         export EA_OIDC=YES
+         ```
+      2. Configure Keycloak Secret for EP:
+         ```
+         scripts/20e-ea-ep-oidc-config.sh
+         ```
+   2. Execute the corresponding script:
+      ```
+      scripts/20b-ea-ep-config-sec.sh
+      ```
+   3. If you enabled integration with KeyCloak then execute the following steps to complete the configuration otherwise go to the next step:
+      1. Add the EP role to *integration admin*
+9. Install PGSQL Operator:
    ```
    oc apply -f resources/12a-pgsql-subscription.yaml
    ```
@@ -1326,11 +1340,11 @@ P) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
-11. Create configmap with db configuration:
+10. Create configmap with db configuration:
    ```
    oc apply -f resources/12b-pgsql-config.yaml
    ```
-12. Deploy a PGSQL DB instance:
+11. Deploy a PGSQL DB instance:
       ```
       oc apply -f resources/12c-pgsql-db.yaml
       ```
@@ -1342,7 +1356,7 @@ P) Deploy Event Processing (optional):
       ```
       True
       ``` 
-13. Get information to access EA instances:
+12. Get information to access EA instances:
       ```
       scripts/20c-ea-access-info.sh
       ```
