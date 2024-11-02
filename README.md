@@ -796,23 +796,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-6. Configure EEM Manager security:
-   1. If you opted to use local security, set the user passwords via environment variables and go to the next step:
-      ```
-      export EEM_ADMIN_PWD=<eem-admin-pwd>
-      export EEM_USER_PWD=<es-user-pwd> 
-      ```
-      Otherwise, perform the following actions:      
-      1. Assign the EEM Author role to *integration admin* 
-      2. If you plan to populate the EEM Catalog automatically get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise go to the next step:
-         ```
-         export OIDC_SUB=<integration-admin-sub>
-         ```
-   2. Execute the corresponding script:
-      ```
-      scripts/19a-eem-manager-config-sec.sh 
-      ```
-7. Integrate EEM with APIC instance (optional):
+6. Integrate EEM with APIC instance (optional):
    1. Run script:
       ```
       scripts/19c-eem-tls-profiles-apic-config.sh
@@ -833,23 +817,40 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       export EEM_APIC_INT=YES
       ```
-8. Integrate EEM with ES instance (optional):
+7. Integrate EEM with ES instance (optional):
    1. Run script:
       ```
       scripts/19f-eem-es-config.sh
       ```
-9. Get token for post deployment configuration:
+8. Configure EEM Manager security:
+   1. If you opted to use local security, set the user passwords via environment variables and go to the next step:
+      ```
+      export EEM_ADMIN_PWD=<eem-admin-pwd>
+      export EEM_USER_PWD=<es-user-pwd> 
+      ```
+      Otherwise, perform the following actions:      
+      1. Assign the EEM Author role to *integration admin* 
+      2. If you plan to populate the EEM Catalog automatically get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise go to the next step:
+         ```
+         export OIDC_SUB=<integration-admin-sub>
+         ```
+   2. Execute the corresponding script:
+      ```
+      scripts/19a-eem-manager-config-sec.sh 
+      ```
+9. Post deployment EEM instance configuration:
+   1. Get token for post deployment configuration:
 
-   Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
+      Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
 
-10. Set environment variable for token:
-   ```
-   export EEM_TOKEN=<my-eem-token>
-   ```
-11. Populate EEM Catalog:
-   ```
-   scripts/19e-eem-manager-config.sh
-   ```
+   2. Set environment variable for token:
+      ```
+      export EEM_TOKEN=<my-eem-token>
+      ```
+   3. Populate EEM Catalog:
+      ```
+      scripts/19e-eem-manager-config.sh
+      ```
 </details>
 &nbsp; 
 
