@@ -768,7 +768,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Succeeded
    ```
-3. Decide if you will integrate with KeyCloakuse or if you will use local security. If KeyCloak, set the following environment variable, otherwise go to the next step.
+3. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, set the following environment variable, otherwise go to the next step.
    ```
    export EA_OIDC=YES
    ```
@@ -1325,7 +1325,7 @@ P) Deploy Event Processing (optional):
       ```
       scripts/20b-ea-ep-config-sec.sh
       ```
-   3. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access,otherwise go to the next step.
+   3. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access, otherwise go to the next step.
 9. Install PGSQL Operator:
    ```
    oc apply -f resources/12a-pgsql-subscription.yaml
