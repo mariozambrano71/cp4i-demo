@@ -1295,6 +1295,15 @@ P) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
+6. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, execute the following actions, otherwise go to the next step:
+   1. Set the corresponding environment variable, 
+      ```
+      export EA_OIDC=YES
+      ```
+   2. Configure Keycloak Secret for EP running the following script:
+      ```
+      scripts/20e-ea-ep-oidc-config.sh
+      ```
 7. Deploy Event Processing instance:
    ```
    scripts/20b-ea-ep-inst-deploy.sh
@@ -1307,28 +1316,16 @@ P) Deploy Event Processing (optional):
    ```
    Running
    ``` 
-8. Configure Event Processing security:
-   1. Decide if you will use local security or if you will integrate with KeyCloak:
-      
-      If local security, set the user password via environment variable and go to the next step:
+8. Configure Event Processing security:      
+   1. If you opted to use local security, set the user password via environment variable, otherwise go to the next step:
       ```
       export EP_ADMIN_PWD=<ep-admin-pwd>
       ```
-      If KeyCloak, take the following steps:
-      1. Set the following environment variable:
-         ```
-         export EA_OIDC=YES
-         ```
-      2. Configure Keycloak Secret for EP:
-         ```
-         scripts/20e-ea-ep-oidc-config.sh
-         ```
    2. Execute the corresponding script:
       ```
       scripts/20b-ea-ep-config-sec.sh
       ```
-   3. If you enabled integration with KeyCloak then execute the following steps to complete the configuration otherwise go to the next step:
-      1. Add the EP role to *integration admin*
+   3. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access,otherwise go to the next step.
 9. Install PGSQL Operator:
    ```
    oc apply -f resources/12a-pgsql-subscription.yaml
