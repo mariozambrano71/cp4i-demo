@@ -768,7 +768,11 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Succeeded
    ```
-3. Deploy EEM Manager instance:
+3. Decide if you will integrate with KeyCloakuse or if you will use local security. If KeyCloak, set the following environment variable, otherwise go to the next step.
+   ```
+   export EA_OIDC=YES
+   ```
+4. Deploy EEM Manager instance:
    ```
    scripts/19a-eem-manager-inst-deploy.sh
    ```
@@ -780,21 +784,15 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-4. Configure EEM Manager security:
-   1. Decide if you will use local security or if you will integrate with KeyCloak:
-
-      If local security, set the user passwords via environment variables and go to the next step:
+5. Configure EEM Manager security:
+   1. If you opted to use local security, set the user passwords via environment variables and go to the next step:
       ```
       export EEM_ADMIN_PWD=<eem-admin-pwd>
       export EEM_USER_PWD=<es-user-pwd> 
-      ```      
-      If KeyCloak, take the following steps:
-      1. Set the following environment variable:
-         ```
-         export EA_OIDC=YES
-         ```
-      2. Assign the EEM Author role to *integration admin* 
-      3. If you plan to populate the EEM Catalog automatically get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise go to the next step:
+      ```
+      Otherwise, perform the following actions:      
+      1. Assign the EEM Author role to *integration admin* 
+      2. If you plan to populate the EEM Catalog automatically get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise go to the next step:
          ```
          export OIDC_SUB=<integration-admin-sub>
          ```
@@ -802,7 +800,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       scripts/19a-eem-manager-config-sec.sh 
       ```
-5. Deploy EEM Gateway instance:
+6. Deploy EEM Gateway instance:
    ```
    scripts/19b-eem-gateway-inst-deploy.sh
    ```
@@ -814,7 +812,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-6. Integrate EEM with APIC instance (optional):
+7. Integrate EEM with APIC instance (optional):
    1. Run script:
       ```
       scripts/19c-eem-tls-profiles-apic-config.sh
@@ -835,20 +833,20 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       export EEM_APIC_INT=YES
       ```
-7. Integrate EEM with ES instance (optional):
+8. Integrate EEM with ES instance (optional):
    1. Run script:
       ```
       scripts/19f-eem-es-config.sh
       ```
-8. Get token for post deployment configuration:
+9. Get token for post deployment configuration:
 
    Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
 
-9. Set environment variable for token:
+10. Set environment variable for token:
    ```
    export EEM_TOKEN=<my-eem-token>
    ```
-10. Populate EEM Catalog:
+11. Populate EEM Catalog:
    ```
    scripts/19e-eem-manager-config.sh
    ```
