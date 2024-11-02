@@ -830,7 +830,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       Otherwise, perform the following actions:      
       1. Assign the EEM Author role to *integration admin* 
-      2. If you plan to populate the EEM Catalog automatically get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise go to the next step:
+      2. Get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise the post deploymemt script will fail:
          ```
          export OIDC_SUB=<integration-admin-sub>
          ```
