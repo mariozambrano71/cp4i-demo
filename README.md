@@ -784,7 +784,19 @@ L) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-5. Configure EEM Manager security:
+5. Deploy EEM Gateway instance:
+   ```
+   scripts/19b-eem-gateway-inst-deploy.sh
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   oc get eventgateway eem-demo-gw -n tools -o jsonpath='{.status.phase}';echo
+   ```
+   Note this will take few minutes, so be patient, but at the end you should get a response like this:
+   ```
+   Running
+   ```
+6. Configure EEM Manager security:
    1. If you opted to use local security, set the user passwords via environment variables and go to the next step:
       ```
       export EEM_ADMIN_PWD=<eem-admin-pwd>
@@ -800,18 +812,6 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       scripts/19a-eem-manager-config-sec.sh 
       ```
-6. Deploy EEM Gateway instance:
-   ```
-   scripts/19b-eem-gateway-inst-deploy.sh
-   ```
-   Confirm the instance has been deployed successfully before moving to the next step running the following command:
-   ```
-   oc get eventgateway eem-demo-gw -n tools -o jsonpath='{.status.phase}';echo
-   ```
-   Note this will take few minutes, so be patient, but at the end you should get a response like this:
-   ```
-   Running
-   ```
 7. Integrate EEM with APIC instance (optional):
    1. Run script:
       ```
