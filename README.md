@@ -649,8 +649,8 @@ K) Deploy Event Streams:
    ```
 4. Create topics and users:
    ```
-   oc apply -f resources/02a-es-initial-config-jgr-topics.yaml
-   oc apply -f resources/02a-es-initial-config-jgr-users.yaml
+   oc apply -f resources/02a-es-initial-config-jgr-topics.yaml -n tools
+   oc apply -f resources/02a-es-initial-config-jgr-users.yaml -n tools
    oc apply -f resources/02a-es-initial-config-ea-topics.yaml -n tools
    oc apply -f resources/02a-es-initial-config-watsonx-topics.yaml -n tools
    ```
@@ -920,6 +920,10 @@ M) Deploy Enterprise Messaging - MQ:
       ```
       oc apply -f resources/02c-es-mq-sink.yaml
       ```
+   3. MQ Source Connector for Event Automation:
+      ```
+      oc apply -f resources/02e-es-mq-source-ea.yaml
+      ```
 9. Deploy other queue managers (optional):
    ```
    oc apply -f instances/${CP4I_VER}/common/09-qmgr-ephemeral-single-instance.yaml -n ${MQ_NAMESPACE}
@@ -1156,7 +1160,7 @@ N) Deploy App Connect:
       ``` 
 17. Configure HPA for the integration runtime previously deployed (optional):
       ```
-      oc apply -f resources/09b-ace-hpa-demo.yaml
+      oc apply -f resources/09b-ace-hpa-demo.yaml -n tools
       ```
       Confirm HPA has been applied successfully running the following command:
       ```
@@ -1340,11 +1344,11 @@ P) Deploy Event Processing (optional):
    ```
 10. Create configmap with db configuration:
    ```
-   oc apply -f resources/12b-pgsql-config.yaml
+   oc apply -f resources/12b-pgsql-config.yaml -n tools
    ```
 11. Deploy a PGSQL DB instance:
       ```
-      oc apply -f resources/12c-pgsql-db.yaml
+      oc apply -f resources/12c-pgsql-db.yaml -n tools
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
