@@ -315,11 +315,7 @@ G) Deploy Event Processing (optional):
    ```
    Succeeded
    ```
-7. Set password via environment variables:
-   ```
-   export EP_ADMIN_PWD=<ep-admin-pwd>
-   ```
-8. Deploy Event Processing instance:
+7. Deploy Event Processing instance:
    ```
    scripts/20b-ea-ep-inst-deploy.sh
    ```
@@ -331,6 +327,15 @@ G) Deploy Event Processing (optional):
    ```
    Running
    ``` 
+8. Configure Event Processing security:
+   1. Set the user password via environment variable:
+      ```
+      export EP_ADMIN_PWD=<ep-admin-pwd>
+      ```
+   2. Run script:
+      ```
+      scripts/20b-ea-ep-config-sec.sh
+      ```
 9. Install PGSQL Operator:
    ```
    oc apply -f resources/12a-pgsql-subscription.yaml
