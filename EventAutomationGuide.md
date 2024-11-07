@@ -177,7 +177,7 @@ F) Deploy Event Endpoint Management - EEM (optional):
    ```
    You should get a response like this:
    ```
-   ibm-eventendpointmanagement-catalog-vm7zf                         1/1     Running     0              3d23h
+   READY
    ```
 2. Install EEM Operator:
    ```
