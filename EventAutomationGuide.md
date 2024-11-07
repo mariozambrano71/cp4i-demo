@@ -115,8 +115,8 @@ E) Deploy Event Streams:
    ```
 4. Create topics and users:
    ```
-   oc apply -f resources/02a-es-initial-config-jgr-topics.yaml
-   oc apply -f resources/02a-es-initial-config-jgr-users.yaml
+   oc apply -f resources/02a-es-initial-config-jgr-topics.yaml -n tools
+   oc apply -f resources/02a-es-initial-config-jgr-users.yaml -n tools
    oc apply -f resources/02a-es-initial-config-ea-topics.yaml -n tools
    oc apply -f resources/02a-es-initial-config-watsonx-topics.yaml -n tools
    ```
