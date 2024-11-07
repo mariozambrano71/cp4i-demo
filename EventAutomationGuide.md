@@ -191,12 +191,7 @@ F) Deploy Event Endpoint Management - EEM (optional):
    ```
    Succeeded
    ```
-3. Set passwords via environment variables:
-   ```
-   export EEM_ADMIN_PWD=<eem-admin-pwd>
-   export EEM_USER_PWD=<es-user-pwd> 
-   ```
-4. Deploy EEM Manager instance:
+3. Deploy EEM Manager instance:
    ```
    scripts/99-eem-manager-inst-deploy-ea.sh
    ```
@@ -208,7 +203,7 @@ F) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-5. Deploy EEM Gateway instance:
+4. Deploy EEM Gateway instance:
    ```
    scripts/99-eem-gateway-inst-deploy-ea.sh
    ```
@@ -220,23 +215,34 @@ F) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-6. Integrate EEM with ES instance (optional):
+5. Integrate EEM with ES instance (optional):
    1. Run script:
       ```
       scripts/19f-eem-es-config.sh
       ```
-7. Get token for post deployment configuration:
+6. Configure EEM Manager security:
+   1. Set the user passwords via environment variables:
+      ```
+      export EEM_ADMIN_PWD=<eem-admin-pwd>
+      export EEM_USER_PWD=<es-user-pwd> 
+      ```
+   2. Run script:
+      ```
+      scripts/19a-eem-manager-config-sec.sh 
+      ```
+7. Post deployment EEM instance configuration:
+   1. Get token for post deployment configuration:
 
-   Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
+      Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
 
-8. Set environment variable for token:
-   ```
-   export EEM_TOKEN=<my-eem-token>
-   ```
-9. Populate EEM Catalog:
-   ```
-   scripts/19e-eem-manager-config.sh
-   ```
+   2. Set environment variable for token:
+      ```
+      export EEM_TOKEN=<my-eem-token>
+      ```
+   3. Populate EEM Catalog:
+      ```
+      scripts/19e-eem-manager-config.sh
+      ```
 </details>
 &nbsp; 
 
