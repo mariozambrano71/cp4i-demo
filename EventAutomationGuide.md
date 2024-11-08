@@ -350,11 +350,11 @@ G) Deploy Event Processing (optional):
    ```
 10. Create configmap with db configuration:
    ```
-   oc apply -f resources/12b-pgsql-config.yaml
+   oc apply -f resources/12b-pgsql-config.yaml -n tools
    ```
 11. Deploy a PGSQL DB instance:
       ```
-      oc apply -f resources/12c-pgsql-db.yaml
+      oc apply -f resources/12c-pgsql-db.yaml -n tools
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
