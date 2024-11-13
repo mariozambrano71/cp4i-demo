@@ -30,10 +30,10 @@ spec:
           containers:
             - name: backend
               env:
-                - name: EI_AUTH_VALIDATE_DISCOVERY_ISSUER
-                  value: 'false'
                 - name: JAVA_TOOL_OPTIONS
                   value: '-Djavax.net.ssl.trustStore=/opt/ibm/sp-backend/certs/eventautomation.jks -Djavax.net.ssl.trustStorePassword=eventautomationstore'
+                - name: EI_AUTH_VALIDATE_DISCOVERY_ISSUER
+                  value: 'false'
               volumeMounts:
                 - mountPath: /opt/ibm/sp-backend/certs
                   name: truststore

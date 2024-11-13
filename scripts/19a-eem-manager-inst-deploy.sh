@@ -25,17 +25,19 @@ case "$OCP_TYPE" in
       exit 1
       ;;
 esac
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/19-eem-manager-local-instance.yaml ;) | \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > 19-eem-manager-local-instance.yaml
 if [ -z "$EA_OIDC" ]
 then
     echo "Deploying EEM Manager instance with local security..."
-    oc apply -f 19-eem-manager-local-instance.yaml
+    EEM_AUTH_TYPE='LOCAL'
 else
     echo "Deploying EEM Manager instance with OIDC security..."
-    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/19-eem-manager-local-instance-keycloak.yaml
+    EEM_AUTH_TYPE='INTEGRATION_KEYCLOAK'
 fi
+( echo "cat <<EOF" ; cat instances/${CP4I_VER}/19-eem-manager-local-instance.yaml ;) | \
+EEM_AUTH_TYPE=${EEM_AUTH_TYPE} \
+OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+sh > 19-eem-manager-local-instance.yaml
+oc apply -f 19-eem-manager-local-instance.yaml
 echo "Cleaning up temp files..."
 rm -f 19-eem-manager-local-instance.yaml
 echo "Done! Check progress..."
