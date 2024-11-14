@@ -11,7 +11,7 @@ QMGR_NAMESPACE='cp4i'
 echo "Preconfiguring Queue Manager for Uniform Cluster..."
 OCP_CLUSTER_DOMAIN=$(oc get IngressController default -n openshift-ingress-operator -o jsonpath='{.status.domain}')
 echo "Creating Certificate Template for QM1..."
-QMGR_NAME='uniform-cluster-qm1'
+QMGR_NAME='qm1'
 ( echo "cat <<EOF" ; cat templates/template-mq-certificate.yaml ;) | \
     QMGR_NAME=${QMGR_NAME} \
     QMGR_NAMESPACE=${QMGR_NAMESPACE} \
@@ -21,7 +21,7 @@ echo "Creating Certificate for QM1..."
 oc apply -f mq-certificate.yaml
 rm -f mq-certificate.yaml
 echo "Creating Certificate Template for QM2..."
-QMGR_NAME='uniform-cluster-qm2'
+QMGR_NAME='qm2'
 ( echo "cat <<EOF" ; cat templates/template-mq-certificate.yaml ;) | \
     QMGR_NAME=${QMGR_NAME} \
     QMGR_NAMESPACE=${QMGR_NAMESPACE} \
