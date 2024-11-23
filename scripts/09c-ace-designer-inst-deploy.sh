@@ -27,7 +27,7 @@ OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
 sh > 08-ace-designer-local-ai-instance.yaml
 echo "Deploying ACE Designer instance..."
-oc apply -f 08-ace-designer-local-ai-instance.yaml
+oc apply -f 08-ace-designer-local-ai-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 08-ace-designer-local-ai-instance.yaml
 echo "Done! Check progress..."

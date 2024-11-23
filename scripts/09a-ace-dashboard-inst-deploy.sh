@@ -24,7 +24,7 @@ esac
 OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
 sh > 06-ace-dashboard-instance.yaml
 echo "Deploying ACE Dashboard instance..."
-oc apply -f 06-ace-dashboard-instance.yaml
+oc apply -f 06-ace-dashboard-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 06-ace-dashboard-instance.yaml
 echo "Done! Check progress..."

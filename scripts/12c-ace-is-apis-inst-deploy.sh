@@ -14,9 +14,9 @@ then
     yq -i '.spec.telemetry.tracing.openTelemetry.enabled = true' 10-ace-is-mqapi-prem-instance.yaml
 fi
 echo "Deploying Integration MQAPI PREM..."
-oc apply -f 10-ace-is-mqapi-prem-instance.yaml
+oc apply -f 10-ace-is-mqapi-prem-instance.yaml -n tools
 echo "Deploying Integration MQAPI DFLT..."
-oc apply -f instances/${CP4I_VER}/11-ace-is-mqapi-dflt-instance.yaml
+oc apply -f instances/${CP4I_VER}/11-ace-is-mqapi-dflt-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 10-ace-is-mqapi-prem-instance.yaml
 echo "Done! Check progress..."

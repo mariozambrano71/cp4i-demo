@@ -25,7 +25,7 @@ then
     yq -i '.spec.telemetry.tracing.openTelemetry.enabled = true' 12b-ace-is-designer-sfleads-instance.yaml
 fi
 echo "Deploying Integration SFLEADS..."
-oc apply -f 12b-ace-is-designer-sfleads-instance.yaml
+oc apply -f 12b-ace-is-designer-sfleads-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 12b-ace-is-designer-sfleads-instance.yaml
 echo "Done! Check progress..."

@@ -16,8 +16,8 @@ then
     yq -i '.spec.telemetry.tracing.openTelemetry.enabled = true' 14-ace-is-mock-backend-instance.yaml
 fi
 echo "Deploying Integrations..."
-oc apply -f 13-ace-is-mqfwd-event-instance.yaml
-oc apply -f 14-ace-is-mock-backend-instance.yaml
+oc apply -f 13-ace-is-mqfwd-event-instance.yaml -n tools
+oc apply -f 14-ace-is-mock-backend-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 13-ace-is-mqfwd-event-instance.yaml
 rm -f 14-ace-is-mock-backend-instance.yaml

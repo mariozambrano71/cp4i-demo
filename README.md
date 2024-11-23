@@ -1142,12 +1142,12 @@ N) Deploy App Connect:
       ```
 15. Deploy Integration Runtime instance with fry approach (optional):
       ```
-      oc apply -f instances/${CP4I_VER}/18a-ace-is-aceivt-instance-fry.yaml
-      oc apply -f instances/${CP4I_VER}/18b-ace-is-aceivt-instance-fry.yaml
+      oc apply -f instances/${CP4I_VER}/18a-ace-is-aceivt-instance-fry.yaml -n tools
+      oc apply -f instances/${CP4I_VER}/18b-ace-is-aceivt-instance-fry.yaml -n tools
       ```
 16. Deploy Integration Runtime instance with bake approach (optional):
       ```
-      oc apply -f instances/${CP4I_VER}/19a-ace-is-aceivt-instance-bake.yaml
+      oc apply -f instances/${CP4I_VER}/19a-ace-is-aceivt-instance-bake.yaml -n tools
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
@@ -1176,12 +1176,13 @@ N) Deploy App Connect:
       ```
 19. Deploy Integration Runtime with none HTTP protocol (optional):
       ```
-      oc apply -f instances/${CP4I_VER}/common/23-ace-is-ach-hl7-instance.yaml
+      oc apply -f instances/${CP4I_VER}/common/23-ace-is-ach-hl7-instance.yaml -n tools
       ```
-20. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration (optional):
+20. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration and secret creation for HTTPS traffic (optional):
       ```
-      oc apply -f resources/08-ace-mount-volume-demo.yaml
-      oc apply -f instances/${CP4I_VER}/common/25-ace-is-mqivt-ws-instance.yaml
+      oc apply -f resources/08-ace-mount-volume-demo.yaml -n tools
+      scripts/20-ace-is-certificate-config.sh
+      oc apply -f instances/${CP4I_VER}/common/25-ace-is-mqivt-ws-instance.yaml -n tools
       ```
 21. Deploy Assembly with managed Integration Runtime and Declarative API related to ES (optional):
       ```

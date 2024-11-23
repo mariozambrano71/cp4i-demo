@@ -14,7 +14,7 @@ then
     yq -i '.spec.telemetry.tracing.openTelemetry.enabled = true' 15a-ace-is-kafka-email-instance.yaml
 fi
 echo "Deploying Integration..."
-oc apply -f 15a-ace-is-kafka-email-instance.yaml
+oc apply -f 15a-ace-is-kafka-email-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 15a-ace-is-kafka-email-instance.yaml
 echo "Done! Check progress..."

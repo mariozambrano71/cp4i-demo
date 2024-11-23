@@ -6,5 +6,5 @@ echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ]; then echo "This script is for CP4I v16.1.0"; exit 1; fi;
 read -p "Press <Enter> to execute script..."
 echo "Deploying ACE Switch Server instance..."
-oc apply -f instances/${CP4I_VER}/07-ace-switch-server-instance.yaml
+oc apply -f instances/${CP4I_VER}/07-ace-switch-server-instance.yaml -n tools
 echo "Done! Check progress..."
