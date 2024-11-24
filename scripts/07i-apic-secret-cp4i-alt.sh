@@ -12,6 +12,7 @@ echo "Building API Secret for Assembly"
 ###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
+ACE_NAMESPACE='tools'
 #################
 # CREATE SECRET #
 #################
@@ -27,7 +28,7 @@ APIC_TRUSTED_CERT=`awk '{print "    "$0}' ca.crt`
     APIC_TRUSTED_CERT=${APIC_TRUSTED_CERT} \
     sh > cp4i-apic-secret.yaml
 echo "Creating Secret..."
-oc apply -f cp4i-apic-secret.yaml
+oc apply -f cp4i-apic-secret.yaml -n ${ACE_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f ca.crt
 rm -f cp4i-apic-secret.yaml
