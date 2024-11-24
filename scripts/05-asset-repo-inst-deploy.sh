@@ -7,6 +7,7 @@ echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ]; then echo "This script is for CP4I v16.1.0"; exit 1; fi;
 echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
+ASSET_REPO_NAMESPACE='tools'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")
@@ -24,7 +25,7 @@ esac
 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 sh > 02-asset-repo-ai-instance.yaml
 echo "Deploying Asset Repo instance..."
-oc apply -f 02-asset-repo-ai-instance.yaml
+oc apply -f 02-asset-repo-ai-instance.yaml -n ${ASSET_REPO_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 02-asset-repo-ai-instance.yaml
 echo "Done! Check progress..."

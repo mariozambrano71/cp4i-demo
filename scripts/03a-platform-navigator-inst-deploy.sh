@@ -7,6 +7,7 @@ echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ]; then echo "This script is for CP4I v16.1.0"; exit 1; fi;
 echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
+CP4I_NAMESPACE="tools"
 echo "Deploying Platform UI instance..."
-oc apply -f instances/${CP4I_VER}/01-platform-navigator-instance.yaml
+oc apply -f instances/${CP4I_VER}/01-platform-navigator-instance.yaml -n ${CP4I_NAMESPACE}
 echo "Done! Check progress..."
