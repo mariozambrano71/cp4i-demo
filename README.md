@@ -891,9 +891,10 @@ M) Deploy Enterprise Messaging - MQ:
    ```
    scripts/10a-qmgr-pre-config.sh
    ```
-5. Create configmap with MQ configuration:
+5. Create configmaps with MQ configuration:
    ```
    oc apply -f resources/03c-qmgr-mqsc-config.yaml
+   oc apply -f resources/03e-qmgr-mqsc-config-ea.yaml
    ```
 6. Deploy MQ Queue Manager instance:
    ```
