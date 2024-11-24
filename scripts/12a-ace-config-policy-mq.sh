@@ -7,11 +7,17 @@ CONFIG_NAME="ace-qmgr-demo-policy"
 CONFIG_TYPE="policyproject"
 CONFIG_NS="tools"
 CONFIG_DESCRIPTION="Policy to connect to Demo Queue Manager"
+QMGR_NS="tools"
 ##########################
 # PREPARE CONFIG CONTENT #
 ##########################
 echo "Packaging Policy..."
 mkdir CP4iQMGRDEMO && cp -a ../cp4i-ace-artifacts/CP4iQMGRDEMO/. CP4iQMGRDEMO/
+QMGR_HOST_NAME='qmgr-demo-ibm-mq.'${QMGR_NS}'.svc'
+( echo "cat <<EOF" ; cat CP4iQMGRDEMO/QMGRDEMO.policyxml ;) | \
+    QMGR_HOST_NAME=${QMGR_HOST_NAME} \
+    sh > QMGRDEMO.policyxml
+mv -f QMGRDEMO.policyxml CP4iQMGRDEMO/QMGRDEMO.policyxml
 zip -r CP4iQMGRDEMO.zip CP4iQMGRDEMO
 CONFIG_CONTENT_BASE64=$(base64 -i CP4iQMGRDEMO.zip | tr -d '\n')
 ( echo "cat <<EOF" ; cat templates/template-ace-config-content.yaml ;) | \
@@ -26,7 +32,7 @@ sh > ace-config-policy-mq.yaml
 ########################
 echo "Creating ACE Configuration..."
 oc apply -f ace-config-policy-mq.yaml
-oc -n tools label configuration ace-qmgr-demo-policy assembly.integration.ibm.com/tools.jgr-demo=true
+oc -n ${CONFIG_NS} label configuration ace-qmgr-demo-policy assembly.integration.ibm.com/tools.jgr-demo=true
 echo "Cleaning up temp files..."
 rm -rf CP4iQMGRDEMO
 rm -f CP4iQMGRDEMO.zip
