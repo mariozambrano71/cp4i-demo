@@ -3,7 +3,8 @@ echo "Building CCDT to connect to Queue Manager"
 ###################
 # INPUT VARIABLES #
 ###################
-QMGR_HOST=$(oc get route qmgr-demo-ibm-mq-qm -n tools -o jsonpath="{.spec.host}")
+QMGR_NAMESPACE='tools'
+QMGR_HOST=$(oc get route qmgr-demo-ibm-mq-qm -n ${QMGR_NAMESPACE} -o jsonpath="{.spec.host}")
 ########################
 # CREATE CCDT #
 ########################
