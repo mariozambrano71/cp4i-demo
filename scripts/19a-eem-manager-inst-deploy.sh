@@ -25,6 +25,7 @@ case "$OCP_TYPE" in
       exit 1
       ;;
 esac
+cp instances/${CP4I_VER}/19-eem-manager-local-instance.yaml .
 if [ -z "$EA_OIDC" ]
 then
     echo "Deploying EEM Manager instance with local security..."
@@ -32,12 +33,16 @@ then
 else
     echo "Deploying EEM Manager instance with OIDC security..."
     EEM_AUTH_TYPE='INTEGRATION_KEYCLOAK'
+    yq -i '.spec.manager.template.pod.spec.containers[0].env[1].name = "EI_AUTH_OAUTH2_ADDITIONAL_SCOPES" | 
+        .spec.manager.template.pod.spec.containers[0].env[1].value = "email,profile,offline_access" | 
+        .spec.manager.template.pod.spec.containers[0].env[1].value style="single"' 19-eem-manager-local-instance.yaml
 fi
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/19-eem-manager-local-instance.yaml ;) | \
+( echo "cat <<EOF" ; cat 19-eem-manager-local-instance.yaml ;) | \
 EEM_AUTH_TYPE=${EEM_AUTH_TYPE} \
 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > 19-eem-manager-local-instance.yaml
-oc apply -f 19-eem-manager-local-instance.yaml
+sh > eem-manager-local-instance.yaml
+oc apply -f eem-manager-local-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 19-eem-manager-local-instance.yaml
+rm -f eem-manager-local-instance.yaml
 echo "Done! Check progress..."
