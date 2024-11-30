@@ -7,6 +7,7 @@ echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ]; then echo "This script is for CP4I v16.1.0"; exit 1; fi;
 echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
+EP_NAMESPACE='tools'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")
@@ -20,17 +21,32 @@ case "$OCP_TYPE" in
       exit 1
       ;;
 esac
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/22-event-processing-instance.yaml ;) | \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > 22-event-processing-instance.yaml
+cp instances/${CP4I_VER}/22-event-processing-instance.yaml .
 if [ -z "$EA_OIDC" ]
 then
     echo "Deploying Event Processing instance with local security..."
-    oc apply -f 22-event-processing-instance.yaml
+    EP_AUTH_TYPE='LOCAL'
 else
     echo "Deploying Event Processing instance with OIDC security..."
-    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/22-event-processing-instance-keycloak.yaml
+    EP_AUTH_TYPE='OIDC'
+    yq -i '.spec.authoring.authConfig.oidcConfig.authorizationClaimPointer = "/effectiveRoles" |
+        .spec.authoring.authConfig.oidcConfig.clientIDKey = "CLIENT_ID" |
+        .spec.authoring.authConfig.oidcConfig.clientSecretKey = "CLIENT_SECRET" |
+        .spec.authoring.authConfig.oidcConfig.discovery = true |
+        .spec.authoring.authConfig.oidcConfig.secretName = "keycloak-client-secret-ep-demo-ibm-ep-keycloak" |
+        .spec.authoring.authConfig.oidcConfig.site = "https://cpfs-opcon-cs-keycloak-service.ibm-common-services.svc:8443/realms/cloudpak/" | 
+        .spec.authoring.authConfig.oidcConfig.site style="single" |
+        .spec.authoring.tls.trustedCertificates[0].certificate = "ca.crt" |
+        .spec.authoring.tls.trustedCertificates[0].secretName = "keycloak-bindinfo-cs-keycloak-tls-secret" | 
+        .spec.authoring.template.pod.spec.containers[0].env[1].name = "EI_AUTH_VALIDATE_DISCOVERY_ISSUER" | 
+        .spec.authoring.template.pod.spec.containers[0].env[1].value = "false" | 
+        .spec.authoring.template.pod.spec.containers[0].env[1].value style="single"' 22-event-processing-instance.yaml              
 fi
+( echo "cat <<EOF" ; cat 22-event-processing-instance.yaml ;) | \
+EP_AUTH_TYPE=${EP_AUTH_TYPE} \
+OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+sh > event-processing-instance.yaml
+oc apply -f event-processing-instance.yaml -n ${EP_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 22-event-processing-instance.yaml
 echo "Done! Check progress..."

@@ -36,7 +36,7 @@ echo "Preparing Route file..."
     STACK_HOST=${STACK_HOST} \
     sh > dp-route.yaml
 echo "Creating API Gateway route..."
-oc apply -f dp-route.yaml
+oc apply -f dp-route.yaml -n ${DP_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f temp-apic-api-gwy-instance.yaml
 rm -f ingress-ca.yaml

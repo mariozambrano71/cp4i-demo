@@ -13,6 +13,7 @@ read -p "Press <Enter> to execute script..."
 ##################
 # INPUT VARIABLE #
 ##################
+MQ_NAMESPACE='tools'
 MQ_VERSION='9.4.0.6-r1'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
@@ -37,7 +38,7 @@ then
     yq -i '.spec.telemetry.tracing.instana.enabled = true' 09-qmgr-ace-single-instance.yaml
 fi
 echo "Deploying Queue Manager instance..."
-oc apply -f 09-qmgr-ace-single-instance.yaml
+oc apply -f 09-qmgr-ace-single-instance.yaml -n ${MQ_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 09-qmgr-ace-single-instance.yaml
 echo "Done! Check progress..."

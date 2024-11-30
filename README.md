@@ -813,6 +813,15 @@ L) Deploy Event Endpoint Management - EEM (optional):
       ```
       scripts/19d-eem-gateway-apic-config.sh
       ```
+      In some situations you may get the following error after running the script:
+      ```
+      Error: An error occurred communicating with the gateways subsystem at 'https://eem-demo-mgr-ibm-eem-apic-tools.apps.674a2f15e8a5a32b1ae1aed9.ocp.techzone.ibm.com' (error: 'Client network socket disconnected before secure TLS connection was established').
+      ```
+      If this is your case, check the EEM Manager instance state using the following command 
+      ```
+      oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo
+      ```
+      And once it is in *Running* state again re-run the script.
    4. Set environment variable:
       ```
       export EEM_APIC_INT=YES
@@ -823,31 +832,26 @@ L) Deploy Event Endpoint Management - EEM (optional):
       scripts/19f-eem-es-config.sh
       ```
 8. Configure EEM Manager security:
-   1. If you opted to use local security, set the user passwords via environment variables and go to the next step:
+   1. If you opted to use local security, set the user passwords via environment variables, otherwise go straight to the next step:
       ```
       export EEM_ADMIN_PWD=<eem-admin-pwd>
       export EEM_USER_PWD=<es-user-pwd> 
       ```
-      Otherwise, perform the following actions:      
-      1. Assign the EEM Author role to *integration admin* 
-      2. Get the id (aka subject) for *integration admin* and set the corresponding environment variable otherwise the post deploymemt script will fail:
-         ```
-         export OIDC_SUB=<integration-admin-sub>
-         ```
    2. Execute the corresponding script:
       ```
       scripts/19a-eem-manager-config-sec.sh 
       ```
 9. Post deployment EEM instance configuration:
-   1. Get token for post deployment configuration:
+   1. Assign the *offile_access* role to *integration-admin*.
+   2. Get token for post deployment configuration:
 
       Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
 
-   2. Set environment variable for token:
+   3. Set environment variable for token:
       ```
       export EEM_TOKEN=<my-eem-token>
       ```
-   3. Populate EEM Catalog:
+   4. Populate EEM Catalog:
       ```
       scripts/19e-eem-manager-config.sh
       ```
@@ -893,8 +897,8 @@ M) Deploy Enterprise Messaging - MQ:
    ```
 5. Create configmaps with MQ configuration:
    ```
-   oc apply -f resources/03c-qmgr-mqsc-config.yaml
-   oc apply -f resources/03e-qmgr-mqsc-config-ea.yaml
+   oc apply -f resources/03c-qmgr-mqsc-config.yaml -n tools
+   oc apply -f resources/03e-qmgr-mqsc-config-ea.yaml -n tools
    ```
 6. Deploy MQ Queue Manager instance:
    ```
@@ -1267,7 +1271,7 @@ P) Deploy Event Processing (optional):
    ```
 4. Deploy Apache Flink instance:
    ```
-   oc apply -f instances/${CP4I_VER}/21-ea-flink-instance.yaml
+   oc apply -f instances/${CP4I_VER}/21-ea-flink-instance.yaml -n tools
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```

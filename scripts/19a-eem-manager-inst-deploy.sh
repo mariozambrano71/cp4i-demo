@@ -41,7 +41,7 @@ fi
 EEM_AUTH_TYPE=${EEM_AUTH_TYPE} \
 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 sh > eem-manager-local-instance.yaml
-oc apply -f eem-manager-local-instance.yaml -n tools
+oc apply -f eem-manager-local-instance.yaml -n ${EEM_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 19-eem-manager-local-instance.yaml
 rm -f eem-manager-local-instance.yaml

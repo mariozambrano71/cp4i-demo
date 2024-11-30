@@ -7,6 +7,7 @@ if [ "$CP4I_VER" != "16.1.0" ]; then echo "This script is for CP4I v16.1.0"; exi
 echo "OCP_TYPE is set to" $OCP_TYPE
 if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is NOT enabled"; else echo "CP4I Tracing is enabled"; fi;
 read -p "Press <Enter> to execute script..."
+APIC_NAMESPACE='tools'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")
@@ -29,7 +30,7 @@ then
     echo "Work in progress..."
 fi
 echo "Deploying APIC instance..."
-oc apply -f 04-apic-emm-hpa-test-billing-instance.yaml
+oc apply -f 04-apic-emm-hpa-test-billing-instance.yaml -n ${APIC_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 04-apic-emm-hpa-test-billing-instance.yaml
 echo "Done! Check progress..."
