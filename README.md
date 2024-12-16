@@ -449,7 +449,27 @@ I) Deploy Asset Repo (optional):
 J) Deploy APIC: 
 </summary>
 
-1. Install DataPower Catalog Source:
+1. Install Mail Server (mailpit):
+   1. Create namespace:
+      ```
+      oc new-project mailpit
+      ```
+   2. Deploy Mail Server:
+      ```
+      scripts/30a-mailpit-deploy-mail-server.sh
+      ```
+   3. Create Mail Server Service and Route:
+      ```
+      oc apply -f resources/30b-mailpit-services.yaml
+      oc apply -f resources/30c-mailpit-route.yaml
+      ```
+   4. Get Mail Server UI URL:
+      ```
+      echo "http://"$(oc get route mailpit-ui -n mailpit -o jsonpath='{.status.ingress[0].host}')
+      ```
+   5. Connect to Mail Server:
+      Navigate to URL and use the credentials to access the UI.
+2. Install DataPower Catalog Source:
    ```
    oc apply -f catalog-sources/${CP4I_VER}/05-datapower-catalog-source.yaml
    ```
@@ -461,7 +481,7 @@ J) Deploy APIC:
    ```
    READY
    ```
-2. Install DataPower Operator:
+3. Install DataPower Operator:
    ```
    oc apply -f subscriptions/${CP4I_VER}/03-datapower-subscription.yaml 
    ```
@@ -473,7 +493,7 @@ J) Deploy APIC:
    ```
    Succeeded
    ```
-3. Install APIC Catalog Source:
+4. Install APIC Catalog Source:
    ```
    oc apply -f catalog-sources/${CP4I_VER}/07-api-connect-catalog-source.yaml
    ```
@@ -485,7 +505,7 @@ J) Deploy APIC:
    ```
    READY
    ```
-4. Install APIC Operator:
+5. Install APIC Operator:
    ```
    oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml 
    ```
@@ -497,7 +517,7 @@ J) Deploy APIC:
    ```
    Succeeded
    ```
-5. Deploy APIC instance with some extra features enabled:
+6. Deploy APIC instance with some extra features enabled:
    ```
    scripts/07d-apic-inst-deploy-instana.sh
    ```
@@ -509,19 +529,19 @@ J) Deploy APIC:
    ```
    Ready
    ```
-6. Configure APIC integration with Instana (optional):
+7. Configure APIC integration with Instana (optional):
    ```
    scripts/07e-apic-instana-config.sh
    ```
-7. Configure the email server in APIC:
+8. Configure the email server in APIC:
    ```
    scripts/07f-apic-initial-config.sh
    ```
-8. Create a Provider Organization for admin user:
+9. Create a Provider Organization for admin user:
    ```
    scripts/07g-apic-new-porg-cs.sh
    ```
-9. Create a Provider Organization for user in local registry (optional):
+10. Create a Provider Organization for user in local registry (optional):
    1. Set environment variables:
       ```
       export USER_NAME=<your-user-name>
@@ -534,17 +554,17 @@ J) Deploy APIC:
       ```
       scripts/07h-apic-new-porg-lur.sh
       ```
-10. Set API Key for post deployment configuration:
+11. Set API Key for post deployment configuration:
       1. Get API Key following instructions listed [here](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=applications-managing-platform-rest-api-keys#taskcapim_mng_apikeys__steps__1)
       2. Set environment variable for API Key:
          ```
          export APIC_API_KEY=<my-apic-api-key>
          ```
-11. Create Secret for Assemblies (optional):
+12. Create Secret for Assemblies (optional):
       ```
       scripts/07i-apic-secret-cp4i-alt.sh
       ```
-12. Deploy extra API Gateway (optional):
+13. Deploy extra API Gateway (optional):
       ```
       scripts/07j-apic-extra-gw-deploy.sh
       ```
@@ -556,7 +576,7 @@ J) Deploy APIC:
       ```
       Running
       ```
-13. Enable WebUI for extra API Gateway (optional):
+14. Enable WebUI for extra API Gateway (optional):
       1. Attach to the API Gateway pod:
          ```
          oc attach -it gwv6-0 -n cp4i-dp
@@ -579,7 +599,7 @@ J) Deploy APIC:
          ```
       11. Go to your favorite browser and enter the URL.
          *Note*: This is ONLY for demo purposes and show the Web UI but you shouldn't be making changes to a DP Gateway running on containers via the Web UI.
-14. Post extra gateway deploy configuration (optional):
+15. Post extra gateway deploy configuration (optional):
       1. Get the required info:
          ```
          scripts/07g-apic-extra-dp-info.sh

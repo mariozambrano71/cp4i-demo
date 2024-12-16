@@ -8,8 +8,8 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
+#if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
+#if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
 case "$CP4I_VER" in
    "2023.4" | "16.1.0")
@@ -19,8 +19,8 @@ case "$CP4I_VER" in
       exit 1
       ;;
 esac
-echo "MAILTRAP_USER is set to" $MAILTRAP_USER
-echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
+#echo "MAILTRAP_USER is set to" $MAILTRAP_USER
+#echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
 read -p "Press <Enter> to execute script..."
 echo "Configuring APIC..."
 ###################
@@ -28,8 +28,10 @@ echo "Configuring APIC..."
 ###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
-MAILTRAP_HOST='smtp.mailtrap.io'
-MAILTRAP_PORT=2525
+#MAILTRAP_HOST='smtp.mailtrap.io'
+MAILTRAP_HOST='mailpit-smtp.mailpit.svc.cluster.local'
+#MAILTRAP_PORT=2525
+MAILTRAP_PORT=1025
 ADMINUSER_EMAIL='admin@cp4i.demo.net'
 ######################
 # SET APIC VARIABLES #
@@ -61,15 +63,21 @@ apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cl
 echo "Getting Mail Server Info..."
 apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json $APIC_MAILSERVER_NAME
 echo "Updating Mail Server Info..."
+#jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
+#    --argjson MAILTRAP_PORT $MAILTRAP_PORT \
+#    --arg MAILTRAP_USER $MAILTRAP_USER \
+#    --arg MAILTRAP_PWD $MAILTRAP_PWD \
+#     '.host=$MAILTRAP_HOST |
+#     .port=$MAILTRAP_PORT |
+#     .credentials.username=$MAILTRAP_USER |
+#     .credentials.password=$MAILTRAP_PWD | 
+#     del(.created_at, .updated_at)' \
+#    "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
 jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
     --argjson MAILTRAP_PORT $MAILTRAP_PORT \
-    --arg MAILTRAP_USER $MAILTRAP_USER \
-    --arg MAILTRAP_PWD $MAILTRAP_PWD \
      '.host=$MAILTRAP_HOST |
      .port=$MAILTRAP_PORT |
-     .credentials.username=$MAILTRAP_USER |
-     .credentials.password=$MAILTRAP_PWD | 
-     del(.created_at, .updated_at)' \
+     del(.credentials, .created_at, .updated_at)' \
     "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
 echo "Updating Mail Server..."
 apic mail-servers:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG $APIC_MAILSERVER_NAME "${APIC_MAILSERVER_NAME}-updated.json"
