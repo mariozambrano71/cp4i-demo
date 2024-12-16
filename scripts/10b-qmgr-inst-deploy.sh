@@ -14,7 +14,7 @@ read -p "Press <Enter> to execute script..."
 # INPUT VARIABLE #
 ##################
 MQ_NAMESPACE='tools'
-MQ_VERSION='9.4.0.6-r1'
+MQ_VERSION='9.4.0.6-r2'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")

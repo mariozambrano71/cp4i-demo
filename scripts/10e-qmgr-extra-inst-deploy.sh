@@ -12,7 +12,7 @@ read -p "Press <Enter> to execute script..."
 ##################
 # INPUT VARIABLE #
 ##################
-MQ_VERSION='9.4.0.6-r1'
+MQ_VERSION='9.4.0.6-r2'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")
@@ -31,7 +31,7 @@ OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 MQ_VERSION=${MQ_VERSION} \
 sh > 12-qmgr-native-ha-instance.yaml
 echo "Deploying Queue Manager instance..."
-oc apply -f 12-qmgr-native-ha-instance.yaml
+oc apply -f 12-qmgr-native-ha-instance.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f 12-qmgr-native-ha-instance.yaml
 echo "Done! Check progress..."
