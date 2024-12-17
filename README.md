@@ -852,15 +852,10 @@ L) Deploy Event Endpoint Management - EEM (optional):
       scripts/19f-eem-es-config.sh
       ```
 8. Configure EEM Manager security:
-   1. If you opted to use local security, set the user passwords via environment variables, otherwise go straight to the next step:
-      ```
-      export EEM_ADMIN_PWD=<eem-admin-pwd>
-      export EEM_USER_PWD=<es-user-pwd> 
-      ```
-   2. Execute the corresponding script:
-      ```
-      scripts/19a-eem-manager-config-sec.sh 
-      ```
+   Note that If you opted to use local security, the script will auto-generate the passwords for `eem-admin` and `eem-user`.
+   ```
+   scripts/19a-eem-manager-config-sec.sh 
+   ```
 9. Post deployment EEM instance configuration:
    1. Assign the *offile_access* role to *integration-admin*.
    2. Get token for post deployment configuration:
