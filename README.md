@@ -1228,23 +1228,19 @@ O) Configure APIC for demo:
    ```
    scripts/14b-apic-config-catalogs-publish-apis.sh
    ```
-3. Set App Developer password:
-   ```
-   export APPDEV_PWD=<my-user-pwd>
-   ```
-4. Create New Consumer Organization:
+3. Create New Consumer Organization:
    ```
    scripts/14c-apic-new-consumer-org.sh
    ```
-5. Create Apps and Subscriptions:
+4. Create Apps and Subscriptions:
    ```
    scripts/14d-apic-create-apps-subscription.sh
    ```
-6. Deploy Assembly with managed Integration Runtime and Declarative API Product with Security enabled in Demo Catalog (optional):
+5. Deploy Assembly with managed Integration Runtime and Declarative API Product with Security enabled in Demo Catalog (optional):
       ```
       scripts/23c-assembly-inst-deploy.sh
       ```
-7. Get Portal access info:
+6. Get Portal access info:
    ```
    scripts/14f-apic-ptl-access-info.sh
    ```
