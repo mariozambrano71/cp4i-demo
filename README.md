@@ -852,12 +852,12 @@ L) Deploy Event Endpoint Management - EEM (optional):
       scripts/19f-eem-es-config.sh
       ```
 8. Configure EEM Manager security:
-   Note that If you opted to use local security, the script will auto-generate the passwords for `eem-admin` and `eem-user`.
+   Note that If you opted to use local security, the script will auto-generate the passwords for *eem-admin* and *eem-user*.
    ```
    scripts/19a-eem-manager-config-sec.sh 
    ```
 9. Post deployment EEM instance configuration:
-   1. Assign the *offile_access* role to *integration-admin*.
+   1. If you opted for OIDC security assign the *offile_access* role to *integration-admin*, otherwise go to the next step.
    2. Get token for post deployment configuration:
 
       Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
