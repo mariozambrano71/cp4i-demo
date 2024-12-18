@@ -1469,7 +1469,7 @@ R) Install License Service (optional):
    ```
    Succeeded
    ```
-   Once the operator is ready check the instance has been deployes successfully running the following command:
+   Once the operator is ready check the instance has been deployed successfully running the following command:
    ```
    oc get IBMLicensing instance -n ibm-licensing --ignore-not-found -o jsonpath='{.status.licensingPods[0].conditions[1].status}';echo
    ```
