@@ -41,9 +41,7 @@ Additionally you will need to have installed the following tools in your worksta
 * [yq](https://github.com/mikefarah/yq)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 
-Note some of the tools will be available after you deploy an instance of the capability you are working on. And you also need an account in the following email service to configure APIC:
-
-* [mailtrap](https://mailtrap.io/)
+Note some of the tools will be available after you deploy an instance of the capability you are working on.
 
 And as part of the App Connect demonstration you will also need to have a SafesForce Developer Account. And in case you want to use the integration that uses the Event End Point Management Gateway you will also need the following tools in your workstation:
 
@@ -79,11 +77,6 @@ A) Set environment variables:
    export OCP_TYPE=ROKS
    or 
    export OCP_TYPE=ODF
-   ```
-3. Set mailtrap credentials:
-   ```
-   export MAILTRAP_USER=<my-mailtrap-user>
-   export MAILTRAP_PWD=<my-mailtrap-pwd>
    ```
 </details>
 &nbsp; 
