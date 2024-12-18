@@ -458,6 +458,14 @@ J) Deploy APIC:
       ```
       scripts/30a-mailpit-deploy-mail-server.sh
       ```
+      Confirm the mail server has been deployed successfully before moving to the next step running the following command:
+      ```
+      oc get deployment mailpit -n mailpit -o jsonpath='{.status.conditions[1].status}';echo
+      ```
+      You should get a response like this:
+      ```
+      True
+      ```
    3. Create Mail Server Service and Route:
       ```
       oc apply -f resources/30b-mailpit-services.yaml
