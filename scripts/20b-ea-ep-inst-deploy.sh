@@ -48,5 +48,6 @@ OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 sh > event-processing-instance.yaml
 oc apply -f event-processing-instance.yaml -n ${EP_NAMESPACE}
 echo "Cleaning up temp files..."
+rm -f 22-event-processing-instance.yaml
 rm -f event-processing-instance.yaml
 echo "Done! Check progress..."

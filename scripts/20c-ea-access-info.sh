@@ -1,8 +1,17 @@
 #!/bin/sh
 # This script requires the oc command being installed in your environment
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ -z "$EEM_ADMIN_PWD" ] && [ -z "$EA_OIDC" ]; then echo "EEM_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$EP_ADMIN_PWD" ] && [ -z "$EA_OIDC" ]; then echo "EP_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
+if [ -z "$EA_OIDC" ]
+then
+   oc get secret eem-demo-mgr-ibm-eem-user-credentials -n tools -o jsonpath={.data."user-credentials\.json"} | base64 -d > user-credentials.json
+   EEM_ADMIN_PWD=$(jq -r '.users[] | select(.username=="eem-admin") | .password' user-credentials.json)
+   rm -f user-credentials.json
+   oc get secret ep-demo-ibm-ep-user-credentials -n tools -o jsonpath={.data."user-credentials\.json"} | base64 -d > user-credentials.json
+   EP_ADMIN_PWD=$(jq -r '.users[] | select(.username=="ep-admin") | .password' user-credentials.json)
+   rm -f user-credentials.json
+fi
+#if [ -z "$EEM_ADMIN_PWD" ] && [ -z "$EA_OIDC" ]; then echo "EEM_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
+#if [ -z "$EP_ADMIN_PWD" ] && [ -z "$EA_OIDC" ]; then echo "EP_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
 ES_URL=$(oc get eventstreams es-demo -n tools -o jsonpath={.status.adminUiUrl})
 case "$CP4I_VER" in
    "2023.4" | "16.1.0")
@@ -18,7 +27,7 @@ esac
 EEM_URL=$(oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.endpoints[?(@.name=="ui")].uri}')
 #EP_URL=$(oc get eventprocessing ep-demo -n tools -o jsonpath='{range .status.endpoints[?(@.name=="ui")]}{.uri}{end}')
 EP_URL=$(oc get eventprocessing ep-demo -n tools -o jsonpath='{.status.endpoints[?(@.name=="ui")].uri}')
-JDBC_URI=$(oc get secret pgsqldemo-pguser-demouser -n tools -o jsonpath='{.data.jdbc\-uri}' | base64 -d)
+JDBC_URI=$(oc get secret pgsqldemo-pguser-demouser -n pgsql -o jsonpath='{.data.jdbc\-uri}' | base64 -d)
 echo "Event Streams..."
 echo "   UI URL:" $ES_URL
 echo "   Admin user:" $ES_USER_ID

@@ -1338,44 +1338,50 @@ P) Deploy Event Processing (optional):
    Running
    ``` 
 8. Configure Event Processing security:      
-   1. If you opted to use local security, set the user password via environment variable, otherwise go to the next step:
-      ```
-      export EP_ADMIN_PWD=<ep-admin-pwd>
-      ```
-   2. Execute the corresponding script:
+   1. Execute the corresponding script:
       ```
       scripts/20b-ea-ep-config-sec.sh
       ```
-   3. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access, otherwise go to the next step.
+   2. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access, otherwise go to the next step.
 9. Install PGSQL Operator:
-   ```
-   oc apply -f resources/12a-pgsql-subscription.yaml
-   ```
-   Confirm the operator has been deployed successfully before moving to the next step running the following command:
-   ```
-   SUB_NAME=$(oc get deployment pgo -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
-   ```
-   You should get a response like this:
-   ```
-   Succeeded
-   ```
-10. Create configmap with db configuration:
-   ```
-   oc apply -f resources/12b-pgsql-config.yaml -n tools
-   ```
-11. Deploy a PGSQL DB instance:
+   1. Create namespace:
       ```
-      oc apply -f resources/12c-pgsql-db.yaml -n tools
+      oc create namespace pgsql
+      ```
+   2. Enable Operator Group in namespace:
+      ```
+      oc apply -f resources/12d-pgsql-operatorgroup.yaml
+      ```
+   3. Install PGSQL Operator at namespace level:
+      ```
+      oc apply -f resources/12a-pgsql-subscription.yaml
+      ```
+      Confirm the operator has been deployed successfully before moving to the next step running the following command:
+      ```
+      SUB_NAME=$(oc get deployment pgo -n pgsql --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n pgsql --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+      ```
+      You should get a response like this:
+      ```
+      Succeeded
+      ```
+10. Deploy a PGSQL DB instance:
+   1. Create configmap with db configuration:
+      ```
+      oc apply -f resources/12b-pgsql-config.yaml -n pgsql
+      ```
+   2. Create a PGSQL DB instance:
+      ```
+      oc apply -f resources/12c-pgsql-db.yaml -n pgsql
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
-      oc get pods -l "postgres-operator.crunchydata.com/role=master" -n tools -o jsonpath='{.items[0].status.conditions[1].status}';echo
+      oc get pods -l "postgres-operator.crunchydata.com/role=master" -n pgsql -o jsonpath='{.items[0].status.conditions[1].status}';echo
       ```
       After a few minutes you should get a response like this:
       ```
       True
       ``` 
-12. Get information to access EA instances:
+11. Get information to access EA instances:
       ```
       scripts/20c-ea-access-info.sh
       ```
