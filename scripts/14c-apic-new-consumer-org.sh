@@ -75,5 +75,5 @@ rm -f consumer-org-user.json
 rm -f consumer-org.json
 echo "Password for App Developer is:" ${APPDEV_PWD}
 read -p "Write down the password and then press <Enter> to finish..."
-export APPDEV_PWD=${APPDEV_PWD}
+export APPDEV_PWD
 echo "Consumer Organization has been created."    
