@@ -14,7 +14,7 @@ fi
 #if [ -z "$EP_ADMIN_PWD" ] && [ -z "$EA_OIDC" ]; then echo "EP_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
 ES_URL=$(oc get eventstreams es-demo -n tools -o jsonpath={.status.adminUiUrl})
 case "$CP4I_VER" in
-   "2023.4" | "16.1.0")
+   "2023.4" | "16.1.0" | "16.1.1")
       ES_USER_ID=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
       ES_USER_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
       ;;
