@@ -4,6 +4,7 @@
 # "export EEM_TOKEN=my-eem-token"
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
+if [ ! -d "./templates" ]; then echo "You are not at the right place to run script. Check location and try again."; exit 1; fi;
 if [ -z "$EEM_TOKEN" ]; then echo "EEM_TOKEN not set, it must be provided on the command line."; exit 1; fi;
 echo "Event Endpoint Manager Configuration..."
 ###################
