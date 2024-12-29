@@ -42,57 +42,62 @@ APIC_ADMIN_ORG='admin'
 APIC_MAILSERVER_NAME='dummy-mail-server'
 APIC_CMC_USER='integration-admin'
 APIC_USER_REGISTRY='integration-keycloak'
-APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}")
-APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
-#################
-# LOGIN TO APIC #
-#################
-echo "Login to APIC with CMC Admin User..."
-apic client-creds:clear
-apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
-##################################################
-# INITIAL APIC CONFIGURATION RIGHT AFTER INSTALL #
-# ENABLE API KEY MULTIPLE TIME USAGRE,           #
-# UPDATE EMAIL SERVER WITH MAILTRAP INFO AND     #
-# ADMIN ACCOUNT EMAIL FIELD.                     #
-################################################## 
-echo "Enabling API Key multiple time usage..."
-apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
-#echo "Update session expiration time to live..."
-#apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
-echo "Getting Mail Server Info..."
-apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json $APIC_MAILSERVER_NAME
-echo "Updating Mail Server Info..."
-#jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
-#    --argjson MAILTRAP_PORT $MAILTRAP_PORT \
-#    --arg MAILTRAP_USER $MAILTRAP_USER \
-#    --arg MAILTRAP_PWD $MAILTRAP_PWD \
-#     '.host=$MAILTRAP_HOST |
-#     .port=$MAILTRAP_PORT |
-#     .credentials.username=$MAILTRAP_USER |
-#     .credentials.password=$MAILTRAP_PWD | 
-#     del(.created_at, .updated_at)' \
-#    "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
-jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
-    --argjson MAILTRAP_PORT $MAILTRAP_PORT \
-     '.host=$MAILTRAP_HOST |
-     .port=$MAILTRAP_PORT |
-     del(.credentials, .created_at, .updated_at)' \
-    "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
-echo "Updating Mail Server..."
-apic mail-servers:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG $APIC_MAILSERVER_NAME "${APIC_MAILSERVER_NAME}-updated.json"
-echo "Getting CMC Admin User Info..."
-apic users:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY --format json $APIC_CMC_USER
-echo "Updating CMC Admin User eMail Info..."
-jq --arg ADMINUSER_EMAIL $ADMINUSER_EMAIL \
-     '.email=$ADMINUSER_EMAIL | 
-     del(.created_at, .updated_at, .last_login_at)' \
-     "${APIC_CMC_USER}.json" > "${APIC_CMC_USER}-updated.json"
-echo "Updating CMC Admin User..."
-apic users:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY $APIC_CMC_USER "${APIC_CMC_USER}-updated.json"
-echo "Cleaning up temp files..."
-rm -f "${APIC_MAILSERVER_NAME}.json"
-rm -f "${APIC_MAILSERVER_NAME}-updated.json"
-rm -f "${APIC_CMC_USER}.json"
-rm -f "${APIC_CMC_USER}-updated.json"
-echo "APIC has been configured."
+APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}" --ignore-not-found)
+APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}" --ignore-not-found | base64 -d)
+if [[ ! -z "${APIC_MGMT_SERVER}" ]]
+then
+   #################
+   # LOGIN TO APIC #
+   #################
+   echo "Login to APIC with CMC Admin User..."
+   apic client-creds:clear
+   apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
+   ##################################################
+   # INITIAL APIC CONFIGURATION RIGHT AFTER INSTALL #
+   # ENABLE API KEY MULTIPLE TIME USAGRE,           #
+   # UPDATE EMAIL SERVER WITH MAILTRAP INFO AND     #
+   # ADMIN ACCOUNT EMAIL FIELD.                     #
+   ################################################## 
+   echo "Enabling API Key multiple time usage..."
+   apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
+   #echo "Update session expiration time to live..."
+   #apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
+   echo "Getting Mail Server Info..."
+   apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json $APIC_MAILSERVER_NAME
+   echo "Updating Mail Server Info..."
+   #jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
+   #    --argjson MAILTRAP_PORT $MAILTRAP_PORT \
+   #    --arg MAILTRAP_USER $MAILTRAP_USER \
+   #    --arg MAILTRAP_PWD $MAILTRAP_PWD \
+   #     '.host=$MAILTRAP_HOST |
+   #     .port=$MAILTRAP_PORT |
+   #     .credentials.username=$MAILTRAP_USER |
+   #     .credentials.password=$MAILTRAP_PWD | 
+   #     del(.created_at, .updated_at)' \
+   #    "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
+   jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
+      --argjson MAILTRAP_PORT $MAILTRAP_PORT \
+      '.host=$MAILTRAP_HOST |
+      .port=$MAILTRAP_PORT |
+      del(.credentials, .created_at, .updated_at)' \
+      "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
+   echo "Updating Mail Server..."
+   apic mail-servers:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG $APIC_MAILSERVER_NAME "${APIC_MAILSERVER_NAME}-updated.json"
+   echo "Getting CMC Admin User Info..."
+   apic users:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY --format json $APIC_CMC_USER
+   echo "Updating CMC Admin User eMail Info..."
+   jq --arg ADMINUSER_EMAIL $ADMINUSER_EMAIL \
+      '.email=$ADMINUSER_EMAIL | 
+      del(.created_at, .updated_at, .last_login_at)' \
+      "${APIC_CMC_USER}.json" > "${APIC_CMC_USER}-updated.json"
+   echo "Updating CMC Admin User..."
+   apic users:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY $APIC_CMC_USER "${APIC_CMC_USER}-updated.json"
+   echo "Cleaning up temp files..."
+   rm -f "${APIC_MAILSERVER_NAME}.json"
+   rm -f "${APIC_MAILSERVER_NAME}-updated.json"
+   rm -f "${APIC_CMC_USER}.json"
+   rm -f "${APIC_CMC_USER}-updated.json"
+   echo "APIC has been configured."
+else
+    echo "APIC instance ${APIC_INST_NAME} is not deployed in namespace ${APIC_NAMESPACE}. Check and try again."
+fi

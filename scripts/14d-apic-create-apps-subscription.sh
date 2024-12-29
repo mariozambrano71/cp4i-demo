@@ -129,5 +129,5 @@ then
         echo "Couldn't login to API Connect. Check the credentials provided and try again."
     fi
 else
-    echo "APIC instance is not deployed in namespace ${APIC_NAMESPACE}. Check and try again."
+    echo "APIC instance ${APIC_INST_NAME} is not deployed in namespace ${APIC_NAMESPACE}. Check and try again."
 fi

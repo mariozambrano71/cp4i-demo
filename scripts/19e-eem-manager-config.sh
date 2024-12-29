@@ -205,8 +205,8 @@ then
           rm -f eem-response-data.json
           echo "Event Endpoint Manager configuration has been completed."
      else
-          echo "ES instance is not deployed in namespace ${ES_NAMESPACE}. Check and try again."
+          echo "ES instance ${ES_INST_NAME} is not deployed in namespace ${ES_NAMESPACE}. Check and try again."
      fi
 else
-     echo "EEM instance is not deployed in namespace ${EEM_NAMESPACE}. Check and try again."
+     echo "EEM instance ${EEM_INST_NAME} is not deployed in namespace ${EEM_NAMESPACE}. Check and try again."
 fi

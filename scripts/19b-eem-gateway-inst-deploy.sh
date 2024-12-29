@@ -10,9 +10,14 @@ read -p "Press <Enter> to execute script..."
 ###################
 EEM_INST_NAME='eem-demo-mgr'
 EEM_NAMESPACE='tools'
-EEM_GATEWAY_ROUTE=$(oc get route "${EEM_INST_NAME}-ibm-eem-gateway" -n $EEM_NAMESPACE -o jsonpath="{.spec.host}")
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/20-eem-gateway-instance.yaml ;) | \
-    EEM_GATEWAY_ROUTE=${EEM_GATEWAY_ROUTE} \
-    sh > temp-eem-gateway-instance.yaml
-oc apply -f temp-eem-gateway-instance.yaml -n ${EEM_NAMESPACE}
-rm -f temp-eem-gateway-instance.yaml
+EEM_GATEWAY_ROUTE=$(oc get route "${EEM_INST_NAME}-ibm-eem-gateway" -n $EEM_NAMESPACE -o jsonpath="{.spec.host}") --ignore-not-found
+if [[ ! -z "${EEM_GATEWAY_ROUTE}" ]]
+then
+    ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/20-eem-gateway-instance.yaml ;) | \
+        EEM_GATEWAY_ROUTE=${EEM_GATEWAY_ROUTE} \
+        sh > temp-eem-gateway-instance.yaml
+    oc apply -f temp-eem-gateway-instance.yaml -n ${EEM_NAMESPACE}
+    rm -f temp-eem-gateway-instance.yaml
+else
+    echo "EEM Manager instance ${EEM_INST_NAME} is not deployed in namespace ${EEM_NAMESPACE}. Check and try again."
+fi
