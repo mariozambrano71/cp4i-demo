@@ -38,14 +38,24 @@ echo "Getting Bootstrap information..."
 #ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="authsslsvc" {print $2}')
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="authsslsvc" {print $2}')
 echo $ES_BOOTSTRAP_SERVER
-echo "Updating template with Bootsrap info..."
-( echo "cat <<EOF" ; cat templates/template-es-kafka-connect-watsonx.yaml ;) | \
-    CP4I_VER=${CP4I_VER} \
-    ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
-    ES_VERSION=${ES_VERSION} \
-    sh > es-kafka-connect.yaml
-echo "Creating Kafka Connect instance..."
-oc apply -f es-kafka-connect.yaml
-echo "Cleaning up temp files..."
-rm -f es-kafka-connect.yaml
-echo "Kafka Connect has been configured."
+if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
+then
+    if [[ ! -z "$(oc get kafkauser kafka-connect-user -n tools --no-headers --ignore-not-found)" ]]
+    then
+        echo "Updating template with Bootsrap info..."
+        ( echo "cat <<EOF" ; cat templates/template-es-kafka-connect-watsonx.yaml ;) | \
+            CP4I_VER=${CP4I_VER} \
+            ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+            ES_VERSION=${ES_VERSION} \
+            sh > es-kafka-connect.yaml
+        echo "Creating Kafka Connect instance..."
+        oc apply -f es-kafka-connect.yaml
+        echo "Cleaning up temp files..."
+        rm -f es-kafka-connect.yaml
+        echo "Kafka Connect has been configured."
+    else
+        echo "User kafka-connect-user is not defined in ES instance ${ES_INST_NAME}. Check and try again."
+    fi
+else
+    echo "ES instance ${ES_INST_NAME} is not deployed in namespace ${ES_NAMESPACE}. Check and try again."
+fi
