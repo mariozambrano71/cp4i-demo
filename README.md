@@ -100,22 +100,43 @@ B) Set a default storage class for your cluster:
 C) Install Logging (optional):
 </summary>  
 
-1. Run script:
+1. Install ElasticSearch Operator:
    ```
-   scripts/00b-logging-install.sh
+   oc apply -f resources/00a-elasticsearch-namespace.yaml
+   oc apply -f resources/00b-elasticsearch-operatorgroup.yaml
+   oc apply -f resources/00c-elasticsearch-subscription.yaml
    ```
-   Confirm installation completed successfully after receiving the email you can run the following commands:
+   Confirm the subscription has been completed successfully before moving to the next step running the following command:
    ```
-   oc get csv -n openshift-logging
+   SUB_NAME=$(oc get deployment elasticsearch-operator -n openshift-operators-redhat --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n openshift-operators-redhat --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   ```
+   You should get a response like this:
+   ```
+   Succeeded
+   ```
+2. Install Logging Operator:
+   ```
+   oc apply -f resources/00d-logging-namespace.yaml
+   oc apply -f resources/00e-logging-operatorgroup.yaml
+   oc apply -f resources/00f-logging-subscription.yaml
+   ```
+   Confirm the subscription has been completed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment cluster-logging-operator -n openshift-logging --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n openshift-logging --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   ```
+   You should get a response like this:
+   ```
+   Succeeded
+   ```
+3. Deploy Logging instance:
+   ```
+   scripts/00b-logging-install-alt.sh
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
    oc get pods -n openshift-logging
    ```
-   You should receive a response like this for each command respectively.
-   ```
-   NAME                            DISPLAY                            VERSION   REPLACES   PHASE
-   cluster-logging.v5.6.1          Red Hat OpenShift Logging          5.6.1                Succeeded
-   elasticsearch-operator.v5.6.1   OpenShift Elasticsearch Operator   5.6.1                Succeeded
-   ```
-
+   You should receive a response like this:
    ```
    NAME                                            READY   STATUS      RESTARTS   AGE
    cluster-logging-operator-756b4c48cc-lhkzs       1/1     Running     0          6m41s
@@ -132,7 +153,7 @@ C) Install Logging (optional):
    elasticsearch-im-infra-27947625-r9j8c           0/1     Completed   0          2m58s
    kibana-746f699cc-72qfk                          2/2     Running     0          5m34s
    ```
-2. Post-deployment configuration (optional):
+4. Post-deployment configuration (optional):
    1. Get Kibana URL:
       ```
       echo "https://"$(oc get route kibana -n openshift-logging -o jsonpath='{.spec.host}')
