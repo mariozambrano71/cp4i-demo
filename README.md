@@ -223,29 +223,20 @@ D) Install ArgoCD (optional):
 
 <details>
 <summary>
-E) Install Instana and prerequisites (optional):
+E) Install Instana (optional):
 </summary>
 
-1. Deploy prerequisites running this script:
+1. Install Instana Agent Operator:
    ```
-   scripts/01a-tracing-install.sh
+   oc apply -f resources/01f-instana-agent-subscription.yaml
    ```
-   To confirm the installation completed successfully after receiving the email you can run the following commands:
+   Confirm the subscription has been completed successfully before moving to the next step running the following command:
    ```
-   oc get csv -n openshift-distributed-tracing
-   oc get jaeger -n openshift-distributed-tracing
+   SUB_NAME=$(oc get deployment  controller-manager -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n openshift-operators --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
    ```
-   You should receive a response like this for each command respectively.
+   You should get a response like this:
    ```
-   NAME                               DISPLAY                                                 VERSION    REPLACES                           PHASE
-   elasticsearch-operator.v5.6.1      OpenShift Elasticsearch Operator                        5.6.1                                         Succeeded
-   jaeger-operator.v1.39.0-3          Red Hat OpenShift distributed tracing platform          1.39.0-3   jaeger-operator.v1.34.1-5          Succeeded
-   opentelemetry-operator.v0.63.1-4   Red Hat OpenShift distributed tracing data collection   0.63.1-4   opentelemetry-operator.v0.60.0-2   Succeeded
-   ```
-
-   ```
-   NAME                         STATUS    VERSION   STRATEGY   STORAGE   AGE
-   jaeger-all-in-one-inmemory   Running   1.39.0    allinone   memory    18m
+   Succeeded
    ```
 2. Set environment variables:
    ```
@@ -255,25 +246,15 @@ E) Install Instana and prerequisites (optional):
    export INSTANA_SVC_ENDPOINT=<instana-service-endpoint>
    export INSTANA_SVC_PORT=<instana-service-port>
    ```
-3. Install Instana running script:
+3. Deploy Instana Agent running script:
    ```
    scripts/01b-instana-install.sh
    ```
-   Confirm the installation completed successfully after receiving the email you can run the following commands:
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get csv -n instana-agent
    oc get pods -n instana-agent
    ```
-   You should receive a response like this for each command respectively.
-   ```
-   NAME                               DISPLAY                                                 VERSION    REPLACES                           PHASE
-   cert-manager.v1.11.0               cert-manager                                            1.11.0     cert-manager.v1.10.2               Succeeded
-   elasticsearch-operator.v5.6.2      OpenShift Elasticsearch Operator                        5.6.2      elasticsearch-operator.v5.6.1      Succeeded
-   instana-agent-operator.v2.0.9      Instana Agent Operator                                  2.0.9      instana-agent-operator.v2.0.8      Succeeded
-   jaeger-operator.v1.39.0-3          Red Hat OpenShift distributed tracing platform          1.39.0-3   jaeger-operator.v1.34.1-5          Succeeded
-   opentelemetry-operator.v0.63.1-4   Red Hat OpenShift distributed tracing data collection   0.63.1-4   opentelemetry-operator.v0.60.0-2   Succeeded
-   ```
-
+   You should receive a response like this.
    ```
    NAME                  READY   STATUS    RESTARTS   AGE
    instana-agent-75dkm   1/1     Running   0          5m6s 
