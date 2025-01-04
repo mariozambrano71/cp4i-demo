@@ -1527,3 +1527,87 @@ R) Install License Service (optional):
    scripts/99-lsr-console-access-info.sh
    ```
 </details>
+&nbsp; 
+
+<details>
+<summary>
+S) Install Serverless (optional): 
+</summary>
+
+1. Install Serverless Operator:
+   ```
+   oc apply -f resources/90a-serverless-namespace.yaml
+   oc apply -f resources/90b-serverless-operatorgroup.yaml
+   oc apply -f resources/90c-serverless-subscription.yaml
+   ```
+   Confirm the subscription has been completed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment knative-openshift -n openshift-serverless --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n openshift-serverless --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   ```
+   You should get a response like this:
+   ```
+   Succeeded
+   ```
+2. Enable Knative Serving:
+   ```
+   oc apply -f resources/90d-knative-serving.yaml
+   ```
+   Confirm that the Knative Serving resources have been created before moving to the next step running the following command:
+   ```
+   oc get knativeserving.operator.knative.dev/knative-serving -n knative-serving --template='{{range .status.conditions}}{{printf "%s=%s\n" .type .status}}{{end}}'
+   ```
+   You should get a response like this:
+   ```
+   DependenciesInstalled=True
+   DeploymentsAvailable=True
+   InstallSucceeded=True
+   Ready=True
+   VersionMigrationEligible=True
+   ```
+3. Enable Knative Eventing:
+   ```
+   oc apply -f resources/90e-knative-eventing.yaml
+   ```
+   Confirm that the Knative Serving resources have been created before moving to the next step running the following command:
+   ```
+   oc get knativeeventing.operator.knative.dev/knative-eventing -n knative-eventing --template='{{range .status.conditions}}{{printf "%s=%s\n" .type .status}}{{end}}'
+   ```
+   You should get a response like this:
+   ```
+   DependenciesInstalled=True
+   DeploymentsAvailable=True
+   InstallSucceeded=True
+   Ready=True
+   VersionMigrationEligible=True
+   ```
+4. Install Knative broker for Apache Kafka:
+   ```
+   scripts/90a-knative-kafka-config.sh
+   ```
+   Confirm that the Knative broker for Apache Kafka resources have been created before moving to the next step running the following command:
+   ```
+   oc get pods -n knative-eventing | grep kafka
+   ```
+   You should get a response like this:
+   ```
+   kafka-broker-receiver-7c7f46b44f-brhcp                    2/2     Running     0          6m7s
+   kafka-channel-dispatcher-6cd7fc889f-2zbqf                 2/2     Running     0          6m9s
+   kafka-channel-receiver-7896f6f5c4-t4gn5                   2/2     Running     0          6m8s
+   kafka-controller-7bc9964786-tkkkg                         2/2     Running     0          6m8s
+   kafka-controller-post-install-1.34.1-pjt8z                0/1     Completed   0          6m11s
+   kafka-sink-receiver-84fb98cbb5-89j9l                      2/2     Running     0          6m7s
+   kafka-webhook-eventing-bf985b789-4kwl9                    2/2     Running     0          6m8s
+   knative-kafka-storage-version-migrator-1.34.1-cx2v8       0/1     Completed   0          6m11s
+   ```
+5. Prepare namespace:
+   ```
+   oc new-project libertysurvey
+   oc create serviceaccount instanton-sa
+   oc apply -f resources/90f-instanton-scc.yaml
+   oc adm policy add-scc-to-user cap-cr-scc -z instanton-sa
+   ```
+6. Patch Knative Serving:
+   ```
+   oc patch KnativeServing knative-serving -n knative-serving --type merge --patch-file resources/90g-instanton-knative-serving.yaml
+   ```
+</details>

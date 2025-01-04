@@ -1,0 +1,24 @@
+#!/bin/sh
+if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+###################
+# INPUT VARIABLES #
+###################
+ES_INST_NAME='es-demo'
+ES_NAMESPACE='tools'
+echo "Getting Bootstrap information..."
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' --ignore-not-found | awk '$1=="authsslsvc" {print $2}')
+echo $ES_BOOTSTRAP_SERVER
+if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
+then
+    echo "Updating template with Bootsrap info..."
+    ( echo "cat <<EOF" ; cat templates/template-knative-kafka.yaml ;) | \
+        ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+        sh > knative-kafka.yaml
+    echo "Creating Knative broker for Apache Kafka resources..."
+    oc apply -f knative-kafka.yaml
+    echo "Cleaning up temp files..."
+    rm -f knative-kafka.yaml
+    echo "Knative Kafka has been configured."
+else
+    echo "ES instance ${ES_INST_NAME} is not deployed in namespace ${ES_NAMESPACE}. Check and try again."
+fi
