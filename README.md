@@ -1534,7 +1534,11 @@ R) Install License Service (optional):
 S) Install Serverless (optional): 
 </summary>
 
-1. Install Serverless Operator:
+1. Create Kafka Topics:
+   ```
+   oc apply -f resources/90h-instanton-topics.yaml -n tools
+   ```
+2. Install Serverless Operator:
    ```
    oc apply -f resources/90a-serverless-namespace.yaml
    oc apply -f resources/90b-serverless-operatorgroup.yaml
@@ -1548,7 +1552,7 @@ S) Install Serverless (optional):
    ```
    Succeeded
    ```
-2. Enable Knative Serving:
+3. Enable Knative Serving:
    ```
    oc apply -f resources/90d-knative-serving.yaml
    ```
@@ -1564,7 +1568,7 @@ S) Install Serverless (optional):
    Ready=True
    VersionMigrationEligible=True
    ```
-3. Enable Knative Eventing:
+4. Enable Knative Eventing:
    ```
    oc apply -f resources/90e-knative-eventing.yaml
    ```
@@ -1580,7 +1584,7 @@ S) Install Serverless (optional):
    Ready=True
    VersionMigrationEligible=True
    ```
-4. Install Knative broker for Apache Kafka:
+5. Install Knative broker for Apache Kafka:
    ```
    scripts/90a-knative-kafka-config.sh
    ```
@@ -1599,15 +1603,57 @@ S) Install Serverless (optional):
    kafka-webhook-eventing-bf985b789-4kwl9                    2/2     Running     0          6m8s
    knative-kafka-storage-version-migrator-1.34.1-cx2v8       0/1     Completed   0          6m11s
    ```
-5. Prepare namespace:
+6. Prepare namespace:
    ```
    oc new-project libertysurvey
    oc create serviceaccount instanton-sa
    oc apply -f resources/90f-instanton-scc.yaml
    oc adm policy add-scc-to-user cap-cr-scc -z instanton-sa
    ```
-6. Patch Knative Serving:
+7. Patch Knative Serving:
    ```
    oc patch KnativeServing knative-serving -n knative-serving --type merge --patch-file resources/90g-instanton-knative-serving.yaml
    ```
+8. Deploy Knative surveyInput Service:
+   ```
+   scripts/90b-knative-service-surveyinput-config.sh
+   ```
+   Check service is up and running before moving to the next step running the following command:
+   ```
+   kn service list surveyinputservice
+   ```
+   You should get a response like this:
+   ```
+   NAME                 URL                                                                                           LATEST                     AGE   CONDITIONS   READY   REASON
+   surveyinputservice   https://surveyinputservice-libertysurvey.apps.6774a4edfa91429cbef53522.ocp.techzone.ibm.com   surveyinputservice-00001   19h   3 OK / 3     True 
+   ```
+9. Deploy Knative surveyAdmin Service:
+   1. Set the corresponding environment variable, 
+      ```
+      export GOOGLE_API_KEY=<google_api_key>
+      ```
+   2. Execute script:
+      ```
+      scripts/90c-knative-service-surveyadmin-config.sh
+      ```
+      Check service is up and running before moving to the next step running the following command:
+      ```
+      kn service list surveyadminservice
+      ```
+      You should get a response like this:
+      ```
+      NAME                 URL                                                                                           LATEST                     AGE   CONDITIONS   READY   REASON
+      surveyadminservice   https://surveyadminservice-libertysurvey.apps.6774a4edfa91429cbef53522.ocp.techzone.ibm.com   surveyadminservice-00001   18m   3 OK / 3     True  
+      ```
+   3. Execute script:
+      ```
+      scripts/90d-knative-kafkasource-surveyadmin-config.sh
+      ```
+      Check service is up and running before moving to the next step running the following command:
+      ```
+      kn source kafka describe geocodetopicsource
+      ```
+      You should get a response like this:
+      ```
+      ```
 </details>
