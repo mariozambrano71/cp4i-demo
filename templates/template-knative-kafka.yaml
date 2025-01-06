@@ -15,6 +15,7 @@ spec:
             bootstrapServers: ${ES_BOOTSTRAP_SERVER}
             numPartitions: 10
             replicationFactor: 3
+            authSecretName: knative-es-demo-auth
     sink:
         enabled: true 
     logging:

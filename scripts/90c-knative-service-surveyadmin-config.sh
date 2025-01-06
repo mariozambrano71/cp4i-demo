@@ -13,15 +13,15 @@ if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
 then
     QRCODE_URL=$(kn service list surveyinputservice --no-headers -o jsonpath='{.items[0].status.url}')"/location.html"
     echo "Updating template with Bootsrap info..."
-    ( echo "cat <<EOF" ; cat templates/template-knative-surveyadminservice.yaml ;) | \
+    ( echo "cat <<EOF" ; cat templates/template-knative-service-surveyadmin.yaml ;) | \
         ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
         GOOGLE_API_KEY=${GOOGLE_API_KEY} \
         QRCODE_URL=${QRCODE_URL} \
-        sh > knative-surveyadminservice.yaml
+        sh > knative-service-surveyadmin.yaml
     echo "Creating Survey Admin Service..."
-    oc apply -f knative-surveyadminservice.yaml
+    oc apply -f knative-service-surveyadmin.yaml
     echo "Cleaning up temp files..."
-    rm -f knative-surveyadminservice.yaml
+    rm -f knative-service-surveyadmin.yaml
     echo "Survey Input Service has been deployed."
 else
     echo "ES instance ${ES_INST_NAME} is not deployed in namespace ${ES_NAMESPACE}. Check and try again."

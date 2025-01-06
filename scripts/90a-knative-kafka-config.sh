@@ -10,13 +10,24 @@ ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=
 echo $ES_BOOTSTRAP_SERVER
 if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
 then
-    echo "Updating template with Bootsrap info..."
+    echo "Creating secret with ES credentials..."
+    ES_USER_ID='knative-kafka-user'
+    ES_USER_PWD=$(oc get secret ${ES_USER_ID} -n ${ES_NAMESPACE} -o=jsonpath='{.data.password}' | base64 -d)
+    oc extract secret/${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} --keys=ca.crt
+    oc create secret -n knative-eventing generic knative-es-demo-auth \
+        --from-literal=protocol=SASL_SSL \
+        --from-literal=sasl.mechanism=SCRAM-SHA-512 \
+        --from-file=ca.crt=ca.crt \
+        --from-literal=password="${ES_USER_PWD}" \
+        --from-literal=user="${ES_USER_ID}"
+    echo "Updating template with Bootstrap info..."
     ( echo "cat <<EOF" ; cat templates/template-knative-kafka.yaml ;) | \
         ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
         sh > knative-kafka.yaml
     echo "Creating Knative broker for Apache Kafka resources..."
     oc apply -f knative-kafka.yaml
     echo "Cleaning up temp files..."
+    rm -f ca.crt
     rm -f knative-kafka.yaml
     echo "Knative Kafka has been configured."
 else

@@ -11,13 +11,13 @@ echo $ES_BOOTSTRAP_SERVER
 if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
 then
     echo "Updating template with Bootsrap info..."
-    ( echo "cat <<EOF" ; cat templates/template-knative-surveyinputservice.yaml ;) | \
+    ( echo "cat <<EOF" ; cat templates/template-knative-service-surveyinput.yaml ;) | \
         ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
-        sh > knative-surveyinputservice.yaml
+        sh > knative-service-surveyinput.yaml
     echo "Creating Survey Input Service..."
-    oc apply -f knative-surveyinputservice.yaml
+    oc apply -f knative-service-surveyinput.yaml
     echo "Cleaning up temp files..."
-    rm -f knative-surveyinputservice.yaml
+    rm -f knative-service-surveyinput.yaml
     echo "Survey Input Service has been deployed."
 else
     echo "ES instance ${ES_INST_NAME} is not deployed in namespace ${ES_NAMESPACE}. Check and try again."

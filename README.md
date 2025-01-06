@@ -1534,9 +1534,9 @@ R) Install License Service (optional):
 S) Install Serverless (optional): 
 </summary>
 
-1. Create Kafka Topics:
+1. Create Kafka Topics and User:
    ```
-   oc apply -f resources/90h-instanton-topics.yaml -n tools
+   oc apply -f resources/90h-instanton-es-resources.yaml -n tools
    ```
 2. Install Serverless Operator:
    ```
