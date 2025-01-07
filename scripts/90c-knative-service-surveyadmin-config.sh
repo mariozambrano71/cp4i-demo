@@ -12,10 +12,16 @@ ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=
 echo $ES_BOOTSTRAP_SERVER
 if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
 then
+    ES_USER_ID='knative-kafka-user'
+    ES_USER_PWD=$(oc get secret ${ES_USER_ID} -n ${ES_NAMESPACE} -o=jsonpath='{.data.password}' | base64 -d)
+    TRUSTSTORE_PWD=$(oc get secret ${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} -o=jsonpath='{.data.ca\.password}' | base64 -d)
     QRCODE_URL=$(kn service list surveyinputservice --no-headers -o jsonpath='{.items[0].status.url}')"/location.html"
     echo "Updating template with Bootsrap info..."
-    ( echo "cat <<EOF" ; cat templates/template-knative-service-surveyadmin.yaml ;) | \
+    ( echo "cat <<EOF" ; cat templates/template-knative-service-surveyadmin-sec.yaml ;) | \
         ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+        TRUSTSTORE_PWD=${TRUSTSTORE_PWD} \
+        ES_USER_ID=${ES_USER_ID} \
+        ES_USER_PWD=${ES_USER_PWD} \
         GOOGLE_API_KEY=${GOOGLE_API_KEY} \
         QRCODE_URL=${QRCODE_URL} \
         sh > knative-service-surveyadmin.yaml

@@ -12,9 +12,15 @@ ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=
 echo $ES_BOOTSTRAP_SERVER
 if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
 then
+    ES_USER_ID='knative-kafka-user'
+    ES_USER_PWD=$(oc get secret ${ES_USER_ID} -n ${ES_NAMESPACE} -o=jsonpath='{.data.password}' | base64 -d)
+    TRUSTSTORE_PWD=$(oc get secret ${ES_INST_NAME}-cluster-ca-cert -n ${ES_NAMESPACE} -o=jsonpath='{.data.ca\.password}' | base64 -d)
     echo "Updating template with Bootsrap info..."
-    ( echo "cat <<EOF" ; cat templates/template-knative-service-surveygeocoder.yaml ;) | \
+    ( echo "cat <<EOF" ; cat templates/template-knative-service-surveygeocoder-sec.yaml ;) | \
         ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+        TRUSTSTORE_PWD=${TRUSTSTORE_PWD} \
+        ES_USER_ID=${ES_USER_ID} \
+        ES_USER_PWD=${ES_USER_PWD} \
         GOOGLE_API_KEY=${GOOGLE_API_KEY} \
         sh > knative-service-surveygeocoder.yaml
     echo "Creating Survey Admin Service..."
