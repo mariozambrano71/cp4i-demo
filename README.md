@@ -1656,4 +1656,33 @@ S) Install Serverless (optional):
       You should get a response like this:
       ```
       ```
+10. Deploy Knative surveyGeocoder Service:
+   1. Set the corresponding environment variable, 
+      ```
+      export GOOGLE_API_KEY=<google_api_key>
+      ```
+   2. Execute script:
+      ```
+      scripts/90e-knative-service-surveygeocoder-config.sh
+      ```
+      Check service is up and running before moving to the next step running the following command:
+      ```
+      kn service list surveygeocoderservice
+      ```
+      You should get a response like this:
+      ```
+      NAME                 URL                                                                                           LATEST                     AGE   CONDITIONS   READY   REASON
+      surveyadminservice   https://surveyadminservice-libertysurvey.apps.6774a4edfa91429cbef53522.ocp.techzone.ibm.com   surveyadminservice-00001   18m   3 OK / 3     True  
+      ```
+   3. Execute script:
+      ```
+      scripts/90f-knative-kafkasource-surveygeocoder-config.sh
+      ```
+      Check service is up and running before moving to the next step running the following command:
+      ```
+      kn source kafka describe locationtopicsource
+      ```
+      You should get a response like this:
+      ```
+      ```
 </details>

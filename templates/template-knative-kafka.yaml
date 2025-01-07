@@ -7,6 +7,8 @@ spec:
     channel:
         enabled: true 
         bootstrapServers: ${ES_BOOTSTRAP_SERVER}
+        authSecretName: knative-es-demo-auth
+        authSecretNamespace: knative-eventing
     source:
         enabled: true 
     broker:
