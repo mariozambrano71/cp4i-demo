@@ -6,6 +6,9 @@ if [ -z "$GOOGLE_API_KEY" ]; then echo "GOOGLE_API_KEY not set, it must be provi
 ###################
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
+# Las Vegas location:
+SURVEY_LATITUDE='36.10212330390405'
+SURVEY_LONGITUDE='-115.174411774675'
 echo "Getting Bootstrap information..."
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' --ignore-not-found | awk '$1=="authsslsvc" {print $2}')
 #ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' --ignore-not-found | awk '$1=="plain" {print $2}')
@@ -24,6 +27,8 @@ then
         ES_USER_PWD=${ES_USER_PWD} \
         GOOGLE_API_KEY=${GOOGLE_API_KEY} \
         QRCODE_URL=${QRCODE_URL} \
+        SURVEY_LATITUDE=${SURVEY_LATITUDE} \
+        SURVEY_LONGITUDE=${SURVEY_LONGITUDE} \
         sh > knative-service-surveyadmin.yaml
     echo "Creating Survey Admin Service..."
     oc apply -f knative-service-surveyadmin.yaml

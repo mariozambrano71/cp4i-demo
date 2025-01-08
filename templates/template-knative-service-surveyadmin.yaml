@@ -22,9 +22,9 @@ spec:
         - name: QRCODE_URL
           value: ${QRCODE_URL}
         - name: SURVEY_LATITUDE
-          value: "36.10212330390405"
+          value: ${SURVEY_LATITUDE}
         - name: SURVEY_LONGITUDE
-          value: "-115.174411774675"
+          value: ${SURVEY_LONGITUDE}
         securityContext:
           allowPrivilegeEscalation: true
           privileged: false
