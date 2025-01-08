@@ -1655,6 +1655,27 @@ S) Install Serverless (optional):
       ```
       You should get a response like this:
       ```
+      Name:         geocodetopicsource
+      Namespace:    libertysurvey
+      Annotations:  kubectl.kubernetes.io/last-applied-configuration={"apiVersion":"sources.knative.dev/v1beta1","kind":"KafkaSource","metadata":{"annotations":{},"name":"geocodetopicsource","namespace":"libertysurvey"},"spec":{"bootstrapServers":["es-demo-kafka-bootstrap.tools.svc:9095"],"net":{"sasl":{"enable":true,"password":{"secretKeyRef":{"key":"password","name":"kafkasource-es-demo-auth"}},"type":{"secretKeyRef":{"key":"saslType","name":"kafkasource-es-demo-auth"}},"user":{"secretKeyRef":{"key":"user","name":"kafkasource-es-demo-auth"}}},"tls":{"caCert":{"secretKeyRef":{"key":"ca.crt","name":"kafkasource-es-demo-auth"}},"enable":true}},"sink":{"ref":{"apiVersion":"serving.knative.dev/v1","kind":"Service","name":"surveyadminservice"},"uri":"/api/cloudevents/geocodeComplete"},"topics":["geocodetopic"]}}
+
+      Age:               4m
+      BootstrapServers:  es-demo-kafka-bootstrap.tools.svc:9095
+      Topics:            geocodetopic
+      ConsumerGroup:     knative-kafka-source-1f2fc8a0-6ce5-4fd9-93f1-b6c6538b53fa
+
+      Sink:         
+      Name:       surveyadminservice
+      Namespace:  libertysurvey
+      Resource:   Service (serving.knative.dev/v1)
+      URI:        /api/cloudevents/geocodeComplete
+
+      Conditions:  
+      OK TYPE                   AGE REASON
+      ++ Ready                  17s 
+      ++ ConsumerGroup          17s 
+      ++ SinkProvided           17s 
+      ++ OIDCIdentityCreated     4m authentication-oidc feature disabled ()
       ```
 10. Deploy Knative surveyGeocoder Service:
    1. Set the corresponding environment variable, 
@@ -1684,5 +1705,26 @@ S) Install Serverless (optional):
       ```
       You should get a response like this:
       ```
+      Name:         locationtopicsource
+      Namespace:    libertysurvey
+      Annotations:  kubectl.kubernetes.io/last-applied-configuration={"apiVersion":"sources.knative.dev/v1beta1","kind":"KafkaSource","metadata":{"annotations":{},"name":"locationtopicsource","namespace":"libertysurvey"},"spec":{"bootstrapServers":["es-demo-kafka-bootstrap.tools.svc:9095"],"net":{"sasl":{"enable":true,"password":{"secretKeyRef":{"key":"password","name":"kafkasource-es-demo-auth"}},"type":{"secretKeyRef":{"key":"saslType","name":"kafkasource-es-demo-auth"}},"user":{"secretKeyRef":{"key":"user","name":"kafkasource-es-demo-auth"}}},"tls":{"caCert":{"secretKeyRef":{"key":"ca.crt","name":"kafkasource-es-demo-auth"}},"enable":true}},"sink":{"ref":{"apiVersion":"serving.knative.dev/v1","kind":"Service","name":"surveygeocoderservice"},"uri":"/api/cloudevents/locationInput"},"topics":["locationtopic"]}}
+
+      Age:               8s
+      BootstrapServers:  es-demo-kafka-bootstrap.tools.svc:9095
+      Topics:            locationtopic
+      ConsumerGroup:     knative-kafka-source-37ddc05c-2e60-4eb0-ba6b-78a0f77cdbd0
+
+      Sink:         
+      Name:       surveygeocoderservice
+      Namespace:  libertysurvey
+      Resource:   Service (serving.knative.dev/v1)
+      URI:        /api/cloudevents/locationInput
+
+      Conditions:  
+      OK TYPE                   AGE REASON
+      ++ Ready                   7s 
+      ++ ConsumerGroup           7s 
+      ++ SinkProvided            7s 
+      ++ OIDCIdentityCreated     7s authentication-oidc feature disabled ()
       ```
 </details>

@@ -21,7 +21,7 @@ then
         --from-literal=saslType="SCRAM-SHA-512" \
         --from-literal=user="${ES_USER_ID}"
     echo "Updating template with Bootsrap info..."
-    ( echo "cat <<EOF" ; cat templates/template-knative-kafkasource-surveyadmin.yaml ;) | \
+    ( echo "cat <<EOF" ; cat templates/template-knative-kafkasource-surveyadmin-sec.yaml ;) | \
         ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
         sh > knative-kafkasource-surveyadmin.yaml
     echo "Creating Knative Kafka Source resources..."

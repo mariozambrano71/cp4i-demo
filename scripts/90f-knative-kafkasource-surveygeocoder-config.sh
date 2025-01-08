@@ -12,7 +12,7 @@ echo $ES_BOOTSTRAP_SERVER
 if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
 then
     echo "Updating template with Bootsrap info..."
-    ( echo "cat <<EOF" ; cat templates/template-knative-kafkasource-surveygeocoder.yaml ;) | \
+    ( echo "cat <<EOF" ; cat templates/template-knative-kafkasource-surveygeocoder-sec.yaml ;) | \
         ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
         sh > knative-kafkasource-surveygeocoder.yaml
     echo "Creating Knative Kafka Source resources..."
