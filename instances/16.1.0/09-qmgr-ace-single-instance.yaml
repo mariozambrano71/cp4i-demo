@@ -51,3 +51,6 @@ spec:
       authorization:
         provider: integration-keycloak
     enabled: true
+    manualConfig:
+      configMap:
+        name: mqwebconfig
