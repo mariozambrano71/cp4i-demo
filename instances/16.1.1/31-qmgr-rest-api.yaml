@@ -16,6 +16,8 @@ spec:
         cpu: 500m
       requests:
         cpu: 500m
+    route:
+      enabled: false
     storage:
       queueManager:
         type: persistent-claim
