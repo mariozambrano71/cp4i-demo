@@ -36,6 +36,9 @@ then
     oc patch secret ${EEM_INST_NAME}-ibm-eem-user-roles -n $EEM_NAMESPACE --patch '{"data":{"user-mapping.json":"'$SECRET_DATA_BASE64'"}}' --type=merge
     echo "Cleaning up temp files..." 
     rm -f eem-user-credentials.json
+    echo "Password for eem-admin is:" ${EEM_ADMIN_PWD}
+    echo "Password for eem-user is:" ${EEM_USER_PWD}
+    read -p "Write down the passwords and then press <Enter> to finish..."
 else
     echo "Configuring EEM Manager instance with OIDC security..."
 #    (echo "cat <<EOF" ; cat templates/template-eem-user-roles-oidc.json ;) | \
@@ -47,7 +50,4 @@ else
 #    rm -f eem-user-roles-oidc.json
     oc patch IntegrationKeycloakClient eem-demo-mgr-ibm-eem-keycloak -n tools --patch '{"spec":{"client":{"optionalClientScopes":["offline_access"]}}}' --type=merge
 fi
-echo "Password for eem-admin is:" ${EEM_ADMIN_PWD}
-echo "Password for eem-user is:" ${EEM_USER_PWD}
-read -p "Write down the passwords and then press <Enter> to finish..."
 echo "EEM Manager security has been configured"
