@@ -957,6 +957,7 @@ M) Deploy Enterprise Messaging - MQ:
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11b-qmgr-advanced-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
    scripts/10e-qmgr-native-ha-inst-deploy.sh
    scripts/10f-qmgr-ext-np-inst-deploy.sh
+   scripts/10g-qmgr-rest-api-inst-deploy.sh
    ```
    You can check the status using the following command:
    ```
