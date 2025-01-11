@@ -11,8 +11,6 @@ spec:
     use: NonProduction
   queueManager:
     name: QMGRTEST
-    route:
-      enabled: false
     resources:
       limits:
         cpu: 500m
