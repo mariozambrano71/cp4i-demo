@@ -1730,3 +1730,37 @@ S) Install Serverless (optional):
       ++ OIDCIdentityCreated     7s authentication-oidc feature disabled ()
       ```
 </details>
+&nbsp; 
+
+<details>
+<summary>
+S) Install KEDA (optional): 
+</summary>
+
+1. Install KEDA Operator:
+   ```
+   oc apply -f resources/91a-keda-namespace.yaml
+   oc apply -f resources/91b-keda-operatorgroup.yaml
+   oc apply -f resources/91c-keda-subscription.yaml
+   ```
+   Confirm the subscription has been completed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment custom-metrics-autoscaler-operator -n openshift-keda --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n openshift-keda --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   ```
+   You should get a response like this:
+   ```
+   Succeeded
+   ```
+3. Enable KEDA Controller:
+   ```
+   oc apply -f resources/91d-keda-controller.yaml
+   ```
+   Confirm that the KEDA Controller resources have been created before moving to the next step running the following command:
+   ```
+   oc get kedacontroller keda -n openshift-keda -o jsonpath='{.status.phase}';echo
+   ```
+   You should get a response like this:
+   ```
+   Installation Succeeded
+   ```
+</details>
