@@ -51,6 +51,10 @@ oc create secret -n tools generic keda-mq-secret \
     --from-literal=ADMIN_PASSWORD="${MQ_USER_PWD}" \
     --from-file=cert=tls.crt \
     --from-file=key=tls.key
+if [[ -z "$(oc get configmap mq-demo-mqsc -n tools --ignore-not-found --no-headers)" ]]
+then
+    oc apply -f resources/03c-qmgr-mqsc-config.yaml -n tools
+fi
 echo "Preparing queue manager deployment manifest..."
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/31-qmgr-rest-api.yaml ;) | \
 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
