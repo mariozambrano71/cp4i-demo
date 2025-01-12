@@ -18,8 +18,10 @@ then
     then
         echo "Packaging Policy..."
         mkdir CP4iQMGRDEMO && cp -a "${DIRECTORY}"/. CP4iQMGRDEMO/
+        QMGR_NAME='QMGRDEMO'
         QMGR_HOST_NAME='qmgr-demo-ibm-mq.'${QMGR_NS}'.svc'
         ( echo "cat <<EOF" ; cat CP4iQMGRDEMO/QMGRDEMO.policyxml ;) | \
+            QMGR_NAME=${QMGR_NAME} \
             QMGR_HOST_NAME=${QMGR_HOST_NAME} \
             sh > QMGRDEMO.policyxml
         mv -f QMGRDEMO.policyxml CP4iQMGRDEMO/QMGRDEMO.policyxml

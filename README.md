@@ -957,7 +957,6 @@ M) Deploy Enterprise Messaging - MQ:
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11b-qmgr-advanced-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
    scripts/10e-qmgr-native-ha-inst-deploy.sh
    scripts/10f-qmgr-ext-np-inst-deploy.sh
-   scripts/10g-qmgr-rest-api-inst-deploy.sh
    ```
    You can check the status using the following command:
    ```
@@ -1751,7 +1750,7 @@ S) Install KEDA (optional):
    ```
    Succeeded
    ```
-3. Enable KEDA Controller:
+2. Enable KEDA Controller:
    ```
    oc apply -f resources/91d-keda-controller.yaml
    ```
@@ -1762,5 +1761,35 @@ S) Install KEDA (optional):
    You should get a response like this:
    ```
    Installation Succeeded
+   ```
+3. Deploy MQ resources:
+   ```
+   scripts/91a-qmgr-rest-api-pre-config.sh
+   scripts/91b-qmgr-rest-api-inst-deploy.sh
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   oc get queuemanager qmgr-rest-api -n tools -o jsonpath='{.status.phase}';echo
+   ```
+   Note this will take few minutes, but at the end you should get a response like this:
+   ```
+   Running
+   ```
+4. Deploy ACE resources:
+   ```
+   scripts/91c-ace-config-policy-mq.sh
+   oc apply -f instances/${CP4I_VER}/common/26-ace-is-mqivt-instance.yaml -n tools
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   oc get integrationruntime jgr-mqivt-keda -n tools -o jsonpath='{.status.phase}';echo
+   ```
+   Note this will take a moment, but at the end you should get a response like this:
+   ```
+   Ready
+   ```
+5. Deploy KEDA resources:
+   ```
+   scripts/91d-keda-resources-config.sh
    ```
 </details>

@@ -42,6 +42,15 @@ MQ_USER_PWD=${MQ_USER_PWD} \
 sh > mq-web-config.yaml
 echo "Creating mqweb ConfigMap..."
 oc apply -f mq-web-config.yaml -n tools
+echo "Preparing MQ Secret for KEDA..."
+oc extract secret/qmgr-rest-api-tls-secret -n tools --keys=tls.crt
+oc extract secret/qmgr-rest-api-tls-secret -n tools --keys=tls.key
+echo "Creating MQ Secret..."
+oc create secret -n tools generic keda-mq-secret \
+    --from-literal=ADMIN_USER="${MQ_USER_ID}" \
+    --from-literal=ADMIN_PASSWORD="${MQ_USER_PWD}" \
+    --from-file=cert=tls.crt \
+    --from-file=key=tls.key
 echo "Preparing queue manager deployment manifest..."
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/31-qmgr-rest-api.yaml ;) | \
 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
@@ -51,6 +60,9 @@ echo "Deploying Queue Manager instance..."
 oc apply -f 31-qmgr-rest-api.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f mq-web-config.yaml
+#rm -f mq-keda-secret.yaml
+rm -f tls.crt
+rm -f tls.key
 rm -f 31-qmgr-rest-api.yaml
 echo "Password for mq-admin is:" ${MQ_USER_PWD}
 read -p "Write down the password and then press <Enter> to finish..."

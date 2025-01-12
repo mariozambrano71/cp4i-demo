@@ -9,6 +9,14 @@ spec:
     accept: true
     license: L-QYVA-B365MB
     use: NonProduction
+  pki:
+    keys:
+      - name: default
+        secret:
+          secretName: qmgr-rest-api-tls-secret
+          items:
+            - tls.key
+            - tls.crt
   queueManager:
     name: QMGRRESTAPI
     resources:
