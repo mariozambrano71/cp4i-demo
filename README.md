@@ -919,6 +919,7 @@ M) Deploy Enterprise Messaging - MQ:
    ```
    oc apply -f resources/03c-qmgr-mqsc-config.yaml -n tools
    oc apply -f resources/03e-qmgr-mqsc-config-ea.yaml -n tools
+   oc apply -f resources/03g-qmgr-ini-config.yaml -n tools
    ```
 6. Deploy MQ Queue Manager instance:
    ```
