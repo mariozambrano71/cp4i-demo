@@ -1,4 +1,10 @@
 #!/bin/sh
+echo "Building ACE KEDA Configurations"
+if [[ -z "$(oc get configuration github-barauth --no-headers --ignore-not-found -n tools)" ]]
+then
+    echo "Invoking script to build BARAuth Configuration..."
+    scripts/11-ace-config-barauth-github.sh
+fi
 echo "Building MQ Policy Configuration"
 ###################
 # INPUT VARIABLES #

@@ -1777,7 +1777,7 @@ S) Install KEDA (optional):
    ```
 4. Deploy ACE resources:
    ```
-   scripts/91c-ace-config-policy-mq.sh
+   scripts/91c-ace-keda-config-policies.sh
    oc apply -f instances/${CP4I_VER}/common/26-ace-is-mqivt-instance.yaml -n tools
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
