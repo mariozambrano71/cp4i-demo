@@ -7,3 +7,7 @@ These assets have been tested using the **OpenShift Cluster (VMware on IBM Cloud
 When making the reservation select **v4.16** for the OCP version and at least **1TB** of **ODF** storage and 5 nodes with 32 cores and 128 GB of memory to get the best results. Note you can use OCP v4.15 but I recommend you use the latest version if possible. The following image shows the recommended values:
 
 ![TechZone Reservation](images/TZ_Reservation.png)
+
+Once your cluster is ready you can proceed with the rest of the instructions.
+
+Go back to the main instructions clicking [here](README.md).
