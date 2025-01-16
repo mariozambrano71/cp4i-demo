@@ -50,9 +50,9 @@ And as part of the App Connect demonstration you will also need to have a SafesF
 
 The demo also enables the configuration to access the Queue Manager from outside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client install in your workstation.
 
-Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.15.x and at least 80 vCPUs and 320 GB of memory, i.e. 5 worker nodes 16 vCPUs X 64 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster.
+Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.16.x and at least 80 vCPUs and 320 GB of memory, for best results I recomments 5 worker nodes 32 vCPUs X 128 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster.
 
-Based on where you have deployed your OCP cluster you will need to set up an environment variable to use the proper `storage classes` when deploying the instances. The two option available at the moment are ROKS and ODF.
+Based on where you have deployed your OCP cluster you will need to set up an environment variable to use the proper `storage classes` when deploying the instances. The two option available at the moment are ROKS and ODF. Note that if you use a cluster in TechZone, you need to make sure to use ODF otherwise you may end up with a cluster using NFS that is NOT supported and you will need to recreate your cluster.
 
 Do not forget to clone repo `cp4i-ace-artifacts` to your workstation alongside with this repo. The repo is located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts), it includes the App Connect Integrations. And check the list of pre-requisites before using this guide using the following command:
       ```
