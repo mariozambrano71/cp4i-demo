@@ -22,7 +22,7 @@ spec:
   version: '13.0'
   barURL: 
     - >-
-      https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/APIFrontendMQ.bar
+      https://github.com/trevor-dolby-at-ibm-com/ace-http-mq-request-reply/raw/main/BARfiles/Sha1HostnameClient.bar
   configurations:
     - github-barauth
     - ace-qmgr-demo-policy
