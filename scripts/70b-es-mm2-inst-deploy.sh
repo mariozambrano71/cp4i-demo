@@ -24,7 +24,7 @@ ValidatePreReqs()
       echo "oc could not be found."
       exit 1
    fi
-   if [[ -z $(oc get deployment eventstreams-cluster-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}') ]]
+   if [[ -z "$(oc get deployment eventstreams-cluster-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')" ]]
    then 
       echo "Event Streams Operator is not installed."
       exit 1
@@ -54,7 +54,7 @@ ValidateEnv()
       exit 1
    fi
 
-   if [[ -z $(oc get sc --no-headers | awk -v scname=$ocpBlockStorage '$1 == scname {print $1}') ]]
+   if [[ -z "$(oc get sc --no-headers | awk -v scname=$ocpBlockStorage '$1 == scname {print $1}')" ]]
    then
       echo "Storage Class $ocpBlockStorage is not available in cluster."
       echo "Check the Storage Class Type matches your OCP cluster."
@@ -111,7 +111,7 @@ ValidatePreReqs
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":i:n::s:v:h"
+OPTSTRING=":i:n:s:v:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
    case $option in
