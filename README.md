@@ -1217,17 +1217,12 @@ N) Deploy App Connect:
       ```
       scripts/18a-ace-is-kafka-inst-deploy.sh
       ```
-17. Deploy Integration Runtime instances for MQ Request/Reply scenario (optional):
-      ```
-      oc apply -f instances/${CP4I_VER}/common/27-ace-is-mqreqresp-backend-instance.yaml -n tools
-      oc apply -f instances/${CP4I_VER}/common/28-ace-is-mqreqresp-frontend-instance.yaml -n tools
-      ```
-18. Deploy Integration Runtime instances with fry approach (optional):
+17. Deploy Integration Runtime instances with fry approach (optional):
       ```
       oc apply -f instances/${CP4I_VER}/18a-ace-is-aceivt-instance-fry.yaml -n tools
       oc apply -f instances/${CP4I_VER}/18b-ace-is-aceivt-instance-fry.yaml -n tools
       ```
-19. Deploy Integration Runtime instance with bake approach (optional):
+18. Deploy Integration Runtime instance with bake approach (optional):
       ```
       oc apply -f instances/${CP4I_VER}/19a-ace-is-aceivt-instance-bake.yaml -n tools
       ```
@@ -1240,7 +1235,7 @@ N) Deploy App Connect:
       NAME                        RESOLVEDVERSION   STATUS   REPLICAS   AVAILABLEREPLICAS   URL                                                                                                AGE     CUSTOMIMAGES
       jgr-ace-bake-cp4i           12.0.9.0-r3       Ready    2          2                   http://jgr-ace-bake-cp4i-http-tools.apps.6597480c8e1478001153ba0d.cloud.techzone.ibm.com           4d      true
       ``` 
-20. Configure HPA for the integration runtime previously deployed (optional):
+19. Configure HPA for the integration runtime previously deployed (optional):
       ```
       oc apply -f resources/09b-ace-hpa-demo.yaml -n tools
       ```
@@ -1252,13 +1247,18 @@ N) Deploy App Connect:
       ```
       ace-is-hpa-demo    IntegrationRuntime/jgr-ace-bake-cp4i   0%/10%    2         5         2          3d23h
       ```
-21. Create configuration for Server Config related to MLLP (optional):
+20. Create configuration for Server Config related to MLLP & MQ Request/Reply (optional):
       ```
       scripts/21-ace-config-server-config-ach.sh
       ```
-22. Deploy Integration Runtime with none HTTP protocol (optional):
+21. Deploy Integration Runtime with none HTTP protocol, aka MLLP (optional):
       ```
       oc apply -f instances/${CP4I_VER}/common/23-ace-is-ach-hl7-instance.yaml -n tools
+      ```
+22. Deploy Integration Runtime instances for MQ Request/Reply scenario (optional):
+      ```
+      oc apply -f instances/${CP4I_VER}/common/27-ace-is-mqreqresp-backend-instance.yaml -n tools
+      oc apply -f instances/${CP4I_VER}/common/28-ace-is-mqreqresp-frontend-instance.yaml -n tools
       ```
 23. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration and secret creation for HTTPS traffic (optional):
       ```
