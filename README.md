@@ -1152,27 +1152,77 @@ N) Deploy App Connect:
       ```
 11. Deploy Integration Runtime instance related to ES:
       ```
-      scripts/15d-ace-is-extra-inst-deploy.sh
+      scripts/15d-ace-is-es-inst-deploy.sh
       ```
-12. Create Configuration for User Defined Policy:
+12. Configure Integration with PGSQL DB (Optional):
+   1. Create namespace:
+      ```
+      oc create namespace pgsql
+      ```
+   2. Enable Operator Group in namespace:
+      ```
+      oc apply -f resources/12d-pgsql-operatorgroup.yaml
+      ```
+   3. Install PGSQL Operator at namespace level:
+      ```
+      oc apply -f resources/12a-pgsql-subscription.yaml
+      ```
+      Confirm the operator has been deployed successfully before moving to the next step running the following command:
+      ```
+      SUB_NAME=$(oc get deployment pgo -n pgsql --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n pgsql --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+      ```
+      You should get a response like this:
+      ```
+      Succeeded
+      ```
+   4. Create configmap with db configuration:
+      ```
+      oc apply -f resources/12b-pgsql-config.yaml -n pgsql
+      ```
+   5. Create a PGSQL DB instance:
+      ```
+      oc apply -f resources/12c-pgsql-db.yaml -n pgsql
+      ```
+      Confirm the instance has been deployed successfully before moving to the next step running the following command:
+      ```
+      oc get pods -l "postgres-operator.crunchydata.com/role=master" -n pgsql -o jsonpath='{.items[0].status.conditions[1].status}' 2>/dev/null;echo
+      ```
+      After a few minutes you should get a response like this:
+      ```
+      True
+      ``` 
+   6. Create Configurations related to PGSQL:
+         ```
+         scripts/22a-ace-config-odbc-ini-pgsql.sh
+         scripts/22b-ace-config-setdbparms-pgsql.sh
+         ```
+   7. Set Environment Variable:
+      ```
+      export PGSQL_DB=YES
+      ```
+13. Deploy Integration Runtime instance to simulate BackEnd:
+      ```
+      scripts/22c-ace-is-be-inst-deploy.sh
+      ```
+14. Create Configuration for User Defined Policy:
       ```
       scripts/16-ace-config-policy-udp.sh
       ```
-13. Create Configurations related to eMail server:
+15. Create Configurations related to eMail server:
       ```
       scripts/17a-ace-config-policy-email.sh
       scripts/17b-ace-config-setdbparms-email.sh
       ```
-14. Deploy Integration Runtime instance related to ES & eMail:
+16. Deploy Integration Runtime instance related to ES & eMail:
       ```
       scripts/18a-ace-is-kafka-inst-deploy.sh
       ```
-15. Deploy Integration Runtime instance with fry approach (optional):
+17. Deploy Integration Runtime instance with fry approach (optional):
       ```
       oc apply -f instances/${CP4I_VER}/18a-ace-is-aceivt-instance-fry.yaml -n tools
       oc apply -f instances/${CP4I_VER}/18b-ace-is-aceivt-instance-fry.yaml -n tools
       ```
-16. Deploy Integration Runtime instance with bake approach (optional):
+18. Deploy Integration Runtime instance with bake approach (optional):
       ```
       oc apply -f instances/${CP4I_VER}/19a-ace-is-aceivt-instance-bake.yaml -n tools
       ```
@@ -1185,7 +1235,7 @@ N) Deploy App Connect:
       NAME                        RESOLVEDVERSION   STATUS   REPLICAS   AVAILABLEREPLICAS   URL                                                                                                AGE     CUSTOMIMAGES
       jgr-ace-bake-cp4i           12.0.9.0-r3       Ready    2          2                   http://jgr-ace-bake-cp4i-http-tools.apps.6597480c8e1478001153ba0d.cloud.techzone.ibm.com           4d      true
       ``` 
-17. Configure HPA for the integration runtime previously deployed (optional):
+19. Configure HPA for the integration runtime previously deployed (optional):
       ```
       oc apply -f resources/09b-ace-hpa-demo.yaml -n tools
       ```
@@ -1197,25 +1247,25 @@ N) Deploy App Connect:
       ```
       ace-is-hpa-demo    IntegrationRuntime/jgr-ace-bake-cp4i   0%/10%    2         5         2          3d23h
       ```
-18. Create configuration for Server Config related to MLLP (optional):
+20. Create configuration for Server Config related to MLLP (optional):
       ```
       scripts/21-ace-config-server-config-ach.sh
       ```
-19. Deploy Integration Runtime with none HTTP protocol (optional):
+21. Deploy Integration Runtime with none HTTP protocol (optional):
       ```
       oc apply -f instances/${CP4I_VER}/common/23-ace-is-ach-hl7-instance.yaml -n tools
       ```
-20. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration and secret creation for HTTPS traffic (optional):
+22. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration and secret creation for HTTPS traffic (optional):
       ```
       oc apply -f resources/08-ace-mount-volume-demo.yaml -n tools
       scripts/20-ace-is-certificate-config.sh
       oc apply -f instances/${CP4I_VER}/common/25-ace-is-mqivt-ws-instance.yaml -n tools
       ```
-21. Deploy Assembly with managed Integration Runtime and Declarative API related to ES (optional):
+23. Deploy Assembly with managed Integration Runtime and Declarative API related to ES (optional):
       ```
       scripts/23a-assembly-inst-deploy.sh
       ```
-22. Deploy Assembly with managed Integration Runtime and Declarative API Product without security (optional):
+24. Deploy Assembly with managed Integration Runtime and Declarative API Product without security (optional):
       ```
       scripts/23b-assembly-inst-deploy.sh
       ```
@@ -1350,7 +1400,7 @@ P) Deploy Event Processing (optional):
       scripts/20b-ea-ep-config-sec.sh
       ```
    2. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access, otherwise go to the next step.
-9. Install PGSQL Operator:
+9. Install PGSQL Operator (if you didn't do it as part of ACE, otherwise go to the next step):
    1. Create namespace:
       ```
       oc create namespace pgsql
@@ -1371,7 +1421,7 @@ P) Deploy Event Processing (optional):
       ```
       Succeeded
       ```
-10. Deploy a PGSQL DB instance:
+10. Deploy a PGSQL DB instance (if you didn't do it as part of ACE, otherwise go to the next step):
    1. Create configmap with db configuration:
       ```
       oc apply -f resources/12b-pgsql-config.yaml -n pgsql
