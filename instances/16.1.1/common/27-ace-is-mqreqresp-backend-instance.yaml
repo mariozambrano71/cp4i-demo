@@ -22,7 +22,7 @@ spec:
   version: '13.0'
   barURL: 
     - >-
-      https://github.com/trevor-dolby-at-ibm-com/ace-http-mq-request-reply/raw/main/BARfiles/MQBackend.bar
+      https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/MQBackend.bar
   configurations:
     - github-barauth
     - ace-qmgr-demo-policy

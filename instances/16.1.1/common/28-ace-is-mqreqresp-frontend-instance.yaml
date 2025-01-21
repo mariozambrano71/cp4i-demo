@@ -13,16 +13,16 @@ spec:
         - name: runtime
           resources:
             limits:
-              cpu: 1
-              memory: 1Gi
+              cpu: 500m
+              memory: 512Mi
             requests:
-              cpu: 1
-              memory: 1Gi
-  replicas: 1
+              cpu: 500m
+              memory: 512Mi
+  replicas: 2
   version: '13.0'
   barURL: 
     - >-
-      https://github.com/trevor-dolby-at-ibm-com/ace-http-mq-request-reply/raw/main/BARfiles/Sha1HostnameClient.bar
+      https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/Sha1HostnameClient.bar
   configurations:
     - github-barauth
     - ace-qmgr-demo-policy
