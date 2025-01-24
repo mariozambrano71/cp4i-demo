@@ -1792,32 +1792,20 @@ S) Install Serverless (optional):
 S) Install KEDA (optional): 
 </summary>
 
-1. Install KEDA Operator:
-   ```
-   oc apply -f resources/91a-keda-namespace.yaml
-   oc apply -f resources/91b-keda-operatorgroup.yaml
-   oc apply -f resources/91c-keda-subscription.yaml
-   ```
-   Confirm the subscription has been completed successfully before moving to the next step running the following command:
-   ```
-   SUB_NAME=$(oc get deployment custom-metrics-autoscaler-operator -n openshift-keda --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n openshift-keda --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
-   ```
-   You should get a response like this:
-   ```
-   Succeeded
-   ```
-2. Enable KEDA Controller:
-   ```
-   oc apply -f resources/91d-keda-controller.yaml
-   ```
-   Confirm that the KEDA Controller resources have been created before moving to the next step running the following command:
-   ```
-   oc get kedacontroller keda -n openshift-keda -o jsonpath='{.status.phase}';echo
-   ```
-   You should get a response like this:
-   ```
-   Installation Succeeded
-   ```
+1. Install KEDA with Helm:
+   At the moment we can not use the Operator **Custom Metrics Autoscaler** provided by RedHat because it is using v2.14 which does not support self-signed certificates, so instead we need to use v2.16 from the [KEDA](https://keda.sh/) community project that already supports self-signed certificates. Once the RedHat Operator supports v2.16 I'll update the instructions.
+   1. Add Helm repo:
+      ```
+      helm repo add kedacore https://kedacore.github.io/charts
+      ```
+   2. Update Helm repo:
+      ```
+      helm repo update
+      ```
+   3. Install KEDA Helm Chart:
+      ```
+      helm install keda kedacore/keda --namespace keda --create-namespace
+      ```
 3. Deploy MQ resources:
    ```
    scripts/91a-qmgr-rest-api-pre-config.sh

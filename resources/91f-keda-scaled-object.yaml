@@ -18,5 +18,6 @@ spec:
         host: '${QMGR_HOST}/ibmmq/rest/v3/admin/action/qmgr/QMGRRESTAPI/mqsc'
         queueManager: 'QMGRRESTAPI' # Your queue manager
         queueName: 'CP4I.DEMO.IN.Q' # Your queue name
+        unsafeSsl: 'true'
       authenticationRef:
         name: ace-keda-trigger
