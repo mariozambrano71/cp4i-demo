@@ -49,7 +49,7 @@ And as part of the App Connect demonstration you will also need to have a SafesF
 * [ACE for Developers](https://www.ibm.com/docs/en/app-connect/12.0?topic=enterprise-download-ace-developer-edition-get-started)
 * [podman](https://podman.io/getting-started/installation)
 
-The demo also enables the configuration to access the Queue Manager from outside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client install in your workstation.
+The demo also enables the configuration to access the Queue Manager from outside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client installed in your workstation.
 
 Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.16.x and at least 80 vCPUs and 320 GB of memory, for best results I recomments 5 worker nodes 32 vCPUs X 128 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster. If you need further instructions to provision a cluster in TechZone follow this [link](TechZoneGuide.md).
 
