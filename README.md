@@ -42,7 +42,7 @@ Additionally you will need to have installed the following tools in your worksta
 * [yq](https://github.com/mikefarah/yq)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 
-Note some of the tools will be available after you deploy an instance of the capability you are working on. Amnd Helm is only needed if you plan to demo Kubernetes Event-driven Autoscaling ([KEDA](https://keda.sh/)).
+Note some of the tools will be available after you deploy an instance of the capability you are working on. And Helm is only needed if you plan to demo Kubernetes Event-driven Autoscaling ([KEDA](https://keda.sh/)).
 
 And as part of the App Connect demonstration you will also need to have a SafesForce Developer Account. And in case you want to use the integration that uses the Event End Point Management Gateway you will also need the following tools in your workstation:
 
