@@ -65,7 +65,7 @@ Note the scripts used in this guide have been developed and tested on mac os.
 
 <details>
 <summary>
-A) Set environment variables:
+##A) Set environment variables:
 </summary>
 
 1. Set the CP4I version you want to install. The options available are either the latest LTS or CD releases, so use the following commands:
