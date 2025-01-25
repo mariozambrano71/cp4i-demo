@@ -37,12 +37,11 @@ Additionally you will need to have installed the following tools in your worksta
 * zip
 * keytool
 * openssl
-* [helm 3](https://helm.sh/docs/intro/install/)
 * [jq](https://stedolan.github.io/jq/)
 * [yq](https://github.com/mikefarah/yq)
 * [apic cli](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=configuration-installing-toolkit)
 
-Note some of the tools will be available after you deploy an instance of the capability you are working on. And Helm is only needed if you plan to demo Kubernetes Event-driven Autoscaling ([KEDA](https://keda.sh/)).
+Note some of the tools will be available after you deploy an instance of the capability you are working on.
 
 And as part of the App Connect demonstration you will also need to have a SafesForce Developer Account. And in case you want to use the integration that uses the Event End Point Management Gateway you will also need the following tools in your workstation:
 
@@ -1793,22 +1792,13 @@ S) Install Serverless (optional):
 S) Install KEDA (optional): 
 </summary>
 
-1. Install KEDA with Helm:
+1. Install KEDA using the deployment YAML files:
       \
       Note: At the moment we can not use the Operator **Custom Metrics Autoscaler** provided by RedHat because it is using v2.14 which does not support self-signed certificates, so instead we need to use v2.16 from the [KEDA](https://keda.sh/) community project that already supports self-signed certificates. Once the RedHat Operator supports v2.16 I'll update the instructions.
-   1. Add Helm repo:
       ```
-      helm repo add kedacore https://kedacore.github.io/charts
+      oc apply --server-side -f https://github.com/kedacore/keda/releases/download/v2.16.1/keda-2.16.1.yaml
       ```
-   2. Update Helm repo:
-      ```
-      helm repo update
-      ```
-   3. Install KEDA Helm Chart:
-      ```
-      helm install keda kedacore/keda --namespace keda --create-namespace
-      ```
-3. Deploy MQ resources:
+2. Deploy MQ resources:
    ```
    scripts/91a-qmgr-rest-api-pre-config.sh
    scripts/91b-qmgr-rest-api-inst-deploy.sh
@@ -1821,7 +1811,7 @@ S) Install KEDA (optional):
    ```
    Running
    ```
-4. Deploy ACE resources:
+3. Deploy ACE resources:
    ```
    scripts/91c-ace-keda-config-policies.sh
    oc apply -f instances/${CP4I_VER}/common/26-ace-is-mqivt-instance.yaml -n tools
@@ -1834,7 +1824,7 @@ S) Install KEDA (optional):
    ```
    Ready
    ```
-5. Deploy KEDA resources:
+4. Deploy KEDA resources:
    ```
    scripts/91d-keda-resources-config.sh
    ```
