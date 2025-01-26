@@ -862,16 +862,15 @@ L) Deploy Event Endpoint Management - EEM (optional):
    scripts/19a-eem-manager-config-sec.sh 
    ```
 9. Post deployment EEM instance configuration:
-   1. If you opted for OIDC security and you are installing CP4I v16.1.0 then assign the *offile_access* role to *integration-admin*, otherwise go to the next step.
-   2. Get token for post deployment configuration:
+   1. Get token for post deployment configuration:
 
       Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)
 
-   3. Set environment variable for token:
+   2. Set environment variable for token:
       ```
       export EEM_TOKEN=<my-eem-token>
       ```
-   4. Populate EEM Catalog:
+   3. Populate EEM Catalog:
       ```
       scripts/19e-eem-manager-config.sh
       ```
