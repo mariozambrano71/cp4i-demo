@@ -1797,6 +1797,22 @@ S) Install KEDA (optional):
       ```
       oc apply --server-side -f https://github.com/kedacore/keda/releases/download/v2.16.1/keda-2.16.1.yaml
       ```
+      Check deployment is ready before moving to the next step running the following commands:
+      ```
+      oc get deployment keda-admission -n keda --ignore-not-found -o json | jq -r '.status.conditions[] | select(.type | test("Available")).status'
+      ```
+      Once you get a response like this run the next command:
+      ```
+      True
+      ```
+      Run this command:
+      ```
+      oc get deployment keda-operator -n keda --ignore-not-found -o json | jq -r '.status.conditions[] | select(.type | test("Available")).status'
+      ```
+      Once you get a response like this go to the next step:
+      ```
+      True
+      ```
 2. Deploy MQ resources:
    ```
    scripts/91a-qmgr-rest-api-pre-config.sh
@@ -1826,5 +1842,13 @@ S) Install KEDA (optional):
 4. Deploy KEDA resources:
    ```
    scripts/91d-keda-resources-config.sh
+   ```
+   Confirm the resources have been deployed successfully running the following command:
+   ```
+   oc get scaledobjects ace-keda-demo --ignore-not-found -n tools -o json | jq -r '.status.conditions[] | select(.type | test("Ready")).status'
+   ```
+   You should get a response like this:
+   ```
+   True
    ```
 </details>
