@@ -1788,7 +1788,7 @@ S) Install Serverless (optional):
 
 <details>
 <summary>
-S) Install KEDA (optional): 
+T) Install KEDA (optional): 
 </summary>
 
 1. Install KEDA using the deployment YAML files:
