@@ -1256,8 +1256,8 @@ N) Deploy App Connect:
       ```
 22. Deploy Integration Runtime instances for MQ Request/Reply scenario (optional):
       ```
-      oc apply -f instances/${CP4I_VER}/common/27-ace-is-mqreqresp-backend-instance.yaml -n tools
-      oc apply -f instances/${CP4I_VER}/common/28-ace-is-mqreqresp-frontend-instance.yaml -n tools
+      oc apply -f instances/${CP4I_VER}/27-ace-is-mqreqresp-backend-instance.yaml -n tools
+      oc apply -f instances/${CP4I_VER}/28-ace-is-mqreqresp-frontend-instance.yaml -n tools
       ```
 23. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration and secret creation for HTTPS traffic (optional):
       ```
