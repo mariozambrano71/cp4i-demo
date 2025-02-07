@@ -17,10 +17,10 @@ echo "Generating mq-admin password..."
 MQ_USER_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
 case "$CP4I_VER" in
     "16.1.0")
-        MQ_VERSION='9.4.0.6-r2'
+        MQ_VERSION='9.4.0.7-r1'
         ;;
     "16.1.1")
-        MQ_VERSION='9.4.1.0-r2'
+        MQ_VERSION='9.4.1.1-r1'
 esac
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in

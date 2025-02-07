@@ -100,6 +100,7 @@ POrgMode()
    local CATALOG_SUMMARY="Demo Catalog"
    local CONSUMER_ORG_NAME='AppDevOrg'
    local APP_NAME='CP4I-Demo-App'
+   local APIC_ANALYTICS_SERVICE='analytics-service'
    #return
    ################################
    # LOGIN TO APIC WITH PORG USER #
@@ -117,9 +118,13 @@ POrgMode()
    ###############################
    # TEST APIC CLI FOR PORG ROLE #
    ###############################
+   apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
+   #apic -m engagement destinations:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json "AG9dpZQB76XNSGqB9WJI"
+   apic -m engagement rules:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
+   #apic -m engagement rules:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json jm-pqJQB76XNSGqBamM_
    #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
    #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
-   apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
+   #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
    #apic catalogs:get --s
    #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic catalogs:get --server $APIC_MGMT_SERVER --org $APIC_ORG test
