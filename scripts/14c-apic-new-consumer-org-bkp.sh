@@ -14,14 +14,12 @@ echo "Creating Consumer Organization..."
 ###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
-APIC_ORG='cp4i-demo-org'
-CATALOG_NAME="demo"
-CONSUMER_ORG_NAME='AppDevOrg'
-APPDEV_USER='andre'
-APPDEV_FNAME='Andre'
 ######################
 # SET APIC VARIABLES #
 ######################
+APIC_ORG='cp4i-demo-org'
+CATALOG_NAME="demo"
+CONSUMER_ORG_NAME='AppDevOrg'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}" --ignore-not-found)
 if [[ ! -z "${APIC_MGMT_SERVER}" ]]
 then
@@ -39,24 +37,19 @@ then
     if [ $? -eq 0 ]
     then
         PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $4}')
-#        PORG_URL="dummy-porg-url"
         USER_REGISTRY_URL=$(apic user-registries:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}-catalog" '$1 == catname {print $2}')
-#        USER_REGISTRY_URL="dummy-user-registry-url"
         CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}" '$1 == catname {print $2}')
         #######################################
         # CREATE CONSUMER ORG IN DEMO CATALOG #
         #######################################
         echo "Preparing Consumer Org User File"
-        ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user-alt.json ;) | \
+        ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user.json ;) | \
             CATALOG_NAME=${CATALOG_NAME} \
-            APPDEV_USER=${APPDEV_USER} \
-            APPDEV_FNAME=${APPDEV_FNAME} \
             APPDEV_PWD=${APPDEV_PWD} \
             PORG_URL=${PORG_URL} \
             USER_REGISTRY_URL=${USER_REGISTRY_URL} \
             sh > consumer-org-user.json
-#        exit
-        CORG_USER=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk -v username="${APPDEV_USER}" '$1 == username { ++count } END { print count }')
+        CORG_USER=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk '$1 == "andre" { ++count } END { print count }')
         if [ -z $CORG_USER ]
         then
             echo "Creating Consumer Org User..."
@@ -64,8 +57,7 @@ then
         else
             echo "Consumer Org User andre already exists."
             OWNER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk '$1 == "andre" {print $4}')
-        fi
-        echo "Owner URL: ${OWNER_URL}" 
+        fi 
         echo "Preparing Consumer Org File"
         ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org.json ;) | \
             ORG_NAME=${CONSUMER_ORG_NAME} \
