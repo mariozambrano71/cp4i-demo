@@ -13,12 +13,13 @@ Help()
    echo "USER_NAME, USER_EMAIL, USER_FNAME, USER_LNAME, USER_PWD, PORG_NAME, and PORG_TITLE"
    echo "using the "export" command."
    echo
-   echo "Syntax: 99-apic-test-script [-h|i|n|m]"
+   echo "Syntax: 99-apic-test-script [-h|i|n|m|k]"
    echo "options:"
    echo "h     Print this Help."
    echo "i     Provide Instance name."
    echo "n     Provide Namespace value."
    echo "m     Type of api to test (admin|porg)"
+   echo "k     Provide API Key for POrg mode"
    echo
 }
 
@@ -118,10 +119,12 @@ POrgMode()
    ###############################
    # TEST APIC CLI FOR PORG ROLE #
    ###############################
-   apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
-   #apic -m engagement destinations:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json "AG9dpZQB76XNSGqB9WJI"
-   apic -m engagement rules:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
+   #apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
+   #apic -m engagement destinations:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml HEZGPpUB2wfPcZXie1wF
+   apic -m engagement destinations:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE artifacts/Destination.yaml
+   #apic -m engagement rules:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
    #apic -m engagement rules:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json jm-pqJQB76XNSGqBamM_
+   #apic -m engagement rules:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE Rule.yaml
    #apic configured-gateway-services:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog
    #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
    #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
