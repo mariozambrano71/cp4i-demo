@@ -47,14 +47,14 @@ then
         # CREATE CONSUMER ORG IN DEMO CATALOG #
         #######################################
         echo "Preparing Consumer Org User File"
-        ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user-alt.json ;) | \
+        ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user.json ;) | \
             CATALOG_NAME=${CATALOG_NAME} \
             APPDEV_USER=${APPDEV_USER} \
             APPDEV_FNAME=${APPDEV_FNAME} \
             APPDEV_PWD=${APPDEV_PWD} \
             PORG_URL=${PORG_URL} \
             USER_REGISTRY_URL=${USER_REGISTRY_URL} \
-            sh > consumer-org-user.json
+            sh > consumer-org-user.json 
 #        exit
         CORG_USER=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk -v username="${APPDEV_USER}" '$1 == username { ++count } END { print count }')
         if [ -z $CORG_USER ]

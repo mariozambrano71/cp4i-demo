@@ -4,16 +4,16 @@ metadata:
   annotations:
     apiconnect-operator/backups-not-configured: 'true'
     apiconnect-operator/cp4i: 'false'
-  name: apim-demo
+  name: apim-test
   labels:
     app.kubernetes.io/instance: apiconnect
     app.kubernetes.io/managed-by: ibm-apiconnect
     app.kubernetes.io/name: apiconnect-small
-  namespace: apic
+  namespace: cp4i
 spec:
   license:
     accept: true
-    license: L-DZZQ-MGVN8V
+    license: L-HTFS-UAXYM3
     metric: VIRTUAL_PROCESSOR_CORE
     use: nonproduction
   analytics:
@@ -25,4 +25,4 @@ spec:
     mtlsValidateClient: true
   profile: n1xc16.m72
   storageClassName: ocs-storagecluster-ceph-rbd
-  version: 10.0.8.0
+  version: 10.0.8.1

@@ -25,4 +25,4 @@ spec:
     mtlsValidateClient: true
   profile: n1xc16.m72
   storageClassName: ibmc-block-gold
-  version: 10.0.8.0
+  version: 10.0.8.1

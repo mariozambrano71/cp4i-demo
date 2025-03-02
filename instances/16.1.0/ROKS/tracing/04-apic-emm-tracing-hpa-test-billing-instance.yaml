@@ -18,7 +18,7 @@ spec:
   portal:
     mtlsValidateClient: true
   profile: n1xc7.m48
-  version: 10.0.8.0
+  version: 10.0.8.1
   storageClassName: ibmc-block-gold
   management:
     billing:
