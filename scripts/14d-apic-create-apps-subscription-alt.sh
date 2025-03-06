@@ -15,7 +15,7 @@ APIC_ORG='cp4i-demo-org'
 ######################
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}" --ignore-not-found)
 CATALOG_NAME="demo"
-CONSUMER_ORG_NAME='AppDevOrg'
+CONSUMER_ORG_NAME='MauDevOrg'
 if [[ ! -z "${APIC_MGMT_SERVER}" ]]
 then
     #################
@@ -40,10 +40,10 @@ then
         ##############################################
         echo "Preparing App File"
         # Demo App
-        APP_NAME='LUZ-Demo-App'
+        APP_NAME='MAU-Demo-App'
         ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
             APP_NAME=${APP_NAME} \
-            APP_TITLE='LUZ Demo App' \
+            APP_TITLE='MAU Demo App' \
             PORG_URL=${PORG_URL} \
             CATALOG_URL=${CATALOG_URL} \
             CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
@@ -52,16 +52,16 @@ then
         if [ -z $APPS_LIST ]
         then
             echo "Creating Demo App for Consumer Org in Catalog Demo..."
-            rm -f artifacts/CP4I-Demo-App.json
+            rm -f artifacts/MAU-Demo-App.json
             apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME demo-app.json
         else
             echo "Demo App for Consumer Org in Catalog Demo already exists."
         fi
-        APP_URL=$(jq -r '.url' "artifacts/CP4I-Demo-App.json")
+        APP_URL=$(jq -r '.url' "artifacts/MAU-Demo-App.json")
         # Dflt App
         ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
-            APP_NAME='LUZ-Dflt-App' \
-            APP_TITLE='LUZ Dflt App' \
+            APP_NAME='MAU-Dflt-App' \
+            APP_TITLE='MAU Dflt App' \
             PORG_URL=${PORG_URL} \
             CATALOG_URL=${CATALOG_URL} \
             CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
@@ -70,15 +70,15 @@ then
         if [ -z $APPS_LIST ]
         then
             echo "Creating Dflt App for Consumer Org in Catalog Demo..."
-            rm -f artifacts/CP4I-Dflt-App.json
+            rm -f artifacts/MAU-Dflt-App.json
             apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME dflt-app.json
         else
             echo "Dflt App for Consumer Org in Catalog Demo already exists."
         fi
         # Prem App
         ( echo "cat <<EOF" ; cat templates/template-apic-app.json ;) | \
-            APP_NAME='LUZ-Prem-App' \
-            APP_TITLE='LUZ Prem App' \
+            APP_NAME='MAU-Prem-App' \
+            APP_TITLE='MAU Prem App' \
             PORG_URL=${PORG_URL} \
             CATALOG_URL=${CATALOG_URL} \
             CONSUMER_ORG_URL=${CONSUMER_ORG_URL} \
@@ -87,7 +87,7 @@ then
         if [ -z $APPS_LIST ]
         then
             echo "Creating Prem App for Consumer Org in Catalog Demo..."
-            rm -f artifacts/CP4I-Prem-App.json
+            rm -f artifacts/MAU-Prem-App.json
             apic apps:create --format json --output artifacts --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --consumer-org $CONSUMER_ORG_NAME prem-app.json
         else
             echo "Prem App for Consumer Org in Catalog Demo already exists."
