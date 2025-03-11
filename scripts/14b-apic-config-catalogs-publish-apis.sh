@@ -10,7 +10,6 @@ echo "Configuring Catalogs..."
 ###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
-APIC_ORG='cp4i-demo-org'
 ######################
 # SET APIC VARIABLES #
 ######################
@@ -26,11 +25,24 @@ then
     #################
     # LOGIN TO APIC #
     #################
+    echo "Login to APIC with Provider Organization user..."
     if [ -z "$APIC_API_KEY" ]
     then
-        echo "Login to APIC with CP4I Admin User using SSO..."
-        apic login --server $APIC_MGMT_SERVER --sso --context provider
+        if [ -z "$USER_NAME" ]
+        then
+            APIC_ORG='cp4i-demo-org'
+            APIC_REALM='provider/integration-keycloak'
+            echo "Login to APIC with CP4I Admin User using SSO..."
+            apic login --server $APIC_MGMT_SERVER --sso --context provider
+        else
+            APIC_ORG='tz-provider-org'
+            APIC_REALM='provider/default-idp-2'
+            echo "Login to APIC with User $USER_NAME..."
+            apic login --server $APIC_MGMT_SERVER --username $USER_NAME --password $USER_PWD --realm $APIC_REALM
+        fi
     else
+        APIC_ORG='cp4i-demo-org'
+        APIC_REALM='provider/integration-keycloak'
         echo "Login to APIC with CP4I Admin User using API Key..."
         apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
     fi

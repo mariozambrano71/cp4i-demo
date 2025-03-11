@@ -9,7 +9,8 @@ echo "Creating Apps and Subscription..."
 ###################
 APIC_INST_NAME='apim-demo'
 APIC_NAMESPACE='tools'
-APIC_ORG='cp4i-demo-org'
+APIC_REALM='admin/default-idp-1'
+APIC_ADMIN_USER='admin'
 ######################
 # SET APIC VARIABLES #
 ######################
@@ -21,17 +22,37 @@ then
     #################
     # LOGIN TO APIC #
     #################
+    echo "Login to APIC with CMC Admin User..."
+    APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}"| base64 -d)
+    apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
+    echo "Setting APIC variables..."
+    if [ -z "$USER_NAME" ]
+    then
+        APIC_ORG='cp4i-demo-org'
+        APIC_REALM='provider/integration-keycloak'  
+    else
+        APIC_ORG='tz-provider-org'
+        APIC_REALM='provider/default-idp-2'
+    fi
+    echo "Getting Provider Organization URL..."      
+    PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $4}')
+    echo "Login to APIC with Provider Organization user..."
     if [ -z "$APIC_API_KEY" ]
     then
-        echo "Login to APIC with CP4I Admin User using SSO..."
-        apic login --server $APIC_MGMT_SERVER --sso --context provider
+        if [ -z "$USER_NAME" ]
+        then
+            echo "Login to APIC with CP4I Admin User using SSO..."
+            apic login --server $APIC_MGMT_SERVER --sso --context provider
+        else
+            echo "Login to APIC with User $USER_NAME..."
+            apic login --server $APIC_MGMT_SERVER --username $USER_NAME --password $USER_PWD --realm $APIC_REALM
+        fi
     else
         echo "Login to APIC with CP4I Admin User using API Key..."
         apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
     fi
     if [ $? -eq 0 ]
     then
-        PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $4}')
         CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}" '$1 == catname {print $2}')
         CONSUMER_ORG_URL=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk -v corgname="${CONSUMER_ORG_NAME}" '$1 == corgname {print $4}')
         PRODUCT_URL=$(apic products:list --scope catalog --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product | awk '{print $4}')

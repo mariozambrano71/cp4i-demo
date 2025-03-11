@@ -15,6 +15,9 @@ case "$OCP_TYPE" in
     "ROKS")
         OCP_FILE_STORAGE='ibmc-file-gold-gid'
         ;;
+    "TZEXT")
+        OCP_FILE_STORAGE='ocs-external-storagecluster-cephfs'
+        ;;
    *)
       echo "Incorrect Storage Class Type. Check Environment Variable OCP_TYPE."
       exit 1

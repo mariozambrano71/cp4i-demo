@@ -12,8 +12,10 @@ APIC_NAMESPACE='tools'
 ######################
 # SET APIC VARIABLES #
 ######################
-PORG_NAME='user-demo-org'
-PORG_TITLE='USER Demo Provider Org'
+#PORG_NAME='user-demo-org'
+#PORG_TITLE='USER Demo Provider Org'
+PORG_NAME='tz-provider-org'
+PORG_TITLE='TechZone Provider Organization'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'

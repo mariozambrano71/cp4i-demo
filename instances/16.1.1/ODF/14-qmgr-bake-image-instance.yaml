@@ -24,7 +24,7 @@ spec:
       defaultDeleteClaim: true
     availability:
       type: SingleInstance
-  version: 9.4.0.10-r1
+  version: 9.4.2.0-r1
   web:
     console:
       authentication:

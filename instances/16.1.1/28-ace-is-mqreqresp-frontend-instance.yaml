@@ -1,7 +1,7 @@
 apiVersion: appconnect.ibm.com/v1beta1
 kind: IntegrationRuntime
 metadata:
-  name: jgr-mqreqresp-frontend
+  name:  jgr-mqreqresp-frontend
 spec:
   license:
     accept: true
@@ -18,7 +18,7 @@ spec:
             requests:
               cpu: 500m
               memory: 512Mi
-  replicas: 2
+  replicas: 1
   version: '13.0'
   barURL: 
     - >-

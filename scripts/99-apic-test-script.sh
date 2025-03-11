@@ -13,13 +13,14 @@ Help()
    echo "USER_NAME, USER_EMAIL, USER_FNAME, USER_LNAME, USER_PWD, PORG_NAME, and PORG_TITLE"
    echo "using the "export" command."
    echo
-   echo "Syntax: 99-apic-test-script [-h|i|n|m|k]"
+   echo "Syntax: 99-apic-test-script [-h|i|n|m|k|u]"
    echo "options:"
    echo "h     Print this Help."
    echo "i     Provide Instance name."
    echo "n     Provide Namespace value."
    echo "m     Type of api to test (admin|porg)"
    echo "k     Provide API Key for POrg mode"
+   echo "u     Provide User Name for POrg mode"
    echo
 }
 
@@ -44,7 +45,7 @@ AdminMode()
    #################################
    # LOGIN TO APIC WITH ADMIN USER #
    #################################
-   echo "Login to APIC with CMC Admin User ..."
+   echo "Login to APIC with CMC admin user ..."
    apic client-creds:clear
    apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
    ################################
@@ -76,8 +77,8 @@ AdminMode()
    #fi 
    #apic orgs:get --server $APIC_MGMT_SERVER dummy-porg
    #apic orgs:delete --server $APIC_MGMT_SERVER sudhakar-provider-organization
-   #apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
-   apic cloud-settings:get --server $APIC_MGMT_SERVER --output -
+   apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
+   #apic cloud-settings:get --server $APIC_MGMT_SERVER --output -
    #apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
    #apic tls-server-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic tls-server-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json tls-server-profile-default:1.0.0
@@ -91,9 +92,6 @@ POrgMode()
    #######################
    # PORG APIC VARIABLES #
    #######################
-   local APIC_USER='integration-admin'
-   local APIC_ORG='cp4i-demo-org'
-   local APIC_REALM='provider/integration-keycloak'
    local APIC_CATALOG='sandbox'
    local APIC_PORTAL_TYPE='drupal'
    local CATALOG_NAME="demo"
@@ -107,21 +105,32 @@ POrgMode()
    # LOGIN TO APIC WITH PORG USER #
    ################################
    #apic client-creds:clear
-   echo "Login to APIC with CP4I Admin User,"
-   if [ -z "$APIC_API_KEY" ]
+   echo "Login to APIC with regular user ..."
+   if [ -z "$APIC_USER_NAME" ]
    then
-      echo "   using SSO..."
-      apic login --server $APIC_MGMT_SERVER --sso --context provider
+      #local APIC_USER='integration-admin'
+      local APIC_ORG='cp4i-demo-org'
+      local APIC_REALM='provider/integration-keycloak'
+      if [ -z "$APIC_API_KEY" ]
+      then
+         echo "   using SSO..."
+         apic login --server $APIC_MGMT_SERVER --sso --context provider
+      else
+         echo "   using API Key..."
+         apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
+      fi
    else
-      echo "   using API Key..."
-      apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
+      local APIC_ORG='tz-provider-org'
+      local APIC_REALM='provider/default-idp-2'
+      echo "   using User & Password..."
+      apic login --server $APIC_MGMT_SERVER --username $APIC_USER_NAME --password $APIC_USER_PWD --realm $APIC_REALM
    fi
    ###############################
    # TEST APIC CLI FOR PORG ROLE #
    ###############################
    #apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
    #apic -m engagement destinations:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml HEZGPpUB2wfPcZXie1wF
-   apic -m engagement destinations:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE artifacts/Destination.yaml
+   #apic -m engagement destinations:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE artifacts/Destination.yaml
    #apic -m engagement rules:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
    #apic -m engagement rules:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json jm-pqJQB76XNSGqBamM_
    #apic -m engagement rules:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE Rule.yaml
@@ -129,7 +138,7 @@ POrgMode()
    #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
    #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
    #apic catalogs:get --s
-   #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
+   apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic catalogs:get --server $APIC_MGMT_SERVER --org $APIC_ORG test
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
    #########################
@@ -198,7 +207,7 @@ ValidatePreReqs
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING="i:k:n:m:h"
+OPTSTRING="i:k:n:m:p:u:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
    case $option in
@@ -214,6 +223,10 @@ while getopts ${OPTSTRING} option; do
       m) # Set operation mode
          #OP_MODE=$OPTARG;;
          OP_MODE=$(echo "$OPTARG" | tr '[a-z]' '[A-Z]');;
+      p) # Set APIC User Password
+         APIC_USER_PWD=$OPTARG;;
+      u) # Set APIC User Name
+         APIC_USER_NAME=$OPTARG;;
      \?) # Invalid option
          echo "Error: Invalid option"
          exit;;
