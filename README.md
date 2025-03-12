@@ -581,30 +581,7 @@ J) Deploy APIC:
       ```
       Running
       ```
-14. Enable WebUI for extra API Gateway (optional):
-      1. Attach to the API Gateway pod:
-         ```
-         oc attach -it gwv6-0 -n cp4i-dp
-         ```
-      2. Enter credentials to log into the virtiual appliance:
-         ```
-         user: admin
-         password: admin
-         ```
-      3. Enter `config` when you see "idg#"
-      4. Enter `web-mgmt` when you see "idg(config)#"
-      5. Enter `admin-state enabled` when you see "idg(config web-mgmt)#"
-      6. Enter `exit`
-      7. Enter `write mem` when you see "idg(config)#"
-      8. Enter `top` when you see "idg(config)#"
-      9. Enter `exit` when you see "idg#"
-      10. Get the DP Gateway Web UI URL:
-         ```
-         echo "https://"$(oc get route dpwebui-route -n cp4i-dp -o jsonpath='{.spec.host}')
-         ```
-      11. Go to your favorite browser and enter the URL.
-         *Note*: This is ONLY for demo purposes and show the Web UI but you shouldn't be making changes to a DP Gateway running on containers via the Web UI.
-15. Post extra gateway deploy configuration (optional):
+14. Post extra gateway deploy configuration (optional):
       1. Get the required info:
          ```
          scripts/07g-apic-extra-dp-info.sh
