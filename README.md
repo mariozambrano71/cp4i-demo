@@ -610,7 +610,45 @@ J) Deploy APIC:
 
 <details>
 <summary>
-K) Deploy Event Streams: 
+K) Deploy Standalone DP Gateway (optional): 
+</summary>
+
+1. Create DP Gateway configuration:
+   ```
+   oc apply -f resources/16a-dp-gw-webui-config.yaml -n cp4i-dp
+   ```
+2. Deploy DP Gateway instance:
+   ```
+   oc apply -f instances/${CP4I_VER}/24-dp-gwy-instance.yaml -n cp4i-dp
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   oc get DataPowerService  dp-demo -n cp4i-dp -o jsonpath='{.status.phase}';echo
+   ```
+   You should get a response like this:
+   ```
+   Running
+   ```
+3. Create service to expose DP Gateway ports:
+   ```
+   oc apply -f resources/16b-dp-gw-services.yaml -n cp4i-dp
+   ```
+4. Create route to access DP Gateway Web UI:
+   ```
+   scripts/35a-dp-gw-routes-config.sh
+   ```
+5. Get the DP Gateway Web UI URL:
+   ```
+   echo "https://"$(oc get route dpwebui-route -n cp4i-dp -o jsonpath='{.spec.host}')
+   ```
+6. Go to your favorite browser and enter the URL.
+   *Note*: This is ONLY for demo purposes and show the Web UI but you shouldn't be making changes to a DP Gateway running on containers via the Web UI.
+</details>
+&nbsp; 
+
+<details>
+<summary>
+L) Deploy Event Streams: 
 </summary>
 
 1. Install Event Streams Catalog Source:
@@ -743,7 +781,7 @@ K) Deploy Event Streams:
 
 <details>
 <summary>
-L) Deploy Event Endpoint Management - EEM (optional): 
+M) Deploy Event Endpoint Management - EEM (optional): 
 </summary>
 
 1. Install EEM Catalog Source:
@@ -856,7 +894,7 @@ L) Deploy Event Endpoint Management - EEM (optional):
 
 <details>
 <summary>
-M) Deploy Enterprise Messaging - MQ: 
+N) Deploy Enterprise Messaging - MQ: 
 </summary>
 
 1. Install MQ Catalog Source:
@@ -1020,7 +1058,7 @@ M) Deploy Enterprise Messaging - MQ:
 
 <details>
 <summary>
-N) Deploy App Connect: 
+O) Deploy App Connect: 
 </summary>
 
 1. Install App Connect Catalog Source:
@@ -1256,7 +1294,7 @@ N) Deploy App Connect:
 
 <details>
 <summary>
-O) Configure APIC for demo: 
+P) Configure APIC for demo: 
 </summary>
 
 1. Publish draft assets:
@@ -1288,7 +1326,7 @@ O) Configure APIC for demo:
 
 <details>
 <summary>
-P) Deploy Event Processing (optional): 
+Q) Deploy Event Processing (optional): 
 </summary>
 
 1. Install Apache Flink Catalog Source:
@@ -1429,7 +1467,7 @@ P) Deploy Event Processing (optional):
 
 <details>
 <summary>
-Q) Enable Aspera (optional): 
+R) Enable Aspera (optional): 
 </summary>
 
 1. Install Redis Catalog Source:
@@ -1473,7 +1511,7 @@ Q) Enable Aspera (optional):
 
 <details>
 <summary>
-R) Install License Service (optional): 
+S) Install License Service (optional): 
 </summary>
 
 1. Install License Service Catalog Source:
@@ -1565,7 +1603,7 @@ R) Install License Service (optional):
 
 <details>
 <summary>
-S) Install Serverless (optional): 
+T) Install Serverless (optional): 
 </summary>
 
 1. Create Kafka Topics and User:
@@ -1766,7 +1804,7 @@ S) Install Serverless (optional):
 
 <details>
 <summary>
-T) Install KEDA (optional): 
+U) Install KEDA (optional): 
 </summary>
 
 1. Install KEDA using the deployment YAML files:
