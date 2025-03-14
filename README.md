@@ -1317,7 +1317,28 @@ P) Configure APIC for demo:
       ```
       scripts/23c-assembly-inst-deploy.sh
       ```
-6. Get Portal access info:
+6. Configure resources to demo the new Engagement functionality (optional):
+   1. Create eMail account for ACE Designer integration:
+      ```
+      scripts/24a-ace-config-accounts-email.sh 
+      ```
+   2. Deploy integration to expose API endpoint:
+      ```
+      oc apply -f instances/${CP4I_VER}/29-ace-is-apic-engagement-instance.yaml -n tools
+      ```
+      Confirm the instance has been deployed successfully before moving to the next step running the following command:
+      ```
+      oc get integrationruntime jgr-apic-engagement -n tools -o jsonpath='{.status.phase}';echo
+      ```
+      You should get a response like this:
+      ```
+      Ready
+      ```
+   3. Create Engagement objects in APIC:
+      ```
+      scripts/14e-apic-create-engagement-resources.sh
+      ```
+7. Get Portal access info:
    ```
    scripts/14f-apic-ptl-access-info.sh
    ```
