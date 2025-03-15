@@ -494,7 +494,7 @@ J) Deploy APIC:
    ```
    SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo 
    ```
-   You should get responses like these for both of them:
+   You should get responses like this:
    ```
    Succeeded
    ```
