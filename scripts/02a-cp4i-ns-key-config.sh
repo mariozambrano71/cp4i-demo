@@ -11,10 +11,20 @@ USER_NAME="cp"
 CP4I_NAMESPACES=(tools cp4i cp4i-mq cp4i-dp cp4i-es mq-argocd stepzen)
 for NS in "${CP4I_NAMESPACES[@]}"
 do
-    oc new-project $NS
-    oc create secret docker-registry ibm-entitlement-key \
-        --docker-username=$USER_NAME \
-        --docker-password=$ENT_KEY \
-        --docker-server=cp.icr.io \
-        --namespace=$NS
+    echo "Creating a new namespace called" $NS
+    if [[ -z "$(oc projects -q | awk -v ns=$NS '$1 == ns {print $1}')" ]]; then
+        oc new-project $NS
+    else
+        echo "Namespace" $NS "already exists."
+    fi 
+    echo "Creating ibm-entitlement-key in namespace" $NS
+    if [[ -z "$(oc get secret ibm-entitlement-key -n $NS --no-headers --ignore-not-found=true)" ]]; then
+        oc create secret docker-registry ibm-entitlement-key \
+            --docker-username=$USER_NAME \
+            --docker-password=$ENT_KEY \
+            --docker-server=cp.icr.io \
+            --namespace=$NS
+    else
+        echo "ibm-entitlement-key already exists in namespace" $NS
+    fi
 done
