@@ -24,6 +24,7 @@ spec:
       defaultDeleteClaim: true
     availability:
       type: SingleInstance
+    logFormat: JSON
   version: 9.4.0.10-r1
   web:
     console:
