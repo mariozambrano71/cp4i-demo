@@ -128,7 +128,7 @@ POrgMode()
    ###############################
    # TEST APIC CLI FOR PORG ROLE #
    ###############################
-   #apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
+   apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json --debug --output .
    #apic -m engagement destinations:orgGet --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml HEZGPpUB2wfPcZXie1wF
    #apic -m engagement destinations:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE artifacts/Destination.yaml
    #apic -m engagement rules:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format yaml --output .
@@ -138,7 +138,7 @@ POrgMode()
    #apic configured-gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --scope catalog eem-gateway-service
    #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME --format json
    #apic catalogs:get --s
-   apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
+   #apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG
    #apic catalogs:get --server $APIC_MGMT_SERVER --org $APIC_ORG test
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ORG --availability-zone $APIC_AVAILABILITY_ZONE --scope org --format json eem-gateway-service
    #########################
