@@ -65,8 +65,18 @@ then
             APIC_ENG_RULE_ID=$(jq -r --arg RULE_NAME "$RULE_NAME" '.rules[] | select(.title==$RULE_NAME) | .id' RulesListResponse.json)
             if [ -z "$APIC_ENG_RULE_ID" ]
             then
-                apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json --output .
-                DESTINATION_ID=$(jq -r --arg DESTINATION_NAME "$DESTINATION_NAME" '.destinations[] | select(.title==$DESTINATION_NAME) | .id' DestinationsListResponse.json)
+                i=0
+                DESTINATION_ID=""
+                while [ -z "$DESTINATION_ID" ] && [ $i -lt 5 ]
+                do
+                    echo "Sleeping for thirty seconds..."
+                    sleep 30
+                    echo "Checking if destination is ready... " $i
+                    apic -m engagement destinations:orgList --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE --format json --output .
+                    DESTINATION_ID=$(jq -r --arg DESTINATION_NAME "$DESTINATION_NAME" '.destinations[] | select(.title==$DESTINATION_NAME) | .id' DestinationsListResponse.json)
+                    rm -f DestinationsListResponse.json
+                    let "i++"
+                done
                 echo "Preparing Rule File..."
                 ( echo "cat <<EOF" ; cat templates/template-apic-engagement-rule.yaml ;) | \
                     DESTINATION_ID=${DESTINATION_ID} \
@@ -79,7 +89,6 @@ then
             #######################################
             echo "Cleaning up temp files..." 
             rm -f apic-engagement-destination.yaml
-            rm -f DestinationsListResponse.json
             rm -f RulesListResponse.json
             rm -f apic-engagement-rule.yaml
             echo "Destination and Rule have been created."
