@@ -77,7 +77,7 @@ AdminMode()
    #fi 
    #apic orgs:get --server $APIC_MGMT_SERVER dummy-porg
    #apic orgs:delete --server $APIC_MGMT_SERVER sudhakar-provider-organization
-   apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
+   #apic identity-providers:list --server $APIC_MGMT_SERVER --scope provider
    #apic cloud-settings:get --server $APIC_MGMT_SERVER --output -
    #apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
    #apic tls-server-profiles:list-all --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
@@ -85,6 +85,9 @@ AdminMode()
    #apic gateway-services:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --availability-zone $APIC_AVAILABILITY_ZONE --format json api-gateway-service
    #apic tls-server-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json ea-watsonx-tls-server-profile:1.0.0
    #apic api-keys:list --server $APIC_MGMT_SERVER
+   echo "Invoking apic command..."
+   apic version --server $APIC_MGMT_SERVER --debug
+   echo "apic command completed."
 }
 
 POrgMode()
