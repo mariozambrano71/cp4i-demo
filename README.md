@@ -1170,51 +1170,51 @@ O) Deploy App Connect:
       scripts/15d-ace-is-es-inst-deploy.sh
       ```
 12. Configure Integration with PGSQL DB (Optional):
-   1. Create namespace:
-      ```
-      oc create namespace pgsql
-      ```
-   2. Enable Operator Group in namespace:
-      ```
-      oc apply -f resources/12d-pgsql-operatorgroup.yaml
-      ```
-   3. Install PGSQL Operator at namespace level:
-      ```
-      oc apply -f resources/12a-pgsql-subscription.yaml
-      ```
-      Confirm the operator has been deployed successfully before moving to the next step running the following command:
-      ```
-      SUB_NAME=$(oc get deployment pgo -n pgsql --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n pgsql --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
-      ```
-      You should get a response like this:
-      ```
-      Succeeded
-      ```
-   4. Create configmap with db configuration:
-      ```
-      oc apply -f resources/12b-pgsql-config.yaml -n pgsql
-      ```
-   5. Create a PGSQL DB instance:
-      ```
-      oc apply -f resources/12c-pgsql-db.yaml -n pgsql
-      ```
-      Confirm the instance has been deployed successfully before moving to the next step running the following command:
-      ```
-      oc get pods -l "postgres-operator.crunchydata.com/role=master" -n pgsql -o jsonpath='{.items[0].status.conditions[1].status}' 2>/dev/null;echo
-      ```
-      After a few minutes you should get a response like this:
-      ```
-      True
-      ``` 
-   6. Create Configurations related to PGSQL:
+      1. Create namespace:
          ```
-         scripts/22a-ace-config-odbc-ini-pgsql.sh
-         scripts/22b-ace-config-setdbparms-pgsql.sh
+         oc create namespace pgsql
          ```
-   7. Set Environment Variable:
-      ```
-      export PGSQL_DB=YES
-      ```
+      2. Enable Operator Group in namespace:
+         ```
+         oc apply -f resources/12d-pgsql-operatorgroup.yaml
+         ```
+      3. Install PGSQL Operator at namespace level:
+         ```
+         oc apply -f resources/12a-pgsql-subscription.yaml
+         ```
+         Confirm the operator has been deployed successfully before moving to the next step running the following command:
+         ```
+         SUB_NAME=$(oc get deployment pgo -n pgsql --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n pgsql --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+         ```
+         You should get a response like this:
+         ```
+         Succeeded
+         ```
+      4. Create configmap with db configuration:
+         ```
+         oc apply -f resources/12b-pgsql-config.yaml -n pgsql
+         ```
+      5. Create a PGSQL DB instance:
+         ```
+         oc apply -f resources/12c-pgsql-db.yaml -n pgsql
+         ```
+         Confirm the instance has been deployed successfully before moving to the next step running the following command:
+         ```
+         oc get pods -l "postgres-operator.crunchydata.com/role=master" -n pgsql -o jsonpath='{.items[0].status.conditions[1].status}' 2>/dev/null;echo
+         ```
+         After a few minutes you should get a response like this:
+         ```
+         True
+         ``` 
+      6. Create Configurations related to PGSQL:
+            ```
+            scripts/22a-ace-config-odbc-ini-pgsql.sh
+            scripts/22b-ace-config-setdbparms-pgsql.sh
+            ```
+      7. Set Environment Variable:
+         ```
+         export PGSQL_DB=YES
+         ```
 13. Deploy Integration Runtime instance to simulate BackEnd:
       ```
       scripts/22c-ace-is-be-inst-deploy.sh
