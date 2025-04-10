@@ -1170,6 +1170,7 @@ O) Deploy App Connect:
       scripts/15d-ace-is-es-inst-deploy.sh
       ```
 12. Configure Integration with PGSQL DB (Optional):
+
       1. Create namespace:
          ```
          oc create namespace pgsql
