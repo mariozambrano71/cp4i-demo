@@ -1059,8 +1059,8 @@ N) Deploy Enterprise Messaging - MQ:
          ```
       2. Create queue manager mqsc and ini configuration:
          ```
-         oc apply -f resources/03k-qmgr-mqsc-ini-config-crr.yaml -n london
-         oc apply -f resources/03k-qmgr-mqsc-ini-config-crr.yaml -n rome
+         oc apply -f resources/03i-qmgr-mqsc-ini-config-crr.yaml -n london
+         oc apply -f resources/03i-qmgr-mqsc-ini-config-crr.yaml -n rome
          ```
       3. Deploy queue manager instances:
          ```
