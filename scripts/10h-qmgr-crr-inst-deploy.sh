@@ -12,7 +12,7 @@ read -p "Press <Enter> to execute script..."
 ##################
 QMGR_DC1='london'
 QMGR_DC2='rome'
-MQ_VERSION='9.4.2.0-r2'
+MQ_VERSION='9.4.2.1-r1'
 OCP_CLUSTER_DOMAIN=$(oc get IngressController default -n openshift-ingress-operator -o jsonpath='{.status.domain}')
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/32a-qmgr-nha-crr-instance.yaml ;) | \
     OCP_CLUSTER_DOMAIN=${OCP_CLUSTER_DOMAIN} \

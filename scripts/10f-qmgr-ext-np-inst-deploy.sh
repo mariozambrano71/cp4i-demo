@@ -14,10 +14,10 @@ read -p "Press <Enter> to execute script..."
 ##################
 case "$CP4I_VER" in
     "16.1.0")
-        MQ_VERSION='9.4.0.10-r2'
+        MQ_VERSION='9.4.0.11-r1'
         ;;
     "16.1.1")
-        MQ_VERSION='9.4.2.0-r2'
+        MQ_VERSION='9.4.2.1-r1'
 esac
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
