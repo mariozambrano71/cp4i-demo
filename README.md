@@ -329,14 +329,15 @@ F) Install Common Services and its pre-requisites:
 
 <details>
 <summary>
-G) Create namespaces with the corresponding entitlement key. If needed you can get the key from the [Container software library](https://myibm.ibm.com/products-services/containerlibrary).
+G) Create namespaces with the corresponding entitlement key:
 </summary>
 
-1. Set your entitlement key:
+1. If do not have a key available already, you can get the key from the [Container software library](https://myibm.ibm.com/products-services/containerlibrary).
+2. Set your entitlement key:
    ```
    export ENT_KEY=<my-key>
    ```
-2. Create namespaces:
+3. Create namespaces:
    ```
    scripts/02a-cp4i-ns-key-config.sh
    ```
