@@ -329,7 +329,7 @@ F) Install Common Services and its pre-requisites:
 
 <details>
 <summary>
-G) Create namespaces with the corresponding entitlement key:
+G) Create namespaces with the corresponding entitlement key. If needed you can get the key from the [Container software library](https://myibm.ibm.com/products-services/containerlibrary).
 </summary>
 
 1. Set your entitlement key:
