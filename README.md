@@ -76,33 +76,33 @@ A) Set environment variables:
     ```
 2. Set the OCP type based on the storage classes in your cluster:
    1. Run command to identify the type you have to set up:
-   ```
-   oc get sc
-   ```
-   Your will get a response like this:
-   ```
-   NAME                                    PROVISIONER                             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
-   localblock                              kubernetes.io/no-provisioner            Delete          WaitForFirstConsumer   false                  50d
-   ocs-storagecluster-ceph-rbd (default)   openshift-storage.rbd.csi.ceph.com      Delete          Immediate              true                   50d
-   ocs-storagecluster-ceph-rgw             openshift-storage.ceph.rook.io/bucket   Delete          Immediate              false                  50d
-   ocs-storagecluster-cephfs               openshift-storage.cephfs.csi.ceph.com   Delete          Immediate              true                   50d
-   openshift-storage.noobaa.io             openshift-storage.noobaa.io/obc         Delete          Immediate              false                  50d
-   ```
-   Or this one:
-   ```
-   NAME                                             PROVISIONER                             RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
-   ocs-external-storagecluster-ceph-rbd (default)   openshift-storage.rbd.csi.ceph.com      Delete          Immediate           true                   88d
-   ocs-external-storagecluster-cephfs               openshift-storage.cephfs.csi.ceph.com   Delete          Immediate           true                   88d
-   openshift-storage.noobaa.io                      openshift-storage.noobaa.io/obc         Delete          Immediate           false                  88d
-   ```
+      ```
+      oc get sc
+      ```
+      Your will get a response like this:
+      ```
+      NAME                                    PROVISIONER                             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+      localblock                              kubernetes.io/no-provisioner            Delete          WaitForFirstConsumer   false                  50d
+      ocs-storagecluster-ceph-rbd (default)   openshift-storage.rbd.csi.ceph.com      Delete          Immediate              true                   50d
+      ocs-storagecluster-ceph-rgw             openshift-storage.ceph.rook.io/bucket   Delete          Immediate              false                  50d
+      ocs-storagecluster-cephfs               openshift-storage.cephfs.csi.ceph.com   Delete          Immediate              true                   50d
+      openshift-storage.noobaa.io             openshift-storage.noobaa.io/obc         Delete          Immediate              false                  50d
+      ```
+      Or this one:
+      ```
+      NAME                                             PROVISIONER                             RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+      ocs-external-storagecluster-ceph-rbd (default)   openshift-storage.rbd.csi.ceph.com      Delete          Immediate           true                   88d
+      ocs-external-storagecluster-cephfs               openshift-storage.cephfs.csi.ceph.com   Delete          Immediate           true                   88d
+      openshift-storage.noobaa.io                      openshift-storage.noobaa.io/obc         Delete          Immediate           false                  88d
+      ```
    2. If you get the first response, then use the following command:
-   ```
-   export OCP_TYPE=ODF
-   ```
-   Otherwise use this command:
-   ```
-   export OCP_TYPE=TZEXT
-   ```
+      ```
+      export OCP_TYPE=ODF
+      ```
+      Otherwise use this command:
+      ```
+      export OCP_TYPE=TZEXT
+      ```
 </details>
 &nbsp; 
 
