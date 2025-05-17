@@ -50,9 +50,9 @@ And as part of the App Connect demonstration you will also need to have a SafesF
 
 The demo also enables the configuration to access the Queue Manager from outside the cluster using MQ Explorer, and optionally from an application using the MQI API. If you want to use this part of the demo you will need to have at least the MQ Client installed in your workstation.
 
-Lastly, this guide assumes you already have an OCP cluster with the right version and capacity (v4.16.x and at least 80 vCPUs and 320 GB of memory, for best results I recomments 5 worker nodes 32 vCPUs X 128 GB memory each) up and running on IBM Cloud, either in your own account or via [TechZone](https://techzone.ibm.com/environments). And that you are already logged into your OCP cluster. If you need further instructions to provision a cluster in TechZone follow this [link](TechZoneGuide.md).
+Lastly, this guide assumes you already have an OCP cluster with the right version and capacity up and running in [TechZone](https://techzone.ibm.com/home), and that you are already logged into your OCP cluster. For best results I recomments you use OCP v4.16.x with 5 worker nodes 32 vCPUs X 128 GB memory each. If you need further instructions to provision a cluster in TechZone follow this [link](TechZoneGuide.md).
 
-Based on where you have deployed your OCP cluster you will need to set up an environment variable to use the proper `storage classes` when deploying the instances. The two option available at the moment are ROKS and ODF. Note that if you use a cluster in TechZone, you need to make sure to use ODF otherwise you may end up with a cluster using NFS that is NOT supported and you will need to recreate your cluster.
+Based on the type of OCP cluster you have provisioned, you will need to set up an environment variable to use the proper `storage classes` when deploying the instances. The two option available at the moment are ODF and TZEXT. Note that TechZone is moving to use OCP-V and the new request form doesn't allow you to select the storage type, it will automatically use an external ODF configuration. And if you are still using the previous options, you need to make sure to use ODF otherwise you may end up with a cluster using NFS that is NOT supported and you will need to recreate your cluster.
 
 Do not forget to clone repo `cp4i-ace-artifacts` to your workstation alongside with this repo. The repo is located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts), it includes the App Connect Integrations. And check the list of pre-requisites before using this guide using the following command:
       ```
@@ -75,11 +75,32 @@ A) Set environment variables:
     export CP4I_VER=16.1.1
     ```
 2. Set the OCP type based on the storage classes in your cluster:
+   1. Run command to identify the type you have to set up:
    ```
-   export OCP_TYPE=ROKS
-   or    
+   oc get sc
+   ```
+   Your will get a response like this:
+   ```
+   NAME                                    PROVISIONER                             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+   localblock                              kubernetes.io/no-provisioner            Delete          WaitForFirstConsumer   false                  50d
+   ocs-storagecluster-ceph-rbd (default)   openshift-storage.rbd.csi.ceph.com      Delete          Immediate              true                   50d
+   ocs-storagecluster-ceph-rgw             openshift-storage.ceph.rook.io/bucket   Delete          Immediate              false                  50d
+   ocs-storagecluster-cephfs               openshift-storage.cephfs.csi.ceph.com   Delete          Immediate              true                   50d
+   openshift-storage.noobaa.io             openshift-storage.noobaa.io/obc         Delete          Immediate              false                  50d
+   ```
+   Or this one:
+   ```
+   NAME                                             PROVISIONER                             RECLAIMPOLICY   VOLUMEBINDINGMODE   ALLOWVOLUMEEXPANSION   AGE
+   ocs-external-storagecluster-ceph-rbd (default)   openshift-storage.rbd.csi.ceph.com      Delete          Immediate           true                   88d
+   ocs-external-storagecluster-cephfs               openshift-storage.cephfs.csi.ceph.com   Delete          Immediate           true                   88d
+   openshift-storage.noobaa.io                      openshift-storage.noobaa.io/obc         Delete          Immediate           false                  88d
+   ```
+   2. If you get the first response, then use the following command:
+   ```
    export OCP_TYPE=ODF
-   or
+   ```
+   Otherwise use this command:
+   ```
    export OCP_TYPE=TZEXT
    ```
 </details>
