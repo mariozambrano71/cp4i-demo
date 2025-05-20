@@ -12,7 +12,7 @@
                         "port": 443
                     }
                 ],
-                "queueManager": "QMGRDEMO"
+                "queueManager": "${QMGR_INT_NAME}"
             },
             "transmissionSecurity":
             {
