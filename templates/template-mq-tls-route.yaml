@@ -4,7 +4,7 @@ metadata:
   name: ${QMGR_NAME}-tls-route
   namespace: ${QMGR_NAMESPACE}
 spec:
-  host: extapp2e-to2e-mq.chl.mq.ibm.com
+  host: ${HOST_NAME}
   to:
     kind: Service
     name: ${QMGR_NAME}-ibm-mq

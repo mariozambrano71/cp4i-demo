@@ -2,7 +2,7 @@
     "channel":
     [
         {
-            "name": "EXTAPP.TO.MQ",
+            "name": "${QMGR_CHANNEL}",
             "clientConnection":
             {
                 "connection":

@@ -9,6 +9,14 @@ spec:
     accept: true
     license: L-QYVA-B365MB
     use: NonProduction
+  pki:
+    keys:
+      - name: default
+        secret:
+          secretName: qmgr-native-ha-tls-secret
+          items:
+            - tls.key
+            - tls.crt
   queueManager:
     name: QMGRNATIVEHA
     resources:
@@ -23,6 +31,11 @@ spec:
       defaultDeleteClaim: true
     availability:
       type: NativeHA
+    mqsc:
+      - configMap:
+          name: mq-demo-mqsc
+          items:
+            - mq-demo-resources.mqsc
   template:
     pod:
       containers:
