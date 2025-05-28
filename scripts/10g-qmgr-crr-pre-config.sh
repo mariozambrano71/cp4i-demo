@@ -12,6 +12,8 @@ if [ "$CP4I_VER" != "16.1.1" ]; then echo "This script is for CP4I v16.1.1"; exi
 QMGR_DCS=(london rome)
 QMGR_DC1='london'
 QMGR_DC2='rome'
+QMGR_NAME='exampleqm'
+QMGR_CHANNEL="MTLS.SVRCONN."
 ###################################
 # QUEUE MANAGERS PRECONFIGURATION #
 ###################################
@@ -45,6 +47,17 @@ do
         echo "Cleaning up temp file..."
         rm -f mq-certificate.yaml
     done
+    MQ_CHANNEL_SNI=$(echo $QMGR_CHANNEL | tr '[:upper:]' '[:lower:]')
+    HOST_NAME="${MQ_CHANNEL_SNI//./2e-}${DC}.chl.mq.ibm.com"
+    ( echo "cat <<EOF" ; cat templates/template-mq-tls-route.yaml ;) | \
+        QMGR_NAME=${QMGR_NAME} \
+        QMGR_NAMESPACE=${DC} \
+        HOST_NAME=${HOST_NAME} \
+        sh > mq-tls-route.yaml
+    echo "Creating Route..."
+    oc create -f mq-tls-route.yaml
+    echo "Cleaning up temp file..."
+    rm -f mq-tls-route.yaml
 done
 echo "Copy External Certificates..."
 oc get secret nhacrr-$QMGR_DC1-ext-tls -n $QMGR_DC1 -o yaml > nhacrr-$QMGR_DC1-ext-tls.yaml
