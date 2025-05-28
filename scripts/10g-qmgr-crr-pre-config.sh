@@ -60,10 +60,18 @@ do
     rm -f mq-tls-route.yaml
 done
 echo "Copy External Certificates..."
+echo "Waiting for $QMGR_DC1 Ext Cert to be ready..."
+while ! oc wait --for=jsonpath='{.status.conditions[0].type}'=Ready \
+    certificate/nhacrr-$QMGR_DC1-ext -n \
+    $QMGR_DC1 2>/dev/null; do sleep 30; done
 oc get secret nhacrr-$QMGR_DC1-ext-tls -n $QMGR_DC1 -o yaml > nhacrr-$QMGR_DC1-ext-tls.yaml
 yq -i 'del(.metadata.creationTimestamp, .metadata.namespace, .metadata.resourceVersion, .metadata.uid)' \
     nhacrr-$QMGR_DC1-ext-tls.yaml
 oc apply -f nhacrr-$QMGR_DC1-ext-tls.yaml -n $QMGR_DC2
+echo "Waiting for $QMGR_DC2 Ext Cert to be ready..."
+while ! oc wait --for=jsonpath='{.status.conditions[0].type}'=Ready \
+    certificate/nhacrr-$QMGR_DC2-ext -n \
+    $QMGR_DC2 2>/dev/null; do sleep 30; done
 oc get secret nhacrr-$QMGR_DC2-ext-tls -n $QMGR_DC2 -o yaml > nhacrr-$QMGR_DC2-ext-tls.yaml
 yq -i 'del(.metadata.creationTimestamp, .metadata.namespace, .metadata.resourceVersion, .metadata.uid)' \
     nhacrr-$QMGR_DC2-ext-tls.yaml
