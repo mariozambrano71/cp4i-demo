@@ -64,19 +64,27 @@ echo "Waiting for $QMGR_DC1 Ext Cert to be ready..."
 while ! oc wait --for=jsonpath='{.status.conditions[0].type}'=Ready \
     certificate/nhacrr-$QMGR_DC1-ext -n \
     $QMGR_DC1 2>/dev/null; do sleep 30; done
-oc get secret nhacrr-$QMGR_DC1-ext-tls -n $QMGR_DC1 -o yaml > nhacrr-$QMGR_DC1-ext-tls.yaml
+oc get secret nhacrr-$QMGR_DC1-ext-tls -n $QMGR_DC1 -o yaml > artifacts/nhacrr-$QMGR_DC1$QMGR_DC-ext-tls.yaml
 yq -i 'del(.metadata.creationTimestamp, .metadata.namespace, .metadata.resourceVersion, .metadata.uid)' \
-    nhacrr-$QMGR_DC1-ext-tls.yaml
-oc apply -f nhacrr-$QMGR_DC1-ext-tls.yaml -n $QMGR_DC2
+    artifacts/nhacrr-$QMGR_DC1$QMGR_DC-ext-tls.yaml
+if [ -z "$QMGR_DC" ]
+then
+    echo "Creating secret in $QMGR_DC1"
+    oc apply -f artifacts/nhacrr-$QMGR_DC1-ext-tls.yaml -n $QMGR_DC2
+fi
 echo "Waiting for $QMGR_DC2 Ext Cert to be ready..."
 while ! oc wait --for=jsonpath='{.status.conditions[0].type}'=Ready \
     certificate/nhacrr-$QMGR_DC2-ext -n \
     $QMGR_DC2 2>/dev/null; do sleep 30; done
-oc get secret nhacrr-$QMGR_DC2-ext-tls -n $QMGR_DC2 -o yaml > nhacrr-$QMGR_DC2-ext-tls.yaml
+oc get secret nhacrr-$QMGR_DC2-ext-tls -n $QMGR_DC2 -o yaml > artifacts/nhacrr-$QMGR_DC2$QMGR_DC-ext-tls.yaml
 yq -i 'del(.metadata.creationTimestamp, .metadata.namespace, .metadata.resourceVersion, .metadata.uid)' \
-    nhacrr-$QMGR_DC2-ext-tls.yaml
-oc apply -f nhacrr-$QMGR_DC2-ext-tls.yaml -n $QMGR_DC1
+    artifacts/nhacrr-$QMGR_DC2$QMGR_DC-ext-tls.yaml
+if [ -z "$QMGR_DC" ]
+then
+    echo "Creating secret in $QMGR_DC1"
+    oc apply -f artifacts/nhacrr-$QMGR_DC2-ext-tls.yaml -n $QMGR_DC1
+fi
 echo "Cleaning up temp file..."
-rm -f nhacrr-$QMGR_DC1-ext-tls.yaml
-rm -f nhacrr-$QMGR_DC2-ext-tls.yaml
+rm -f artifacts/nhacrr-$QMGR_DC1-ext-tls.yaml
+rm -f artifacts/nhacrr-$QMGR_DC2-ext-tls.yaml
 echo "Queue Managers preconfiguration for CRR completed."
