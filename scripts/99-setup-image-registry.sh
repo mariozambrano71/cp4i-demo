@@ -16,7 +16,6 @@ if [[ -z "$(oc get pod -n openshift-image-registry -l docker-registry=default --
         echo "Image Registry instance is ready"  
     else
         echo "Image Registry operator is NOT available"
-        printf false | tee $(results.output.path)
     fi
 else
     echo "Image Registry instance is available"

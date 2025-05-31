@@ -30,12 +30,12 @@ spec:
         class: ocs-external-storagecluster-cephfs
       persistedData:
         enabled: true
-        class: ibmc-file-gold-gid
-        type: ocs-external-storagecluster-cephfs
+        class: ocs-external-storagecluster-cephfs
+        type: persistent-claim
       recoveryLogs:
         enabled: true
-        class: ibmc-file-gold-gid
-        type: ocs-external-storagecluster-cephfs
+        class: ocs-external-storagecluster-cephfs
+        type: persistent-claim
     availability:
       type: MultiInstance
   template:
@@ -45,7 +45,7 @@ spec:
             - name: MQSNOAUT
               value: 'yes'
           name: qmgr
-  version: 9.4.2.1-r1
+  version: 9.4.2.1-r2
   web:
     console:
       authentication:

@@ -12,7 +12,7 @@ read -p "Press <Enter> to execute script..."
 ##################
 QMGR_DC1='london'
 QMGR_DC2='rome'
-MQ_VERSION='9.4.2.1-r1'
+MQ_VERSION='9.4.2.1-r2'
 if [ -z "$OCP_CLUSTER_DOMAIN" ]
 then
     OCP_CLUSTER_DOMAIN=$(oc get IngressController default -n openshift-ingress-operator -o jsonpath='{.status.domain}')

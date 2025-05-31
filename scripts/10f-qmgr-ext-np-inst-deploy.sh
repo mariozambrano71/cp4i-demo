@@ -17,7 +17,7 @@ case "$CP4I_VER" in
         MQ_VERSION='9.4.0.11-r1'
         ;;
     "16.1.1")
-        MQ_VERSION='9.4.2.1-r1'
+        MQ_VERSION='9.4.2.1-r2'
 esac
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
