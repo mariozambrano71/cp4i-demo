@@ -9,6 +9,14 @@ spec:
     accept: true
     license: L-JTPV-KYG8TF
     use: NonProduction
+  pki:
+    keys:
+      - name: default
+        secret:
+          secretName: qmgr-native-ha-tls-secret
+          items:
+            - tls.key
+            - tls.crt
   queueManager:
     name: QMGRNATIVEHA
     resources:
