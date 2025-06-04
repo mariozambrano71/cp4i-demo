@@ -12,6 +12,7 @@ read -p "Press <Enter> to execute script..."
 ##################
 # INPUT VARIABLE #
 ##################
+QMGR_NAMESPACE='cp4i-mq'
 case "$CP4I_VER" in
     "16.1.0")
         MQ_VERSION='9.4.0.11-r2'
@@ -40,7 +41,7 @@ OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 MQ_VERSION=${MQ_VERSION} \
 sh > 12-qmgr-native-ha-instance.yaml
 echo "Deploying Queue Manager instance..."
-oc apply -f 12-qmgr-native-ha-instance.yaml -n tools
+oc apply -f 12-qmgr-native-ha-instance.yaml -n ${QMGR_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 12-qmgr-native-ha-instance.yaml
 echo "Done! Check progress..."

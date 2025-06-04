@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: example-nativeha-configmap
+  name: example-nhacrr-configmap
 data:
   example-tls.mqsc: |
     DEFINE CHANNEL('MTLS.SVRCONN.LONDON') CHLTYPE(SVRCONN) SSLCAUTH(REQUIRED) SSLCIPH('ANY_TLS13_OR_HIGHER') REPLACE

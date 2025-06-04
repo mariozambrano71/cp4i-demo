@@ -17,6 +17,7 @@ spec:
           items:
             - tls.key
             - tls.crt
+            - ca.crt
   queueManager:
     name: QMGRNATIVEHA
     resources:
@@ -31,18 +32,18 @@ spec:
       defaultDeleteClaim: true
     availability:
       type: NativeHA
+      tls:
+        secretName: qmgr-native-ha-tls-secret
     mqsc:
-      - configMap:
-          name: mq-demo-mqsc
-          items:
-            - mq-demo-resources.mqsc
-  template:
-    pod:
-      containers:
-        - env:
-            - name: MQSNOAUT
-              value: 'yes'
-          name: qmgr
+    - configMap:
+        name: example-nativeha-configmap
+        items:
+        - example-tls.mqsc
+    ini:
+    - configMap:
+        name: example-nativeha-configmap
+        items:
+        - example-tls.ini
   version: ${MQ_VERSION}
   web:
     console:

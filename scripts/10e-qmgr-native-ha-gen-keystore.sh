@@ -4,17 +4,22 @@ echo "Generate Key Store to connect to Queue Manager"
 # INPUT VARIABLES #
 ###################
 QMGR_NAME='qmgr-native-ha'
-QMGR_NAMESPACE='tools'
+QMGR_NAMESPACE='cp4i-mq'
 ######################
 # GENERATE KEY STORE #
 ######################
+echo "Getting Keys from Secret..."
+oc extract secret/${QMGR_NAME}-tls-secret -n ${QMGR_NAMESPACE} --keys=ca.crt
 oc extract secret/${QMGR_NAME}-tls-secret -n ${QMGR_NAMESPACE} --keys=tls.crt
 oc extract secret/${QMGR_NAME}-tls-secret -n ${QMGR_NAMESPACE} --keys=tls.key
-openssl pkcs12 -export -in tls.crt -inkey tls.key -out qmgr-server-tls.p12 -name "qmgr server pkcs12" -passout pass:password
-keytool -importkeystore -srckeystore qmgr-server-tls.p12 -srcstoretype PKCS12 -srcstorepass password -destkeystore artifacts/mqnhaexplorerts.jks -deststoretype JKS -deststorepass password
-runmqakm -keydb -create -db artifacts/mqnhaclientkey.kdb -pw password -type cms -stash
-runmqakm -cert -add -db artifacts/mqnhaclientkey.kdb -label mqservercert -file tls.crt -format ascii -stashed
+echo "Creating P12 Key Store..."
+openssl pkcs12 -export -in tls.crt -inkey tls.key -certfile ca.crt -out artifacts/qmgr-server-nha-tls.p12 -name "${QMGR_NAME}-app" -passout pass:password
+( echo "cat <<EOF" ; cat templates/template-mq-nha-mqclient.ini ;) | \
+    QMGR_CCDT_NAME='mqnhaccdt' \
+    QMGR_CERT_NAME='qmgr-server-nha-tls' \
+    sh > artifacts/mqclient-nha.ini
+echo "Cleaning up temp file..."
+rm -f ca.crt
 rm -f tls.crt
 rm -f tls.key
-rm -f qmgr-server-tls.p12
 echo "KeyStore has been created."
