@@ -1002,6 +1002,7 @@ N) Deploy Enterprise Messaging - MQ:
    scripts/10e-qmgr-native-ha-pre-config.sh
    scripts/10e-qmgr-native-ha-inst-deploy.sh
    scripts/10f-qmgr-ext-np-inst-deploy.sh
+   scripts/10k-qmgr-single-inst-deploy.sh
    ```
    You can check the status using the following command:
    ```
