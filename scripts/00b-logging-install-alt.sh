@@ -15,5 +15,8 @@ case "$OCP_TYPE" in
     "ODF") 
         oc apply -f resources/00g-logging-instance-odf.yaml
         ;;
+    "TZEXT") 
+        oc apply -f resources/00g-logging-instance-tzext.yaml
+        ;;
 esac
 echo "Done! Check progress..."
