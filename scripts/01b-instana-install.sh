@@ -41,4 +41,6 @@ echo "Creating Instana Agent instance..."
     INSTANA_SVC_PORT=${INSTANA_SVC_PORT} \
     sh > instana-agent.yaml
 oc apply -f instana-agent.yaml
+echo "Cleaning up temp file..."
+rm -f instana-agent.yaml
 echo "Done! Check progress..."
