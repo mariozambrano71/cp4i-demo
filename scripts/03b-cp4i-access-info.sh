@@ -6,7 +6,7 @@ echo "CP4I_VER is set to" $CP4I_VER
 read -p "Press <Enter> to execute script..."
 CP4I_URL=$(oc get platformnavigator cp4i-navigator -n tools -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}')
 case "$CP4I_VER" in
-   "2023.4" | "16.1.0" | "16.1.1" )
+   "2023.4" | "16.1.0" | "16.1.1" | "CD" )
       CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
       CP4I_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
       ;;

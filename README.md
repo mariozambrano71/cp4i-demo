@@ -1271,7 +1271,7 @@ O) Deploy App Connect:
          ```
          Confirm the instance has been deployed successfully before moving to the next step running the following command:
          ```
-         oc get pods -l "postgres-operator.crunchydata.com/role=master" -n pgsql -o jsonpath='{.items[0].status.conditions[1].status}' 2>/dev/null;echo
+         oc get pods -l "postgres-operator.crunchydata.com/control-plane=postgres-operator" -n pgsql -o jsonpath='{.items[0].status.conditions[1].status}' 2>/dev/null;echo
          ```
          After a few minutes you should get a response like this:
          ```

@@ -66,10 +66,14 @@ then
                 PREMIUM_URL=$(oc get integrationserver jgr-mqapi-prem -n tools -o jsonpath='{.status.endpoints[0].uri}')
                 DEFAULT_URL=$(oc get integrationserver jgr-mqapi-dflt -n tools -o jsonpath='{.status.endpoints[0].uri}')
                 ;;
-            "2022.4" | "2023.2" | "2023.4" | "16.1.0" | "16.1.1")
+            "2022.4" | "2023.2" | "2023.4" | "16.1.0" | "16.1.1" | "CD")
                 TARGET_URL=$(oc get integrationruntime jgr-designer-sfleads -n tools -o jsonpath='{.status.endpoints[0].uri}')'/SFLeads/lead'
                 PREMIUM_URL=$(oc get integrationruntime jgr-mqapi-prem -n tools -o jsonpath='{.status.endpoints[0].uri}')
                 DEFAULT_URL=$(oc get integrationruntime jgr-mqapi-dflt -n tools -o jsonpath='{.status.endpoints[0].uri}')
+                ;;
+            *)
+                echo "The CP4I version is not valid"
+                exit 1
                 ;;
         esac
         if [[ ! -z ${TARGET_URL} ]] && [[ ! -z ${PREMIUM_URL} ]] && [[ ! -z ${DEFAULT_URL} ]]

@@ -52,8 +52,13 @@ then
         # UPDATE SANDBOX CATALOG TO ENABLE PORTAL #
         ###########################################
         echo "Getting Portal URL..."
-        APIC_PORTAL_URL=$(apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG | awk '{print $4}')
-        #echo $APIC_PORTAL_URL
+        if [ "$CP4I_VER" = "CD" ]
+        then 
+            APIC_PORTAL_URL=$(apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG | awk '{print $3}')
+        else
+            APIC_PORTAL_URL=$(apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG | awk '{print $4}')
+        fi
+        echo $APIC_PORTAL_URL
         #echo "Getting Sandbox Catalog Settings..."
         #apic catalog-settings:get --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $APIC_CATALOG --format json
         #echo "Updating Catalog Settings File..."

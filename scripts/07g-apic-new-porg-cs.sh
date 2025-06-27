@@ -21,7 +21,7 @@ APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
 case "$CP4I_VER" in
-   "2023.4" | "16.1.0" | "16.1.1" )
+   "2023.4" | "16.1.0" | "16.1.1" | "CD" )
       APIC_CMC_USER='integration-admin'
       APIC_USER_REGISTRY='integration-keycloak'
       ;;
@@ -46,7 +46,13 @@ then
    if [ -z $PORG ] 
    then 
       echo "Getting Values to Create Provider Organization..."
-      USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $4}')
+      if [ "$CP4I_VER" = "CD" ]
+      then 
+         USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $3}')
+      else
+         USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $4}')
+      fi
+      echo $USER_URL
       echo "Preparing POrg File for user " $APIC_CMC_USER
       ( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
          PORG_NAME=${PORG_NAME} \

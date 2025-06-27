@@ -8,7 +8,7 @@ if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the c
 #if [ -z "$EEM_ADMIN_PWD" ] && [ -z "$EA_OIDC" ]; then echo "EEM_ADMIN_PWD not set, it must be provided on the command line."; exit 1; fi;
 #if [ -z "$EEM_USER_PWD" ] && [ -z "$EA_OIDC" ]; then echo "ES_USER_PWD not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "16.1.1" ]; then echo "This script is for CP4I v16.1.*"; exit 1; fi;
+if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
 if [ -z "$EA_OIDC" ]
 then
     EEM_ADMIN_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')

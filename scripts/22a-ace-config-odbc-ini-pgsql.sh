@@ -17,6 +17,9 @@ case "$CP4I_VER" in
     "16.1.1")
         ACE_VER='ace-13'
         ;;
+    "CD")
+        ACE_VER='ace-13'
+        ;;
     *)
         echo "CP4I_VER $CP4_VER is not valid."
         exit 1

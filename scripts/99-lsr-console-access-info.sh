@@ -3,10 +3,10 @@
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER has been set to " $CP4I_VER
 case "$CP4I_VER" in
-   "2023.4" | "16.1.0" | "16.1.1")
+   "2023.4" | "16.1.0" | "16.1.1" | "CD")
       ;;
    *)
-      echo "This script is for CP4I v2023.4 or v16.1.*"
+      echo "The CP4I version is not valid"
       exit 1
       ;;
 esac

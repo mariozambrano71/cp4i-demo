@@ -34,8 +34,14 @@ then
         APIC_ORG='tz-provider-org'
         APIC_REALM='provider/default-idp-2'
     fi
-    echo "Getting Provider Organization URL..."      
-    PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $4}')
+    echo "Getting Provider Organization URL..." 
+    if [ "$CP4I_VER" = "CD" ]
+    then 
+        PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $3}')
+    else
+        PORG_URL=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname="${APIC_ORG}" '$1 == porgname {print $4}')     
+    fi 
+    echo $PORG_URL
     echo "Login to APIC with Provider Organization user..."
     if [ -z "$APIC_API_KEY" ]
     then
@@ -53,9 +59,20 @@ then
     fi
     if [ $? -eq 0 ]
     then
+        echo "Getting Catalog URL..." 
         CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname="${CATALOG_NAME}" '$1 == catname {print $2}')
-        CONSUMER_ORG_URL=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk -v corgname="${CONSUMER_ORG_NAME}" '$1 == corgname {print $4}')
-        PRODUCT_URL=$(apic products:list --scope catalog --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product | awk '{print $4}')
+        echo $CATALOG_URL
+        echo "Getting Consumer Org URL and Product URL..." 
+        if [ "$CP4I_VER" = "CD" ]
+        then 
+            CONSUMER_ORG_URL=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk -v corgname="${CONSUMER_ORG_NAME}" '$1 == corgname {print $3}')
+            PRODUCT_URL=$(apic products:list --scope catalog --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product | awk '{print $3}')
+        else
+            CONSUMER_ORG_URL=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk -v corgname="${CONSUMER_ORG_NAME}" '$1 == corgname {print $4}')
+            PRODUCT_URL=$(apic products:list --scope catalog --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME jgrasyncapi-product | awk '{print $4}')
+        fi 
+        echo $CONSUMER_ORG_URL
+        echo $PRODUCT_URL
         ##############################################
         # CREATE APP IN CONSUMER ORG IN DEMO CATALOG #
         ##############################################

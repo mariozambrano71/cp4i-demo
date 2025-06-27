@@ -5,7 +5,7 @@ if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; 
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER has been set to " $CP4I_VER
-if [ "$CP4I_VER" != "16.1.1" ]; then echo "This script is for CP4I v16.1.1"; exit 1; fi;
+if [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
 echo "Creating Engagement Destination and Rule ..."
 ###################
 # INPUT VARIABLES #
