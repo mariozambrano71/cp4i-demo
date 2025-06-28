@@ -1047,20 +1047,20 @@ N) Deploy Enterprise Messaging - MQ:
          cd ..
          ```
 10. Deploy other queue managers (optional):
-   ```
-   oc apply -f instances/${CP4I_VER}/common/09-qmgr-ephemeral-single-instance.yaml -n ${MQ_NAMESPACE}
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/10-qmgr-base-log-single-instance.yaml -n ${MQ_NAMESPACE}
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11a-qmgr-base-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11b-qmgr-advanced-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
-   oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/14-qmgr-bake-image-instance.yaml -n ${MQ_NAMESPACE}
-   scripts/10f-qmgr-ext-np-inst-deploy.sh
-   scripts/10k-qmgr-single-inst-deploy.sh
-   ```
-   You can check the status using the following command:
-   ```
-   oc get queuemanager --all-namespaces
-   ```
-   Output will vary depending on which instances you decide to deploy.
+      ```
+      oc apply -f instances/${CP4I_VER}/common/09-qmgr-ephemeral-single-instance.yaml -n ${MQ_NAMESPACE}
+      oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/10-qmgr-base-log-single-instance.yaml -n ${MQ_NAMESPACE}
+      oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11a-qmgr-base-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
+      oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11b-qmgr-advanced-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
+      oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/14-qmgr-bake-image-instance.yaml -n ${MQ_NAMESPACE}
+      scripts/10f-qmgr-ext-np-inst-deploy.sh
+      scripts/10k-qmgr-single-inst-deploy.sh
+      ```
+      You can check the status using the following command:
+      ```
+      oc get queuemanager --all-namespaces
+      ```
+      Output will vary depending on which instances you decide to deploy.
    
 11. Deploy Uniform Cluster configuration with Native HA using manual approach (optional):
       1. Create configurations:
