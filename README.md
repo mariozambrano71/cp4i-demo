@@ -992,15 +992,67 @@ N) Deploy Enterprise Messaging - MQ:
       ```
       oc apply -f resources/02e-es-mq-source-ea.yaml
       ```
-9. Deploy other queue managers (optional):
+9. Deploy Queue Manager with NativeHA configuration (optional):
+   1. Create resources required by queue manager:
+      ```
+      scripts/10e-qmgr-native-ha-pre-config.sh
+      ```
+   2. Deploy queue manager:
+      ```
+      scripts/10e-qmgr-native-ha-inst-deploy.sh
+      ```
+   3. Generate CCDT to access queue manager:
+      ```
+      scripts/10e-qmgr-native-ha-post-config.sh
+      ```
+   4. Generate certificates to access queue manager:
+      ```
+      scripts/10e-qmgr-native-ha-gen-keystore.sh
+      ```
+   5. If you want to test the deployment execute the following steps, which assume you have MQ installed in your workstation, otherwise skip this section:
+      1. Go to the artifacts folder:
+         ```
+         cd artifacts
+         ```
+      2. Rename the MQClient ini file:
+         ```
+         mv mqclient-nha.ini mqclient.ini
+         ```
+      3. Show the pods used by queue manager:
+         ```
+         oc get pods -n cp4i-mq | grep qmgr-native-ha
+         ```
+      4. Put test messages:
+         ```
+         amqsputc EXAMPLE.QUEUE QMGRNATIVEHA
+         ```
+      5. Delete primary pod:
+         ```
+         oc delete pod qmgr-native-ha-ibm-mq-0 -n cp4i-mq
+         ```
+      6. Wait for the election of the new leader. You can use this command to check progress:
+         ```
+         oc get pods -n cp4i-mq | grep qmgr-native-ha
+         ```
+      5. Once the new leader is ready get test messages:
+         ```
+         amqsgetc EXAMPLE.QUEUE QMGRNATIVEHA
+         ```
+      6. Revert the MQClient ini file name:
+         ```
+         mv mqclient.ini mqclient-nha.ini
+         ```
+      7. Go back to the base folder:
+         ```
+         cd ..
+         ```
+10. Deploy other queue managers (optional):
    ```
    oc apply -f instances/${CP4I_VER}/common/09-qmgr-ephemeral-single-instance.yaml -n ${MQ_NAMESPACE}
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/10-qmgr-base-log-single-instance.yaml -n ${MQ_NAMESPACE}
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11a-qmgr-base-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/11b-qmgr-advanced-storage-multi-instance.yaml -n ${MQ_NAMESPACE}
    oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/14-qmgr-bake-image-instance.yaml -n ${MQ_NAMESPACE}
-   scripts/10e-qmgr-native-ha-pre-config.sh
-   scripts/10e-qmgr-native-ha-inst-deploy.sh
    scripts/10f-qmgr-ext-np-inst-deploy.sh
    scripts/10k-qmgr-single-inst-deploy.sh
    ```
@@ -1010,7 +1062,7 @@ N) Deploy Enterprise Messaging - MQ:
    ```
    Output will vary depending on which instances you decide to deploy.
    
-10. Deploy Uniform Cluster configuration with Native HA using manual approach (optional):
+11. Deploy Uniform Cluster configuration with Native HA using manual approach (optional):
       1. Create configurations:
          ```
          oc apply -f resources/03d-qmgr-uniform-cluster-config.yaml
@@ -1037,7 +1089,7 @@ N) Deploy Enterprise Messaging - MQ:
          uniform-cluster-qm1   Running
          uniform-cluster-qm2   Running
          ```
-11. Deploy Uniform Cluster configuration with Native HA using ArgoCD (optional):
+12. Deploy Uniform Cluster configuration with Native HA using ArgoCD (optional):
       1. Install dependency:
          ```
          oc apply -f resources/00-gitops-clusterissuer.yaml
@@ -1061,7 +1113,7 @@ N) Deploy Enterprise Messaging - MQ:
          qm01-qm   Running
          qm02-qm   Running
          ```
-12. Create extra resources to demo MQ Uniform Cluster (optional):
+13. Create extra resources to demo MQ Uniform Cluster (optional):
       1. Create CCDT to be used by App:
          ```
          oc apply -f resources/04a-nginx-ccdt-configmap.yaml
@@ -1082,7 +1134,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          oc apply -f resources/04c-nginx-service.yaml
          ```
-13. Deploy Cross Region Replication configuration (optional):
+14. Deploy Cross Region Replication configuration (optional):
       1. Create certificates:
          ```
          scripts/10g-qmgr-crr-pre-config.sh
