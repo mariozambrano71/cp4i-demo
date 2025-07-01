@@ -5,7 +5,7 @@ metadata:
 spec:
   license:
     accept: true
-    license: L-JTPV-KYG8TF
+    license: L-CYPF-CRPF3H
     metric: VIRTUAL_PROCESSOR_CORE
     use: CloudPakForIntegrationNonProduction
   managerEndpoint: "https://${EEM_GATEWAY_ROUTE}"

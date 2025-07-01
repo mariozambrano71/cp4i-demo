@@ -1001,6 +1001,14 @@ N) Deploy Enterprise Messaging - MQ:
       ```
       scripts/10e-qmgr-native-ha-inst-deploy.sh
       ```
+      Confirm the instance has been deployed successfully before moving to the next step running the following command:
+      ```
+      oc get queuemanager qmgr-native-ha -n cp4i-mq -o jsonpath='{.status.phase}';echo
+      ```
+      Note this will take few minutes, but at the end you should get a response like this:
+      ```
+      Running
+      ```
    3. Generate CCDT to access queue manager:
       ```
       scripts/10e-qmgr-native-ha-post-config.sh

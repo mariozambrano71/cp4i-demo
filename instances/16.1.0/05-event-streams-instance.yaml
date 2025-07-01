@@ -9,7 +9,7 @@ spec:
   version: latest
   license:
     accept: true
-    license: L-QYVA-B365MB
+    license: L-CYPF-CRPF3H
     use: CloudPakForIntegrationNonProduction
   adminApi: {}
   adminUI:
@@ -24,7 +24,6 @@ spec:
       authorization:
         type: simple
       config:
-        inter.broker.protocol.version: '3.9'
         log.cleaner.threads: 6
         num.io.threads: 24
         num.network.threads: 9
@@ -64,21 +63,17 @@ spec:
         roles:
           - broker
         storage:
-          class: ${OCP_BLOCK_STORAGE}
-          size: 50Gi
           type: persistent-claim
-    zookeeper:
-      replicas: 3
-      metricsConfig:
-        type: jmxPrometheusExporter
-        valueFrom:
-          configMapKeyRef:
-            key: zookeeper-metrics-config.yaml
-            name: minimal-prod-metrics-config
-      storage:
-        type: persistent-claim
-        size: 3Gi
-        class: ${OCP_BLOCK_STORAGE}
+          size: 50Gi
+          class: ${OCP_BLOCK_STORAGE}
+      - name: controller
+        replicas: 3
+        roles:
+          - controller
+        storage:
+          type: persistent-claim
+          size: 2Gi
+          class: ${OCP_BLOCK_STORAGE}
     entityOperator:
       topicOperator: {}
       userOperator: {}

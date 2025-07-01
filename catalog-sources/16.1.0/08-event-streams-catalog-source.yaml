@@ -4,9 +4,9 @@ metadata:
   name: ibm-eventstreams-catalog
   namespace: openshift-marketplace
 spec:
-  displayName: ibm-eventstreams-3.7.0
+  displayName: ibm-eventstreams-3.8.1
   publisher: IBM
-  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:f609fbfba4a87504a6fe073c361603a3a7d4356f68adff036a285acb63ca891d
+  image: icr.io/cpopen/ibm-eventstreams-catalog@sha256:58f3b5bd6267130003a90f9525360df18023205b30acc664ad67243f82d4f6ed
   sourceType: grpc
   updateStrategy:
     registryPoll:
