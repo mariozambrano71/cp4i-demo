@@ -1034,7 +1034,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          amqsputc EXAMPLE.QUEUE QMGRNATIVEHA
          ```
-      5. Delete primary pod:
+      5. Simulate failure deleting the primary pod:
          ```
          oc delete pod qmgr-native-ha-ibm-mq-0 -n cp4i-mq
          ```
@@ -1183,6 +1183,62 @@ N) Deploy Enterprise Messaging - MQ:
          GRPNAME(Rome_group) GRPROLE(Recovery) GRPADDR(exampleqm-ibm-mq-nhacrr-rome.apps.680c78b10ab1ca1fb8f3a423.ap1.techzone.ibm.com) GRPVER(9.4.2.0) GRSTATUS(Normal) RCOVLSN(<0:0:22:19392>) RCOVTIME(2025-04-27T15:33:21.558994Z) BACKLOG(0) INSYNC(yes) SYNCTIME(2025-04-28T02:57:51.685301Z) ALTDATE(2025-04-27) ALTTIME(15.33.25)
          GRPNAME(London_group) GRPROLE(Live) GRPADDR(Unknown) GRPVER(9.4.2.0) CONNGRP(yes) GRSTATUS(Normal) RCOVLSN(<0:0:22:19392>) RCOVTIME(2025-04-27T15:33:21.558994Z) INITLSN(<0:0:9:4684>) INITTIME(2025-04-27T14:29:50.149289Z) LIVETIME(2025-04-27T14:29:53.732978Z) ALTDATE(2025-04-28) ALTTIME(02.57.52)
          ```
+      5. Generate CCDT to access queue manager:
+         ```
+         scripts/10i-qmgr-crr-post-config.sh
+         ```
+      6. Generate certificates to access queue manager:
+         ```
+         scripts/10j-qmgr-crr-gen-keystore.sh
+         ```
+      7. If you want to test the deployment execute the following steps, which assume you have MQ installed in your workstation, otherwise skip this section:
+         1. Go to the artifacts folder:
+            ```
+            cd artifacts
+            ```
+         2. Rename the MQClient ini file:
+            ```
+            mv mqclient-london.ini mqclient.ini
+            ```
+         3. Show the pods used by queue manager:
+            ```
+            oc get pods -n london | grep exampleqm
+            oc get pods -n rome | grep exampleqm
+            ```
+         4. Put test messages:
+            ```
+            amqsputc EXAMPLE.QUEUE EXAMPLEQM
+            ```
+         5. Revert the MQClient ini file name:
+            ```
+            mv mqclient.ini mqclient-london.ini
+            ```
+         5. Do a controlled failover:
+            ```
+            oc patch queuemanager/exampleqm -n london --type=merge --patch '{"spec":{"queueManager":{"availability":{"nativeHAGroups":{"local":{"role":"Recovery"}}}}}}'
+            oc patch queuemanager/exampleqm -n rome --type=merge --patch '{"spec":{"queueManager":{"availability":{"nativeHAGroups":{"local":{"role":"Live"}}}}}}'
+            ```
+         6. Wait for the changes to take effect. You can use these commands to check progress:
+            ```
+            oc get pods -n london | grep exampleqm
+            oc get pods -n rome | grep exampleqm
+            ```
+         5. Once the roles have been changed, rename the MQClient ini file:
+            ```
+            mv mqclient-rome.ini mqclient.ini
+            ```
+         6. Get the test messages from the DR instance:
+            ```
+            amqsgetc EXAMPLE.QUEUE EXAMPLEQM
+            ```
+         7. Revert the MQClient ini file name:
+            ```
+            mv mqclient.ini mqclient-rome.ini
+            ```
+         8. Go back to the base folder:
+            ```
+            cd ..
+            ```
 </details>
 &nbsp; 
 
