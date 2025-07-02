@@ -68,11 +68,11 @@ Note the scripts used in this guide have been developed and tested on mac os.
 A) Set environment variables:
 </summary>
 
-1. Set the CP4I version you want to install. The options available are either the latest LTS or CD releases, so use the following commands:
+1. Set the CP4I version you want to install. The options available are either the latest LTS or CD (v16.1.2) releases, so use the following commands:
     ```
     export CP4I_VER=16.1.0
     or
-    export CP4I_VER=16.1.1
+    export CP4I_VER=CD
     ```
 2. Set the OCP type based on the storage classes in your cluster:
    1. Run command to identify the type you have to set up:
