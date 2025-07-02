@@ -1196,7 +1196,7 @@ N) Deploy Enterprise Messaging - MQ:
             ```
             cd artifacts
             ```
-         2. Rename the MQClient ini file:
+         2. Rename the MQClient ini file to point to the Live instance:
             ```
             mv mqclient-london.ini mqclient.ini
             ```
@@ -1223,19 +1223,36 @@ N) Deploy Enterprise Messaging - MQ:
             oc get pods -n london | grep exampleqm
             oc get pods -n rome | grep exampleqm
             ```
-         5. Once the roles have been changed, rename the MQClient ini file:
+         6. Confirm the instances have changed roles using the following commands:
+            ```
+            oc exec exampleqm-ibm-mq-1 -n london -- dspmq -o nativeha -g
+            oc exec exampleqm-ibm-mq-1 -n rome -- dspmq -o nativeha -g
+            ```
+            You should get a response like this for the first command:
+            ```
+            QMNAME(EXAMPLEQM)                                         ROLE(Leader) INSTANCE(exampleqm-ibm-mq-1) INSYNC(yes) QUORUM(3/3) GRPLSN(<0:0:21:60499>) GRPNAME(London_group) GRPROLE(Recovery)
+            GRPNAME(London_group) GRPROLE(Recovery) GRPADDR(exampleqm-ibm-mq-nhacrr-london.apps.6864369ee1edcfc579f47c4e.ap1.techzone.ibm.com) GRPVER(9.4.3.0) GRSTATUS(Normal) RCOVLSN(<0:0:21:60499>) RCOVTIME(2025-07-02T01:31:24.825687Z) BACKLOG(0) INSYNC(yes) SYNCTIME(2025-07-02T10:46:33.280190Z) ALTDATE(2025-07-02) ALTTIME(01.31.32)
+            GRPNAME(Rome_group) GRPROLE(Live) GRPADDR(Unknown) GRPVER(9.4.3.0) CONNGRP(yes) GRSTATUS(Normal) RCOVLSN(<0:0:21:60499>) RCOVTIME(2025-07-02T01:31:24.825687Z) INITLSN(<0:0:11:27358>) INITTIME(2025-07-02T00:29:14.016317Z) LIVETIME(2025-07-02T00:31:20.780298Z) ALTDATE(2025-07-02) ALTTIME(10.46.33)
+            ```
+            And like this for the second one:
+            ```
+            QMNAME(EXAMPLEQM)                                         ROLE(Active) INSTANCE(exampleqm-ibm-mq-1) INSYNC(yes) QUORUM(3/3) GRPLSN(<0:0:21:60499>) GRPNAME(Rome_group) GRPROLE(Live)
+            GRPNAME(Rome_group) GRPROLE(Live) GRPADDR(Unknown) GRPVER(9.4.3.0) GRSTATUS(Normal) RCOVLSN(<0:0:21:60499>) RCOVTIME(2025-07-02T01:31:24.825687Z) INITLSN(<0:0:11:27358>) INITTIME(2025-07-02T00:29:14.016317Z) LIVETIME(2025-07-02T00:31:20.780298Z) ALTDATE(2025-07-02) ALTTIME(01.31.31)
+            GRPNAME(London_group) GRPROLE(Recovery) GRPADDR(exampleqm-ibm-mq-nhacrr-london.apps.6864369ee1edcfc579f47c4e.ap1.techzone.ibm.com) GRPVER(9.4.3.0) CONNGRP(yes) GRSTATUS(Normal) RCOVLSN(<0:0:21:60499>) RCOVTIME(2025-07-02T01:31:24.825687Z) BACKLOG(0) INSYNC(yes) SYNCTIME(2025-07-02T10:47:59.291286Z) ALTDATE(2025-07-02) ALTTIME(10.47.53)
+            ```
+         7. Once the roles have been changed, rename the MQClient ini file to point to the Recovery instance:
             ```
             mv mqclient-rome.ini mqclient.ini
             ```
-         6. Get the test messages from the DR instance:
+         8. Get the test messages from the DR instance:
             ```
             amqsgetc EXAMPLE.QUEUE EXAMPLEQM
             ```
-         7. Revert the MQClient ini file name:
+         9. Revert the MQClient ini file name:
             ```
             mv mqclient.ini mqclient-rome.ini
             ```
-         8. Go back to the base folder:
+         10. Go back to the base folder:
             ```
             cd ..
             ```
