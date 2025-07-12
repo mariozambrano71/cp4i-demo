@@ -4,7 +4,7 @@ if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the c
 echo "CP4I_VER has been set to " $CP4I_VER
 read -p "Press <Enter> to execute script..."
 case "$CP4I_VER" in
-   "2023.4" | "16.1.0" | "16.1.1")      
+   "2023.4" | "16.1.0" | "16.1.1" | "CD")      
       URL=$(oc get routes -n ibm-licensing | grep ibm-licensing-service-instance | awk '{print $2}')
       TKN=$(oc get secret ibm-licensing-token -o jsonpath={.data.token} -n ibm-licensing | base64 -d)
       echo "License Service Version URL: https://"$URL"/version"
