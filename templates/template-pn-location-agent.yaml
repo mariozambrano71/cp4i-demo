@@ -1,0 +1,6 @@
+apiVersion: integration.ibm.com/v1beta1
+kind: LocationAgent
+metadata:
+  name: jgr-remote-cp4i-location-agent
+spec:
+  credentialsSecretName: jgr-remote-cp4i-location-configuration

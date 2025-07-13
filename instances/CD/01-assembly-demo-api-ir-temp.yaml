@@ -23,8 +23,6 @@ spec:
             license: L-KPRV-AUG9NC
             use: CloudPakForIntegrationNonProduction
           version: '13.0'
-          routes:
-            disabled: false
           barURL:
             - >-
               https://github.com/gomezrjo/cp4idemo/raw/main/barfiles/jgr-cp4i-esapi-scram.bar
@@ -33,6 +31,8 @@ spec:
             - ace-es-demo-scram-policy
             - ace-es-demo-scram-secid
             - es-cert.p12
+          routes:
+            disabled: false
   storage:
     readWriteOnce:
       class: ocs-external-storagecluster-ceph-rbd
