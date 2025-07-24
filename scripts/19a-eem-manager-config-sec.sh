@@ -11,8 +11,14 @@ echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
 if [ -z "$EA_OIDC" ]
 then
-    EEM_ADMIN_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
-    EEM_USER_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
+    if [ "$MSYSTEM" != "MINGW64" ]; then
+        EEM_ADMIN_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
+        EEM_USER_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
+    else
+        # Windows git bash doesn't have uuidgen in some cases
+        EEM_ADMIN_PWD=$(powershell -Command '[guid]::NewGuid().ToString()' | tr '[:upper:]' '[:lower:]' | tr -d '-')
+        EEM_USER_PWD=$(powershell -Command '[guid]::NewGuid().ToString()' | tr '[:upper:]' '[:lower:]' | tr -d '-')
+    fi;
     #echo "EEM_ADMIN_PWD is set to" $EEM_ADMIN_PWD
     #echo "EEM_USER_PWD is set to" $EEM_USER_PWD
 fi

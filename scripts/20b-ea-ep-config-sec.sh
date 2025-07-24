@@ -9,7 +9,15 @@ if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the c
 echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
 #echo "OCP_TYPE is set to" $OCP_TYPE
-if [ -z "$EA_OIDC" ]; then EP_ADMIN_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-'); fi;
+if [ -z "$EA_OIDC" ]
+then
+    if [ "$MSYSTEM" != "MINGW64" ]; then
+        EP_ADMIN_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
+    else
+        # Windows git bash doesn't have uuidgen in some cases
+        EP_ADMIN_PWD=$(powershell -Command '[guid]::NewGuid().ToString()' | tr '[:upper:]' '[:lower:]' | tr -d '-')
+    fi;
+fi
 read -p "Press <Enter> to execute script..."
 echo "Configuring Event Processing security..."
 ###################
