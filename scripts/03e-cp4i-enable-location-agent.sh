@@ -15,8 +15,7 @@ then
     then
         if [ -f "artifacts/agent-config.json" ]; then
             echo "Create secret with Agent Config info..."
-            SECRET_DATA_BASE64=$(base64 -i artifacts/agent-config.json | tr -d '\n')
-            oc create secret generic $LOC_NAME-location-configuration -n $PN_NAMESPACE --from-literal=agent-config.json=$SECRET_DATA_BASE64
+            oc create secret generic $LOC_NAME-location-configuration -n $PN_NAMESPACE --from-file=agent-config.json=artifacts/agent-config.json
             echo "Preparing Location Agent manifest..."
             ( echo "cat <<EOF" ; cat templates/template-pn-location-agent.yaml ;) | \
                 LOC_NAME=${LOC_NAME} \
