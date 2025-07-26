@@ -13,17 +13,24 @@ if [ ! -z "$PN_STATUS" ]
 then
     if [ "$PN_STATUS" == "Ready" ]
     then
-        echo "Preparing Location Agent manifest..."
-        ( echo "cat <<EOF" ; cat templates/template-pn-location-agent.yaml ;) | \
-            LOC_NAME=${LOC_NAME} \
-            sh > pn-location-agent.yaml
-        echo "Deploying Location Agent instance..."
-        oc apply -f pn-location-agent.yaml -n ${PN_NAMESPACE}
-        while ! oc wait --for=condition=Ready \
-            LocationAgent/$LOC_NAME-location-agent -n \
-            ${PN_NAMESPACE} 2>/dev/null; do sleep 30; done
-        echo "Cleaning up temp files..."
-        rm -f pn-location-agent.yaml
+        if [ -f "artifacts/agent-config.json" ]; then
+            echo "Create secret with Agent Config info..."
+            SECRET_DATA_BASE64=$(base64 -i artifacts/agent-config.json | tr -d '\n')
+            oc create secret generic $LOC_NAME-location-configuration -n $PN_NAMESPACE --from-literal=agent-config.json=$SECRET_DATA_BASE64
+            echo "Preparing Location Agent manifest..."
+            ( echo "cat <<EOF" ; cat templates/template-pn-location-agent.yaml ;) | \
+                LOC_NAME=${LOC_NAME} \
+                sh > pn-location-agent.yaml
+            echo "Deploying Location Agent instance..."
+            oc apply -f pn-location-agent.yaml -n ${PN_NAMESPACE}
+            while ! oc wait --for=condition=Ready \
+                LocationAgent/$LOC_NAME-location-agent -n \
+                ${PN_NAMESPACE} 2>/dev/null; do sleep 30; done
+            echo "Cleaning up temp files..."
+            rm -f pn-location-agent.yaml
+        else
+            echo "File agent-config.json does NOT exist"
+        fi
     else
         echo "PN is NOT ready. Current status is $PN_STATUS"
     fi

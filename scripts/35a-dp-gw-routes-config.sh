@@ -7,13 +7,14 @@ echo "Creating DP Gateway Routes..."
 ###################
 # INPUT VARIABLES #
 ###################
-APIC_INST_NAME='apim-demo'
-APIC_NAMESPACE='tools'
+#APIC_INST_NAME='apim-demo'
+#APIC_NAMESPACE='tools'
 DP_NAMESPACE='cp4i-dp'
 ###########################################
 # CREATE ROUTES FOR STANDALONE DP GATEWAY #
 ###########################################
-STACK_HOST=$(oc get route "${APIC_INST_NAME}-gw-gateway" -n ${APIC_NAMESPACE} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
+#STACK_HOST=$(oc get route "${APIC_INST_NAME}-gw-gateway" -n ${APIC_NAMESPACE} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
+STACK_HOST="apps."$(oc get dnses.config.openshift.io cluster -o jsonpath='{.spec.baseDomain}')
 echo "Preparing Route File for DP WebUI..."
 ( echo "cat <<EOF" ; cat templates/template-dp-gw-webui-route.yaml ;) | \
     STACK_HOST=${STACK_HOST} \

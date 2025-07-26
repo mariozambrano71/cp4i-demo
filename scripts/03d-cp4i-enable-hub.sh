@@ -19,10 +19,14 @@ then
             PlatformNavigator/cp4i-navigator -n \
             ${PN_NAMESPACE} 2>/dev/null; do sleep 30; done
         echo "Defining Remote Location Name..."
-        oc patch PlatformNavigator/cp4i-navigator -n tools --type=merge --patch '{"spec":{"instanceLocations":{"locationList":[{"name":"$LOC_NAME"}]}}}'
+        oc patch PlatformNavigator/cp4i-navigator -n tools --type=merge --patch '{"spec":{"instanceLocations":{"locationList":[{"name":"'$LOC_NAME'"}]}}}'
         while ! oc wait --for=condition=Ready \
             PlatformNavigator/cp4i-navigator -n \
             ${PN_NAMESPACE} 2>/dev/null; do sleep 30; done
+        echo "Waiting for $LOC_NAME Cert to be ready..."
+        while ! oc wait --for=jsonpath='{.status.conditions[0].type}'=Ready \
+            certificate/$LOC_NAME-location -n \
+            $PN_NAMESPACE 2>/dev/null; do sleep 30; done
         echo "Extracting Configuration File for Location..."
         oc extract secret/$LOC_NAME-location-configuration -n tools --keys=agent-config.json --to=artifacts/
     else
