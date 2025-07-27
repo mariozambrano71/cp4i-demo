@@ -1339,7 +1339,7 @@ O) Deploy App Connect:
       ```
       You can check the status using the following command:
       ```
-      oc get integrationruntimes -n tools
+      oc get integrationruntimes -n tools -o=custom-columns='NAME:.metadata.name,STATUS:.status.phase' --sort-by=.metadata.name
       ```
 8. Configure Sales Force Connector (optional):
       1. Set Environment Variables:  
@@ -1447,12 +1447,11 @@ O) Deploy App Connect:
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
-      oc get integrationruntimes -n tools
+      oc get integrationruntime jgr-ace-bake-cp4i -n tools -o jsonpath='{.status.phase}';echo
       ```
       You should get a response like this:
       ```
-      NAME                        RESOLVEDVERSION   STATUS   REPLICAS   AVAILABLEREPLICAS   URL                                                                                                AGE     CUSTOMIMAGES
-      jgr-ace-bake-cp4i           12.0.9.0-r3       Ready    2          2                   http://jgr-ace-bake-cp4i-http-tools.apps.6597480c8e1478001153ba0d.cloud.techzone.ibm.com           4d      true
+      Ready
       ``` 
 19. Configure HPA for the integration runtime previously deployed (optional):
       ```
