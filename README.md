@@ -1537,9 +1537,13 @@ P) Configure APIC for demo:
       ```
       Ready
       ```
-   3. Create Engagement objects in APIC:
+   3. Create ACE Engagement objects in APIC:
       ```
       scripts/14e-apic-create-engagement-resources-ace.sh
+      ```
+   4. Create Kafka Engamenet objects in APIC (optional):
+      ```
+      scripts/14e-apic-create-engagement-resources-kafka.sh
       ```
 7. Get Portal access info:
    ```
