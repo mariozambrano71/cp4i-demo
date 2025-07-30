@@ -1539,7 +1539,7 @@ P) Configure APIC for demo:
       ```
    3. Create Engagement objects in APIC:
       ```
-      scripts/14e-apic-create-engagement-resources.sh
+      scripts/14e-apic-create-engagement-resources-ace.sh
       ```
 7. Get Portal access info:
    ```

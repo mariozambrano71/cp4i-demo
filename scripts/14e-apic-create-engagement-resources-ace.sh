@@ -19,7 +19,11 @@ APIC_ORG='cp4i-demo-org'
 APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}" --ignore-not-found)
 APIC_ANALYTICS_SERVICE='analytics-service'
 DESTINATION_NAME="JGR ACE Destination"
-RULE_NAME="JGR Demo Rule"
+DEST_DESCRIPTION="Send email using ACE integration"
+RULE_NAME="JGR ACE Rule"
+TRIGGER_NAME="ACE trigger"
+ACTION_NAME="ACE Action"
+ACTION_MSG='{"email":"user@cp4.demo.net","severity":1,"subject":"APIs failing with 40x.","body":"Attention needed."}'
 ACE_INST_NAME='jgr-apic-engagement'
 ACE_NAMESPACE='tools'
 API_PATH='/jgr-apic-engagement/message'
@@ -51,6 +55,9 @@ then
                 echo "Preparing Destination File..."
                 ( echo "cat <<EOF" ; cat templates/template-apic-engagement-destination.yaml ;) | \
                     DESTINATION_URL=${DESTINATION_URL} \
+                    DESTINATION_NAME=${DESTINATION_NAME} \
+                    DEST_DESCRIPTION=${DEST_DESCRIPTION} \
+                    DEST_WHP_VALUE="" \
                     sh > apic-engagement-destination.yaml
                 echo "Creating Destination..." 
                 apic -m engagement destinations:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE apic-engagement-destination.yaml
@@ -80,6 +87,10 @@ then
                 echo "Preparing Rule File..."
                 ( echo "cat <<EOF" ; cat templates/template-apic-engagement-rule.yaml ;) | \
                     DESTINATION_ID=${DESTINATION_ID} \
+                    RULE_NAME=${RULE_NAME} \
+                    TRIGGER_NAME=${TRIGGER_NAME} \
+                    ACTION_NAME=${ACTION_NAME} \
+                    ACTION_MSG=${ACTION_MSG} \
                     sh > apic-engagement-rule.yaml
                 echo "Creating Rule..."
                 apic -m engagement rules:orgCreate --server $APIC_MGMT_SERVER --org $APIC_ORG --analytics-service $APIC_ANALYTICS_SERVICE apic-engagement-rule.yaml
