@@ -764,14 +764,14 @@ L) Deploy Event Streams:
    ```
    Confirm the instances has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get kafkaconnector -n tools
+   oc get kafkaconnector -n tools -o=custom-columns='NAME:.metadata.name,READY:.status.conditions[0].status' --sort-by=.metadata.name
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
-   NAME                 CLUSTER               CONNECTOR CLASS                                                         MAX TASKS   READY
-   kafka-datagen        jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
-   kafka-datagen-avro   jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
-   kafka-datagen-reg    jgr-connect-cluster   com.ibm.eventautomation.demos.loosehangerjeans.DatagenSourceConnector   1           True
+   NAME                 READY
+   kafka-datagen        True
+   kafka-datagen-avro   True
+   kafka-datagen-reg    True
    ```
 9. Enable Kafka Connector Weather for WatsonX (optional):
       1. Set environment variable:
@@ -992,6 +992,17 @@ N) Deploy Enterprise Messaging - MQ:
       ```
       oc apply -f resources/02e-es-mq-source-ea.yaml
       ```
+   4. Confirm the connectors are ready running the following command:
+      ```
+      oc get kafkaconnector -n tools -o=custom-columns='NAME:.metadata.name,READY:.status.conditions[0].status' --sort-by=.metadata.name | grep -E '^NAME|mq'
+      ```
+      You should get a response like this:
+      ```
+      NAME                 READY
+      mq-ea-connector      True
+      mq-sink              True
+      mq-source            True
+      ```
 9. Deploy Queue Manager with NativeHA configuration (optional):
    1. Create resources required by queue manager:
       ```
@@ -1028,7 +1039,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
       3. Show the pods used by queue manager:
          ```
-         oc get pods -n cp4i-mq | grep qmgr-native-ha
+         oc get pods -n cp4i-mq | grep -E '^NAME|qmgr-native-ha'
          ```
       4. Put test messages:
          ```
@@ -1040,7 +1051,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
       6. Wait for the election of the new leader. You can use this command to check progress:
          ```
-         oc get pods -n cp4i-mq | grep qmgr-native-ha
+         oc get pods -n cp4i-mq | grep -E '^NAME|qmgr-native-ha'
          ```
       5. Once the new leader is ready get test messages:
          ```
@@ -1068,8 +1079,15 @@ N) Deploy Enterprise Messaging - MQ:
       ```
       oc get queuemanager --all-namespaces
       ```
-      Output will vary depending on which instances you decide to deploy.
-   
+      Output will vary depending on which instances you decide to deploy, but in general it will have the following format and all the queue managers should be in `Running` phase after some time.
+      ```
+      NAMESPACE   NAME             PHASE
+      cp4i-mq     qmgr-native-ha   Running
+      cp4i-mq     qmgr-single      Pending
+      tools       mq-demo          Pending
+      tools       qmgr-demo        Running
+      tools       qmgr-ext-np      Pending
+      ```
 11. Deploy Uniform Cluster configuration with Native HA using manual approach (optional):
       1. Create configurations:
          ```
@@ -1132,11 +1150,12 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          Confirm the instances has been deployed successfully before moving to the next step running the following command:
          ```
-         oc get pods -n cp4i | grep nginx
+         oc get pods -n cp4i | grep -E '^NAME|nginx'
          ```
          You should get a response like this:
          ```
-         nginx-deployment-575c9b7b64-c457v   1/1     Running   0               5h11m
+         NAME                               READY   STATUS    RESTARTS   AGE
+         nginx-deployment-9d965b788-x5xb8   1/1     Running   0          8s
          ```
       3. Create service for NGINX to be used by App:
          ```
@@ -1341,6 +1360,12 @@ O) Deploy App Connect:
       ```
       oc get integrationruntimes -n tools -o=custom-columns='NAME:.metadata.name,STATUS:.status.phase' --sort-by=.metadata.name
       ```
+      You will get a response like the following, at the end you need to confirm the status is `Ready` for all the Integration Runtimes.
+      ```
+      NAME             STATUS
+      jgr-mqapi-dflt   Updating
+      jgr-mqapi-prem   Ready
+      ```  
 8. Configure Sales Force Connector (optional):
       1. Set Environment Variables:  
          ```
@@ -1459,10 +1484,11 @@ O) Deploy App Connect:
       ```
       Confirm HPA has been applied successfully running the following command:
       ```
-      oc get hpa -n tools | grep ace-is-hpa-demo
+      oc get hpa -n tools | grep -E '^NAME|ace-is-hpa-demo'
       ```
       You should get a response like this:
       ```
+      NAME               REFERENCE                       TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
       ace-is-hpa-demo    IntegrationRuntime/jgr-ace-bake-cp4i   0%/10%    2         5         2          3d23h
       ```
 20. Create configuration for Server Config related to MLLP & MQ Request/Reply (optional):

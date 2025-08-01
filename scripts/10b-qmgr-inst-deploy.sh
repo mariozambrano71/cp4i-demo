@@ -16,13 +16,13 @@ read -p "Press <Enter> to execute script..."
 MQ_NAMESPACE='tools'
 case "$CP4I_VER" in
     "16.1.0")
-        MQ_VERSION='9.4.0.11-r2'
+        MQ_VERSION='9.4.0.12-r1'
         ;;
     "16.1.1")
         MQ_VERSION='9.4.2.1-r2'
         ;;
     "CD")
-        MQ_VERSION='9.4.3.0-r1'
+        MQ_VERSION='9.4.3.0-r2'
         ;;
 esac
 echo "Setting Storage Class..."
