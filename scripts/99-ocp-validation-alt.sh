@@ -86,6 +86,15 @@ RESET='\033[0m'
 #echo -e "${RED_BOLD_UNDER}TEXT TEXT TEXT${RESET}";echo
 #echo -e "${RED_BACK_BOLD_UNDER}TEXT TEXT TEXT${RESET}";echo
 ###
+echo -e "${MAGENTA_BOLD}Checking minimum compute and operators requirements...${RESET}"
+num_worker_nodes_jq=$(oc get nodes -o json | jq '.items | map(select(.metadata.labels."node-role.kubernetes.io/worker")) | map(select(.spec.taints == null)) | length')
+if [[ "$num_worker_nodes_jq" -ge 3 ]]
+then
+    echo -e "${YELLOW_BOLD}Num Nodes ${GREEN_BOLD}Pass${RESET}"
+else
+    echo -e "${YELLOW_BOLD}Num Nodes ${RED}Fail${RESET}"
+fi
+#
 #total_cpu_jq=$(oc get nodes -o json | jq '.items | map(select(.metadata.labels."node-role.kubernetes.io/worker") | .status.capacity.cpu) | map(tonumber) | add')
 total_cpu_jq=$(oc get nodes -o json | jq '.items | map(select(.metadata.labels."node-role.kubernetes.io/worker")) | map(select(.spec.taints == null) | .status.capacity.cpu) | map(tonumber) | add')
 if [[ "$total_cpu_jq" -ge 80 ]]
@@ -99,7 +108,7 @@ then
     #echo -e "${CYAN_BOLD}vCPU ${GREEN_BOLD}Pass${RESET}"
     #echo -e "${WHITE_BOLD}vCPU ${GREEN_BOLD}Pass${RESET}"
 else
-    echo -e "${CYAN}vCPU ${RED}Fail${RESET}"
+    echo -e "${YELLOW_BOLD}vCPU ${RED}Fail${RESET}"
 fi
 #
 #total_mem_jq=$(oc get nodes -o json | jq '.items | map(select(.metadata.labels."node-role.kubernetes.io/worker") | .status.capacity.memory) | map(sub("Ki";"") | tonumber) | add')
@@ -109,6 +118,13 @@ then
     echo -e "${YELLOW_BOLD}Memory ${GREEN_BOLD}Pass${RESET}"
 else
     echo -e "${YELLOW_BOLD}Memory ${RED_BOLD}Fail${RESET}"
+fi
+#
+if [ ! -z $(oc get sc --no-headers | wc -l | awk '{if ($1+0 > 0) print "True"}') ]
+then
+    echo -e "${YELLOW_BOLD}Storage Classes ${GREEN_BOLD}Pass${RESET}"
+else
+    echo -e "${YELLOW_BOLD}Storage Classes ${RED_BOLD}Fail${RESET}"
 fi
 #
 if [ ! -z $(oc get csv | awk '$1 ~ "openshift-pipelines-operator-rh" {print "True"}') ]
@@ -123,11 +139,4 @@ then
     echo -e "${YELLOW_BOLD}IBM TZ Deployer Operator ${GREEN_BOLD}Pass${RESET}"
 else
     echo -e "${YELLOW_BOLD}IBM TZ Deployer Operator ${RED_BOLD}Fail${RESET}"
-fi
-#
-if [ ! -z $(oc get sc --no-headers | wc -l | awk '{if ($1+0 > 0) print "True"}') ]
-then
-    echo -e "${YELLOW_BOLD}Storage Classes ${GREEN_BOLD}Pass${RESET}"
-else
-    echo -e "${YELLOW_BOLD}Storage Classes ${RED_BOLD}Fail${RESET}"
 fi
