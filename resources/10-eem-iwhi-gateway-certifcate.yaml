@@ -1,0 +1,24 @@
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: eem-gateway-cert-request
+spec:
+  secretName: iwhi-eem-jgr-egw-001-certs
+  privateKey:
+    algorithm: RSA
+  duration: 2160h # 90d
+  renewBefore: 360h # 15d
+  isCA: false
+  usages:
+    - server auth
+  subject:
+    organizations:
+      - cert-manager
+  commonName: iwhi-eem-jgr-egw
+  dnsNames:
+    - iwhi-eem-jgr-egw-rt-1-eem.apps.itz-3fh18t.infra01-lb.fra02.techzone.ibm.com
+    - iwhi-eem-jgr-egw-rt-2-eem.itz-3fh18t.infra01-lb.fra02.techzone.ibm.com
+    - iwhi-eem-jgr-egw-rt-3-eem.itz-3fh18t.infra01-lb.fra02.techzone.ibm.com
+  issuerRef:
+    name: eem-ca-issuer
+    kind: ClusterIssuer
