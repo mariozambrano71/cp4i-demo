@@ -11,7 +11,7 @@ CONFIG_DESCRIPTION="ODBC config to connect to PGSQL DB"
 # PREPARE CONFIG CONTENT #
 ##########################
 case "$CP4I_VER" in
-    "16.1.0")
+    "16.1.0" | "SC2")
         ACE_VER='ace-12'
         ;;
     "16.1.1")

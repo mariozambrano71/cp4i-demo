@@ -5,7 +5,7 @@ if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the c
 echo "CP4I_VER has been set to " $CP4I_VER
 #APIC_PTL_URI=$(oc get portalcluster apim-demo-ptl -n tools -o jsonpath='{range .status.endpoints[?(@.name=="portalWeb")]}{.uri}{end}')
 APIC_PTL_URI=$(oc get portalcluster apim-demo-ptl -n tools -o jsonpath='{.status.endpoints[?(@.name=="portalWeb")].uri}')
-if [ "$CP4I_VER" = "16.1.0" ]
+if [ "$CP4I_VER" = "16.1.0" ] && [ "$CP4I_VER" != "SC2" ]
 then 
     #APIC_CONSUMER_CATALOG_URI=$(oc get managementcluster apim-demo-mgmt -n tools -o jsonpath='{range .status.endpoints[?(@.name=="consumerCatalog")]}{.uri}{end}')
     APIC_CONSUMER_CATALOG_URI=$(oc get managementcluster apim-demo-mgmt -n tools -o jsonpath='{.status.endpoints[?(@.name=="consumerCatalog")].uri}')

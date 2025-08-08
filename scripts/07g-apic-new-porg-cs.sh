@@ -21,7 +21,7 @@ APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
 case "$CP4I_VER" in
-   "2023.4" | "16.1.0" | "16.1.1" | "CD" )
+   "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )
       APIC_CMC_USER='integration-admin'
       APIC_USER_REGISTRY='integration-keycloak'
       ;;
