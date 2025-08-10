@@ -449,7 +449,7 @@ I) Deploy Asset Repo (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get assetrepository asset-repo-ai -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get assetrepository asset-repo-ai -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```

@@ -1,14 +1,26 @@
-#!/bin/sh
+#!/bin/bash
 # This script requires the oc command being installed in your environment
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
-echo "OCP_TYPE is set to" $OCP_TYPE
+# BOLD COLORS
+BLACK_BOLD='\033[1;30m'
+RED_BOLD='\033[1;31m'
+GREEN_BOLD='\033[1;32m'
+YELLOW_BOLD='\033[1;33m'
+BLUE_BOLD='\033[1;34m'
+MAGENTA_BOLD='\033[1;35m'
+CYAN_BOLD='\033[1;36m'
+WHITE_BOLD='\033[1;37m'
+RESET='\033[0m'
+if [ ! command -v oc &> /dev/null ]; then echo -e "${RED_BOLD}oc could not be found${RESET}"; exit 1; fi;
+if [ -z "$CP4I_VER" ]; then echo -e "${RED_BOLD}CP4I_VER not set, it must be provided on the command line${RESET}"; exit 1; fi;
+if [ -z "$OCP_TYPE" ]; then echo -e "${RED_BOLD}OCP_TYPE not set, it must be provided on the command line${RESET}"; exit 1; fi;
+echo -e "${YELLOW_BOLD}CP4I_VER is set to $CP4I_VER${RESET}"
+if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo -e "${RED_BOLD}The CP4I version is not valid${RESET}"; exit 1; fi;
+echo -e "${YELLOW_BOLD}OCP_TYPE is set to $OCP_TYPE${RESET}"
+echo -n -e "${MAGENTA_BOLD}"
 read -p "Press <Enter> to execute script..."
+echo -n -e "${RESET}" 
 ASSET_REPO_NAMESPACE='tools'
-echo "Setting Storage Class..."
+echo -e "${BLUE_BOLD}Setting Storage Class...${RESET}"
 case "$OCP_TYPE" in
     "ODF")
         OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
@@ -20,15 +32,15 @@ case "$OCP_TYPE" in
         OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
         ;;    
    *)
-      echo "Incorrect Storage Class Type. Check Environment Variable OCP_TYPE."
+      echo -e "${RED_BOLD}Incorrect Storage Class Type. Check Environment Variable OCP_TYPE.${RESET}"
       exit 1
       ;;
 esac
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/02-asset-repo-ai-instance.yaml ;) | \
 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 sh > 02-asset-repo-ai-instance.yaml
-echo "Deploying Asset Repo instance..."
+echo -e "${BLUE_BOLD}Deploying Asset Repo instance...${RESET}"
 oc apply -f 02-asset-repo-ai-instance.yaml -n ${ASSET_REPO_NAMESPACE}
-echo "Cleaning up temp files..."
+echo -e "${BLUE_BOLD}Cleaning up temp files..${RESET}."
 rm -f 02-asset-repo-ai-instance.yaml
-echo "Done! Check progress..."
+echo -e "${GREEN_BOLD}Done! Check progress...${RESET}"
