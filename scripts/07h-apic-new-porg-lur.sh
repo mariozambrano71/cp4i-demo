@@ -12,10 +12,10 @@ APIC_NAMESPACE='tools'
 ######################
 # SET APIC VARIABLES #
 ######################
-#PORG_NAME='user-demo-org'
-#PORG_TITLE='USER Demo Provider Org'
-PORG_NAME='tz-provider-org'
-PORG_TITLE='TechZone Provider Organization'
+PORG_NAME='user-demo-org'
+PORG_TITLE='USER Demo Provider Org'
+#PORG_NAME='tz-provider-org'
+#PORG_TITLE='TechZone Provider Organization'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
@@ -39,7 +39,13 @@ echo "Preparing User File for user " $USER_NAME
     USER_PWD=${USER_PWD} \
     sh > apic-user.yaml
 echo "Creating User in LUR..."
-USER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY apic-user.yaml | awk '{print $4}')
+if [ "$CP4I_VER" = "CD" ]
+then 
+    USER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY apic-user.yaml | awk '{print $3}')
+else
+    USER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY apic-user.yaml | awk '{print $4}')
+fi
+echo $USER_URL
 ###########################
 # CREATE NEW PROVIDER ORG #
 ###########################
