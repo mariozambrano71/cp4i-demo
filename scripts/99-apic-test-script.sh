@@ -86,11 +86,11 @@ AdminMode()
    #apic tls-server-profiles:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json ea-watsonx-tls-server-profile:1.0.0
    #apic api-keys:list --server $APIC_MGMT_SERVER
    #apic gateway-extensions:implementation --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --gateway-service api-gateway-service --availability-zone $APIC_AVAILABILITY_ZONE
-   echo "Invoking apic command..."
+   #apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG
    #apic version --server $APIC_MGMT_SERVER --debug
    #apic gateway-extensions:update /tmp/combined-gateway-extension.zip --server $APIC_MGMT_SERVER --scope org --org $APIC_ADMIN_ORG --gateway-service api-gateway-service --availability-zone $APIC_AVAILABILITY_ZONE
+   echo "Invoking apic command..."
    apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY
-   apic portal-services:list --server $APIC_MGMT_SERVER --scope org --org $APIC_ORG
    echo "apic command completed."
 }
 

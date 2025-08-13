@@ -34,7 +34,7 @@ case "$CP4I_VER" in
         ES_VERSION='11.7.0'
         ;;
     "16.1.0" | "SC2" | "CD" )
-        ES_VERSION='11.8.1'
+        ES_VERSION='12.0.0'
         ;;
 esac 
 echo "Getting Bootstrap information..."
