@@ -1,0 +1,33 @@
+apiVersion: v1
+kind: Secret
+metadata:
+  name: openldap-secret
+  namespace: openshift-config
+type: Opaque
+data:
+  bindPassword: ${BIND_PASSWORD}
+---
+apiVersion: config.openshift.io/v1
+kind: OAuth
+metadata:
+  name: cluster
+spec:
+  identityProviders:
+  - name: Enterprise LDAP
+    mappingMethod: claim
+    type: LDAP
+    ldap:
+      attributes:
+        id:
+        - dn
+        email:
+        - mail
+        name:
+        - cn
+        preferredUsername:
+        - uid
+      bindDN: "cn=admin,dc=ibm,dc=com"
+      bindPassword:
+        name: openldap-secret
+      insecure: true
+      url: "ldap://openldap.openldap.svc:389/ou=People,dc=ibm,dc=com?uid"

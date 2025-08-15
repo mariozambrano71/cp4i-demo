@@ -1,0 +1,570 @@
+---
+kind: RoleBinding
+apiVersion: rbac.authorization.k8s.io/v1
+metadata:
+  name: 'system:openshift:scc:anyuid'
+  namespace: openldap
+subjects:
+  - kind: ServiceAccount
+    name: default
+    namespace: openldap
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: 'system:openshift:scc:anyuid'
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openldap-pvc
+  namespace: openldap
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 32Mi
+  storageClassName: ${OCP_BLOCK_STORAGE}
+  volumeMode: Filesystem
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: openldap-slapd-pvc
+  namespace: openldap
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 32Mi
+  storageClassName: ${OCP_BLOCK_STORAGE}
+  volumeMode: Filesystem
+---
+# Source: openldap/templates/openldap.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: openldap-seedusers
+  namespace: openldap
+data:
+  seedusers.ldif: |    
+    dn: ou=Groups,dc=ibm,dc=com
+    changetype: add
+    objectclass: organizationalUnit
+    ou: Groups
+    
+    # Add People OU
+    dn: ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: organizationalUnit
+    ou: People
+    
+    # Add users
+    dn: uid=proctor,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: proctor
+    displayname: Proctor PoT
+    sn: proctor
+    cn: proctor
+    mail: proctor@ibm.com
+    userpassword: ${MASTER_PASSWORD}
+    
+    dn: uid=student1,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student1
+    displayname: student1
+    sn: student1
+    cn: student1
+    mail: student1@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+    
+    dn: uid=student2,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student2
+    displayname: student2
+    sn: student2
+    cn: student2
+    mail: student2@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student3,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student3
+    displayname: student3
+    sn: student3
+    cn: student3
+    mail: student3@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+    
+    dn: uid=student4,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student4
+    displayname: student4
+    sn: student4
+    cn: student4
+    mail: student4@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student5,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student5
+    displayname: student5
+    sn: student5
+    cn: student5
+    mail: student5@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student6,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student6
+    displayname: student6
+    sn: student6
+    cn: student6
+    mail: student6@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student7,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student7
+    displayname: student7
+    sn: student7
+    cn: student7
+    mail: student7@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student8,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student8
+    displayname: student8
+    sn: student8
+    cn: student8
+    mail: student8@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student9,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student9
+    displayname: student9
+    sn: student9
+    cn: student9
+    mail: student9@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student10,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student10
+    displayname: student10
+    sn: student10
+    cn: student10
+    mail: student10@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student11,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student11
+    displayname: student11
+    sn: student11
+    cn: student11
+    mail: student11@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student12,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student12
+    displayname: student12
+    sn: student12
+    cn: student12
+    mail: student12@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student13,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student13
+    displayname: student13
+    sn: student13
+    cn: student13
+    mail: student13@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student14,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student14
+    displayname: student14
+    sn: student14
+    cn: student14
+    mail: student14@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student15,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student15
+    displayname: student15
+    sn: student15
+    cn: student15
+    mail: student15@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student16,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student16
+    displayname: student16
+    sn: student16
+    cn: student16
+    mail: student16@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student17,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student17
+    displayname: student17
+    sn: student17
+    cn: student17
+    mail: student17@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student18,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student18
+    displayname: student18
+    sn: student18
+    cn: student18
+    mail: student18@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student19,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student19
+    displayname: student19
+    sn: student19
+    cn: student19
+    mail: student19@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=student20,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: student20
+    displayname: student20
+    sn: student20
+    cn: student20
+    mail: student20@ibm.com
+    userpassword: ${STUDENT_PASSWORD}
+
+    dn: uid=potadmin,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: potadmin
+    displayname: potadmin
+    sn: potadmin
+    cn: potadmin
+    mail: potadmin@ibm.com
+    userpassword: ${ADMIN_PASSWORD}
+
+    dn: uid=potuser,ou=People,dc=ibm,dc=com
+    changetype: add
+    objectclass: inetOrgPerson
+    objectclass: organizationalPerson
+    objectclass: person
+    objectclass: top
+    uid: potuser
+    displayname: potuser
+    sn: potuser
+    cn: potuser
+    mail: potuser@ibm.com
+    userpassword: ${USER_PASSWORD}
+
+
+    dn: cn=potadmins,ou=Groups,dc=ibm,dc=com
+    changetype: add
+    cn: potadmins
+    owner: uid=potadmin,ou=People,dc=ibm,dc=com
+    description: ICP Admins group
+    objectclass: groupOfUniqueNames
+    objectclass: top
+    uniquemember: uid=proctor,ou=People,dc=ibm,dc=com
+    uniquemember: uid=potadmin,ou=People,dc=ibm,dc=com
+    
+    dn: cn=potusers,ou=Groups,dc=ibm,dc=com
+    changetype: add
+    cn: potusers
+    owner: uid=potuser,ou=People,dc=ibm,dc=com
+    description: ICP Users group
+    objectclass: groupOfUniqueNames
+    objectclass: top
+    uniquemember: uid=potuser,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student1,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student2,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student3,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student4,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student5,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student6,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student7,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student8,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student9,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student10,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student11,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student12,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student13,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student14,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student15,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student16,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student17,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student18,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student19,ou=People,dc=ibm,dc=com
+    uniquemember: uid=student20,ou=People,dc=ibm,dc=com
+---
+# Source: openldap/templates/openldap.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: openldap
+  name: openldap
+  namespace: openldap
+spec:
+  ports:
+    - port: 389
+      targetPort: 389
+  selector:
+    app: openldap
+---
+# Source: openldap/templates/phpldapadmin.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: openldap-admin
+  namespace: openldap
+spec:
+  ports:
+  - port: 80
+    targetPort: 80
+  selector:
+    app: openldap-admin
+---
+# Source: openldap/templates/openldap.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openldap
+  namespace: openldap
+  labels:
+    app: openldap
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openldap
+  template:
+    metadata:
+      labels:
+        app: openldap
+    spec:
+      initContainers:
+        - name: init-copy
+          image: busybox
+          command: ['sh','-c','cp /config-map/* /config-storage; ls -lrt /config-storage']
+          volumeMounts:
+          - name: openldap-seedusers
+            mountPath: /config-map
+          - name: config-storage
+            mountPath: /config-storage
+      containers:
+        - name: openldap
+          image: osixia/openldap:latest
+          args: ["--loglevel", "debug"]
+          volumeMounts:
+            - name: config-storage
+              mountPath: /container/service/slapd/assets/config/bootstrap/ldif/custom
+            - name: ldap-certs
+              mountPath: /container/service/slapd/assets/certs
+            - mountPath: /var/lib/ldap
+              name: ldap-store
+            - mountPath: /etc/ldap/slapd.d
+              name: ldap-slapd
+          ports:
+            - containerPort: 389
+            - containerPort: 636
+          env:
+            - name: LDAP_LOG_LEVEL
+              value: "256"
+            - name: LDAP_ORGANISATION
+              value: "demo"
+            - name: LDAP_DOMAIN
+              value: ibm.com
+            - name: LDAP_ADMIN_PASSWORD
+              value: HelloWorld!
+            - name: LDAP_REMOVE_CONFIG_AFTER_SETUP
+              value: "false"
+      volumes:
+        - name: config-storage
+          emptyDir: {}
+        - name: ldap-certs
+          emptyDir: {}
+        - name: openldap-seedusers
+          configMap:
+            name: openldap-seedusers
+        - persistentVolumeClaim:
+            claimName: openldap-pvc
+          name: ldap-store
+        - persistentVolumeClaim:
+            claimName: openldap-slapd-pvc
+          name: ldap-slapd
+---
+# Source: openldap/templates/phpldapadmin.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: openldap-admin
+  namespace: openldap
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: openldap-admin
+  template:
+    metadata:
+      labels:
+        app: openldap-admin
+    spec:
+      containers:
+      - name: openldap-admin
+        image: docker.io/osixia/phpldapadmin:latest
+        ports:
+          - containerPort: 80
+        env:
+        - name: PHPLDAPADMIN_HTTPS
+          value: "false"
+        - name: PHPLDAPADMIN_LDAP_HOSTS
+          value: "openldap"
+---
+# Source: openldap/templates/openldap.yaml
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: openldap
+  namespace: openldap
+  labels:
+    app: openldap
+spec:
+  to:
+    kind: Service
+    name: openldap
+    weight: 100
+  wildcardPolicy: None
+---
+# Source: openldap/templates/phpldapadmin.yaml
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: openldap-admin
+  namespace: openldap
+spec:
+  to:
+    kind: Service
+    name: openldap-admin
+    weight: 100
+  wildcardPolicy: None
+---
+kind: Route
+apiVersion: route.openshift.io/v1
+metadata:
+  name: admin
+  namespace: openldap
+spec:
+  to:
+    kind: Service
+    name: openldap-admin
+    weight: 100
+  port:
+    targetPort: 80
+  tls:
+    termination: edge
+    insecureEdgeTerminationPolicy: Allow
+  wildcardPolicy: None
