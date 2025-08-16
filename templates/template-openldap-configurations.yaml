@@ -479,7 +479,7 @@ spec:
             - name: LDAP_DOMAIN
               value: ibm.com
             - name: LDAP_ADMIN_PASSWORD
-              value: HelloWorld!
+              value: ${MASTER_PASSWORD}
             - name: LDAP_REMOVE_CONFIG_AFTER_SETUP
               value: "false"
       volumes:

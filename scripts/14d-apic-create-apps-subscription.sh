@@ -1,6 +1,9 @@
 #!/bin/sh
 # This script requires the oc command being installed in your environment
 # This script requires the apic command being installed in your environment
+echo "CP4I_VER is set to" $CP4I_VER
+if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
+read -p "Press <Enter> to execute script..."
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 echo "Creating Apps and Subscription..."

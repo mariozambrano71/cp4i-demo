@@ -7,6 +7,9 @@ if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit
 #if [ -z "$APPDEV_PWD" ]; then echo "APPDEV_PWD not set, it must be provided on the command line."; exit 1; fi;
 #echo "APPDEV_PWD is set to" $APPDEV_PWD
 #read -p "Press <Enter> to execute script..."
+echo "CP4I_VER is set to" $CP4I_VER
+if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
+read -p "Press <Enter> to execute script..."
 APPDEV_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
 echo "Creating Consumer Organization..."
 ###################

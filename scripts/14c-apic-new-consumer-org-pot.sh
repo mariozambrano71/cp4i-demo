@@ -2,9 +2,12 @@
 # This script requires the oc command being installed in your environment
 # This script requires the apic command being installed in your environment
 # And before running the script you need to set an environment variable call "APPDEV_PWD" with the user password, i.e. using this command: "export APPDEV_PWD=my-pwd"
-set -o xtrace
+#set -o xtrace
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
+echo "CP4I_VER is set to" $CP4I_VER
+if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
+read -p "Press <Enter> to execute script..."
 #if [ -z "$APPDEV_PWD" ]; then echo "APPDEV_PWD not set, it must be provided on the command line."; exit 1; fi;
 #echo "APPDEV_PWD is set to" $APPDEV_PWD
 #read -p "Press <Enter> to execute script..."
@@ -36,7 +39,7 @@ then
     echo "Setting APIC variables..."
     if [ -z "$USER_NAME" ]
     then
-        APIC_ORG='student2-porg'
+        APIC_ORG='student4-porg'
         APIC_REALM='provider/integration-keycloak'  
     else
         APIC_ORG='tz-provider-org'

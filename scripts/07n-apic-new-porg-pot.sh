@@ -23,9 +23,9 @@ APIC_NAMESPACE='tools'
 ######################
 # SET APIC VARIABLES #
 ######################
-APIC_USER='student2'
-PORG_NAME='student2-porg'
-PORG_TITLE='Student2 PoT Provider Org'
+APIC_USER='student5'
+PORG_NAME='student5-porg'
+PORG_TITLE='Student5 PoT Provider Org'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
