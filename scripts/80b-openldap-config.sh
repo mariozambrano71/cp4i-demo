@@ -12,19 +12,16 @@ CYAN_BOLD='\033[1;36m'
 WHITE_BOLD='\033[1;37m'
 RESET='\033[0m'
 echo -e "${BLUE_BOLD}Granting access to openshift for admins${RESET}"
-oc adm policy add-cluster-role-to-user cluster-admin proctor
+#oc adm policy add-cluster-role-to-user cluster-admin proctor
 
-exit
-
-echo "Granting access to openshift for $max students"
-
-for i in `seq $STUDENT_NUMBER_BEGIN $STUDENT_NUMBER_END`
+echo -e "${BLUE_BOLD}Granting access to openshift for students${RESET}"
+for i in {1..5}
 do
-    echo "$i"
-    echo "Creating namespace/project for student$i"
+    echo -e "${BLUE_BOLD}Creating namespace/project for student$i${RESET}"
     oc new-project student$i > /dev/null 2>&1
 
-echo "Granting full access to student$i's namespace and view access to all other namespaces"
+    echo -e "${BLUE_BOLD}Granting full access to student$i's namespace and view access to all other namespaces${RESET}"
+
 cat << EOF | oc apply -f -
 kind: RoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
@@ -41,7 +38,7 @@ roleRef:
   name: admin
 EOF
 
-echo "Granting view access for student$i to all other namespaces in the cluster"
+    echo -e "${BLUE_BOLD}Granting view access for student$i to all other namespaces in the cluster${RESET}"
 cat << EOF | oc apply -f -
 kind: ClusterRoleBinding
 apiVersion: rbac.authorization.k8s.io/v1
@@ -59,4 +56,4 @@ EOF
 
 done
 
-echo "Finish"
+echo -e "${GREEN_BOLD}Done!${RESET}"
