@@ -51,7 +51,7 @@ fi
 
 echo -e "${BLUE_BOLD}Creating namespace for OpenLdap ...${RESET}"
 if [[ -z "$(oc projects -q | awk '$1=="openldap" {print $1}')" ]]; then
-    oc new-project openldap
+    oc new-project openldap > /dev/null 2>&1
 else
     echo -e "${RED_BOLD}Namespace openldap already exists${RESET}"
 fi 
@@ -80,7 +80,7 @@ echo -e "${BLUE_BOLD}Create secret with OpenLdap Bind Password...${RESET}."
 oc apply -f openldap-secret.yaml
 
 echo -e "${BLUE_BOLD}Enabling OpenLdap in OpenShift...${RESET}."
-#oc apply -f resources/80b-openldap-oauth-enable.yaml
+oc patch oauth cluster --type="json" --patch-file resources/20a-openldap-oauth-patch.json
 
 echo -e "${BLUE_BOLD}Cleaning up temp files..${RESET}."
 rm -f openldap-configurations.yaml
