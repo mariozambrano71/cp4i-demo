@@ -1,18 +1,35 @@
-#!/bin/sh
+#!/bin/bash
 ############################################################
 # Help                                                     #
 ############################################################
 Help()
 {
-   # Display Help
-   echo "Add description of the script functions here."
-   echo
-   echo "Syntax: scriptTemplate [-h|i|n]"
-   echo "options:"
-   echo "h     Print this Help."
-   echo "i     Provide Instance name."
-   echo "n     Provide Namespace value."
-   echo
+	# Display Help
+	echo "Add description of the script functions here."
+	echo
+	echo "Syntax: scriptTemplate [-h|i|n]"
+	echo "options:"
+	echo "h     Print this Help."
+	echo "i     Provide Instance name."
+	echo "n     Provide Namespace value."
+	echo
+}
+
+############################################################
+############################################################
+# Routines                                                 #
+############################################################
+############################################################
+
+function print_message {
+	echo "Starting message output..."
+	cat <<-EOF
+		This is the first line of the message.
+			This line is indented with tabs in the script,
+			but the leading tabs will be removed in the output.
+			The closing EOF must also be indented with tabs.
+EOF
+	echo "Message output complete."
 }
 
 ############################################################
@@ -33,18 +50,18 @@ INSTANCE="apim-demo"
 OPTSTRING=":i:n:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
-   case $option in
-      h) # display Help
-         Help
-         exit;;
-      i) # Update instance name
-         INSTANCE=$OPTARG;;
-      n) # Update namespace value
-         NAMESPACE=$OPTARG;;
-     \?) # Invalid option
-         echo "Error: Invalid option"
-         exit;;
-   esac
+	case $option in
+		h) # display Help
+			Help
+			exit;;
+		i) # Update instance name
+			INSTANCE=$OPTARG;;
+		n) # Update namespace value
+			NAMESPACE=$OPTARG;;
+	  \?) # Invalid option
+			echo "Error: Invalid option"
+			exit;;
+	esac
 done
 
 echo "Namespace:" $NAMESPACE
@@ -70,8 +87,11 @@ topicName=("JGR" "IAHA" "CAGH" "MJGH")
 i=0
 for topic in "${topics[@]}"
 do
-   echo $topic
-   echo $i
-   let "i+=1"
-   echo ${topicName[0]}
+	echo $topic
+	echo $i
+	let "i+=1"
+	echo ${topicName[0]}
 done
+
+echo
+print_message

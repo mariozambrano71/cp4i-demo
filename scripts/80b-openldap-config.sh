@@ -12,7 +12,7 @@ CYAN_BOLD='\033[1;36m'
 WHITE_BOLD='\033[1;37m'
 RESET='\033[0m'
 echo -e "${BLUE_BOLD}Granting access to openshift for admins${RESET}"
-#oc adm policy add-cluster-role-to-user cluster-admin proctor
+oc adm policy add-cluster-role-to-user cluster-admin proctor
 
 echo -e "${BLUE_BOLD}Granting access to openshift for students${RESET}"
 for i in {1..5}
