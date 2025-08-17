@@ -51,119 +51,167 @@ else
           echo -e "${RED_BOLD}There is a problem getting Keycloak Token. Response code ${RESP_CODE}${RESET}"
           echo -e "${RED_BOLD}Check Keycloak is up and running and properly configured.${RESET}"
      else
-          TKN=$(jq -r '.access_token' keycloak-response-data.json)
-          echo $TKN
-          exit
-          echo "Invoking Keycloak Admin API"
-          ###
-          #  CREATE LDAP IDENTITY PROVIDER - READY
-          ###
-          #curl -X POST -s -k \
-          #     --dump-header keycloak-api-header \
-          #     -H 'Accept: application/json' \
-          #     -H 'Content-Type: application/json' \
-          #     -H "Authorization: Bearer $TKN" \
-          #     --data @openldap.json \
-          #     --output keycloak-response-data.json \
-          #     --write-out '%{response_code}\n' \
-          #     $KEYCLOAK_URL/admin/realms/cloudpak/components
+          if [[ -f artifacts/temp_master_pwd.txt ]] && [[ -s artifacts/temp_master_pwd.txt ]]
+          then
+               echo -e "${BLUE_BOLD}Preparing OpenLdap User Federation template...${RESET}"
+               BIND_PASSWORD=$(cat artifacts/temp_master_pwd.txt)
+               #echo $BIND_PASSWORD
+               ( echo "cat <<EOF" ; cat templates/template-keycloak-ldap-user-federation.json ;) | \
+                    BIND_PASSWORD=${BIND_PASSWORD} \
+                    sh > keycloak-ldap-user-federation.json
+               echo -e "${BLUE_BOLD}Creating OpenLdap User Federation directory...${RESET}"
+               TKN=$(jq -r '.access_token' keycloak-response-data.json)
+               #echo $TKN
+               ###
+               #  CREATE LDAP USER FEDERATION - READY
+               ###
+               #RESP_CODE=$(curl -X POST -s -k \
+               #     --dump-header keycloak-api-header \
+               #     -H 'Accept: application/json' \
+               #     -H 'Content-Type: application/json' \
+               #     -H "Authorization: Bearer $TKN" \
+               #     --data @keycloak-ldap-user-federation.json \
+               #     --output keycloak-response-data.json \
+               #     --write-out '%{response_code}\n' \
+               #     $KEYCLOAK_URL/admin/realms/cloudpak/components)
+               RESP_CODE='201'
+               if [[ "${RESP_CODE}" != "201" ]]
+               then
+                    echo -e "${RED_BOLD}There is a problem creating Ldap Uer Federation directory. Response code ${RESP_CODE}${RESET}"
+                    echo -e "${RED_BOLD}Check Keycloak is up and running and properly configured.${RESET}"
+               else
+                    kgroups=("potadmins" "potusers")
+                    for kgroup in "${kgroups[@]}"
+                    do
+                         echo -e "${BLUE_BOLD}Preparing Group $kgroup template...${RESET}"
+                         #echo $BIND_PASSWORD
+                         ( echo "cat <<EOF" ; cat templates/template-keycloak-group.json ;) | \
+                              GROUP_NAME=${kgroup} \
+                              sh > keycloak-group.json
+                         echo -e "${BLUE_BOLD}Creating Group $kgroup...${RESET}"
+                         ###
+                         #  CREATE GROUP - READY
+                         ###
+                         #RESP_CODE=$(curl -X POST -s -k \
+                         #     --dump-header keycloak-api-header \
+                         #     -H 'Accept: application/json' \
+                         #     -H 'Content-Type: application/json' \
+                         #     -H "Authorization: Bearer $TKN" \
+                         #     --data @keycloak-group.json \
+                         #     --output keycloak-response-data.json \
+                         #     --write-out '%{response_code}' \
+                         #     $KEYCLOAK_URL/admin/realms/cloudpak/groups)
+                         RESP_CODE='201'
+                         if [[ "${RESP_CODE}" != "201" ]]
+                         then
+                              echo -e "${RED_BOLD}There is a problem creating Group $kgroup. Response code ${RESP_CODE}${RESET}"
+                              echo -e "${RED_BOLD}Check Keycloak is up and running and properly configured.${RESET}"
+                              exit 1
+                         fi
+                    done
 
-          ###
-          #  GET USERS - READY
-          ###
-          #curl -X GET -s -k \
-          #     --dump-header keycloak-api-header \
-          #     -H 'Accept: application/json' \
-          #     -H "Authorization: Bearer $TKN" \
-          #     --output keycloak-response-data.json \
-          #     --write-out '%{response_code}\n' \
-          #     $KEYCLOAK_URL/admin/realms/cloudpak/users
+                    echo -e "${BLUE_BOLD}Getting Groups information...${RESET}"
+                    ###
+                    #  GET GROUPS - READY
+                    ###
+                    RESP_CODE=$(curl -X GET -s -k \
+                         --dump-header keycloak-api-header \
+                         -H 'Accept: application/json' \
+                         -H "Authorization: Bearer $TKN" \
+                         --output keycloak-groups.json \
+                         --write-out '%{response_code}\n' \
+                         $KEYCLOAK_URL/admin/realms/cloudpak/groups)
+                    if [[ "${RESP_CODE}" != "200" ]]
+                    then
+                         echo -e "${RED_BOLD}There is a problem getting Groups information. Response code ${RESP_CODE}${RESET}"
+                         echo -e "${RED_BOLD}Check Keycloak is up and running and properly configured.${RESET}"
+                         exit 1
+                    fi
 
-          # jq -r '.[] | select(.username == "integration-admin") | .id' keycloak-users.json
+                    # jq -r '.[] | select(.name == "potadmins") | .id' keycloak-groups.json
 
-          ###
-          #  CREATE GROUP - READY
-          ###
-          #GROUP_NAME='potusers'
-          #( echo "cat <<EOF" ; cat templates/template-keycloak-group.json ;) | \
-          #GROUP_NAME=${GROUP_NAME} \
-          #sh > keycloak-group.json
-          #curl -X POST -s -k \
-          #     --dump-header keycloak-api-header \
-          #     -H 'Accept: application/json' \
-          #     -H 'Content-Type: application/json' \
-          #     -H "Authorization: Bearer $TKN" \
-          #     --data @keycloak-group.json \
-          #     --output keycloak-response-data.json \
-          #     --write-out '%{response_code}' \
-          #     $KEYCLOAK_URL/admin/realms/cloudpak/groups
+                    echo -e "${BLUE_BOLD}Getting Users information...${RESET}"
+                    ###
+                    #  GET USERS - READY
+                    ###
+                    RESP_CODE=$(curl -X GET -s -k \
+                         --dump-header keycloak-api-header \
+                         -H 'Accept: application/json' \
+                         -H "Authorization: Bearer $TKN" \
+                         --output keycloak-users.json \
+                         --write-out '%{response_code}\n' \
+                         $KEYCLOAK_URL/admin/realms/cloudpak/users)
+                    if [[ "${RESP_CODE}" != "200" ]]
+                    then
+                         echo -e "${RED_BOLD}There is a problem getting Users information. Response code ${RESP_CODE}${RESET}"
+                         echo -e "${RED_BOLD}Check Keycloak is up and running and properly configured.${RESET}"
+                         exit 1
+                    fi
 
-          ###
-          #  GET GROUPS - READY
-          ###
-          #curl -X GET -s -k \
-          #     --dump-header keycloak-api-header \
-          #     -H 'Accept: application/json' \
-          #     -H "Authorization: Bearer $TKN" \
-          #     --output keycloak-response-data.json \
-          #     --write-out '%{response_code}\n' \
-          #     $KEYCLOAK_URL/admin/realms/cloudpak/groups
+                    # jq -r '.[] | select(.username == "integration-admin") | .id' keycloak-users.json
+                    
+                    echo -n "${GREEN_BOLD}Break!${RESET}"
+                    exit
 
-          # jq -r '.[] | select(.name == "potadmins") | .id' keycloak-groups.json
 
-          ###
-          #  ADD USER TO GROUP - READY
-          ###
-          #GROUP_NAME='potusers'
-          #curl -X PUT -s -k \
-          #     --dump-header keycloak-api-header \
-          #     -H 'Accept: application/json' \
-          #     -H "Authorization: Bearer $TKN" \
-          #     --output keycloak-response-data.json \
-          #     --write-out '%{response_code}' \
-          #     $KEYCLOAK_URL/admin/realms/cloudpak/users/3948e3d9-da5c-4ec9-9fff-f1fb86fc1221/groups/9b16092e-f872-44c3-a475-b2a3864a632a
 
-          ###
-          #  GET ROLES - READY
-          ###
-          #curl -X GET -s -k \
-          #     --dump-header keycloak-api-header \
-          #     -H 'Accept: application/json' \
-          #     -H "Authorization: Bearer $TKN" \
-          #     --output keycloak-response-data.json \
-          #     --write-out '%{response_code}\n' \
-          #     $KEYCLOAK_URL/admin/realms/cloudpak/clients/$CLIENT_UUID/roles
+                    ###
+                    #  ADD USER TO GROUP - READY
+                    ###
+                    #GROUP_NAME='potusers'
+                    #curl -X PUT -s -k \
+                    #     --dump-header keycloak-api-header \
+                    #     -H 'Accept: application/json' \
+                    #     -H "Authorization: Bearer $TKN" \
+                    #     --output keycloak-response-data.json \
+                    #     --write-out '%{response_code}' \
+                    #     $KEYCLOAK_URL/admin/realms/cloudpak/users/3948e3d9-da5c-4ec9-9fff-f1fb86fc1221/groups/9b16092e-f872-44c3-a475-b2a3864a632a
 
-          # jq -r '.[] | select(.name == "admin") | .id' keycloak-roles.json
-          # jq -n '[ { "id": "my-id", "name": "my-name" } ]' > users.json
-          #ROLE_ID='1234567890'
-          #ROLE_NAME='test'
-          #jq -n \
-          #  --arg role_id "$ROLE_ID" \
-          #  --arg role_name "$ROLE_NAME" \
-          #  '[{id: $role_id, name: $role_name}]' > config.json
-          #jq --arg role_id "$ROLE_ID" \
-          #  --arg role_name "$ROLE_NAME" \
-          #  '. += [{id: $role_id, name: $role_name}]' config.json \
-          #  > temp.json && mv temp.json config.json
+                    ###
+                    #  GET ROLES - READY
+                    ###
+                    #curl -X GET -s -k \
+                    #     --dump-header keycloak-api-header \
+                    #     -H 'Accept: application/json' \
+                    #     -H "Authorization: Bearer $TKN" \
+                    #     --output keycloak-response-data.json \
+                    #     --write-out '%{response_code}\n' \
+                    #     $KEYCLOAK_URL/admin/realms/cloudpak/clients/$CLIENT_UUID/roles
 
-          curl -X POST -s -k \
-               --dump-header keycloak-api-header \
-               -H 'Accept: application/json' \
-               -H 'Content-Type: application/json' \
-               -H "Authorization: Bearer $TKN" \
-               --data @config.json \
-               --output keycloak-response-data.json \
-               --write-out '%{response_code}' \
-               $KEYCLOAK_URL/admin/realms/cloudpak/groups/e633b61a-146d-4173-9495-e3226dee9e14/role-mappings/clients/$CLIENT_UUID
+                    # jq -r '.[] | select(.name == "admin") | .id' keycloak-roles.json
+                    # jq -n '[ { "id": "my-id", "name": "my-name" } ]' > users.json
+                    #ROLE_ID='1234567890'
+                    #ROLE_NAME='test'
+                    #jq -n \
+                    #  --arg role_id "$ROLE_ID" \
+                    #  --arg role_name "$ROLE_NAME" \
+                    #  '[{id: $role_id, name: $role_name}]' > config.json
+                    #jq --arg role_id "$ROLE_ID" \
+                    #  --arg role_name "$ROLE_NAME" \
+                    #  '. += [{id: $role_id, name: $role_name}]' config.json \
+                    #  > temp.json && mv temp.json config.json
 
-          exit
-          cat keycloak-api-header;echo
-          yq keycloak-response-data.json
-          echo "Cleaning up temp files..."
-          rm -f keycloak-api-header
-          rm -f keycloak-response-data.json
-          rm -f keycloak-group.json
-          echo "Keycloak has been configured."
+                    curl -X POST -s -k \
+                         --dump-header keycloak-api-header \
+                         -H 'Accept: application/json' \
+                         -H 'Content-Type: application/json' \
+                         -H "Authorization: Bearer $TKN" \
+                         --data @config.json \
+                         --output keycloak-response-data.json \
+                         --write-out '%{response_code}' \
+                         $KEYCLOAK_URL/admin/realms/cloudpak/groups/e633b61a-146d-4173-9495-e3226dee9e14/role-mappings/clients/$CLIENT_UUID
+
+                    exit
+                    cat keycloak-api-header;echo
+                    yq keycloak-response-data.json
+                    echo "Cleaning up temp files..."
+                    rm -f keycloak-api-header
+                    rm -f keycloak-response-data.json
+                    rm -f keycloak-group.json
+                    echo "Keycloak has been configured."
+               fi
+          else
+               echo -e "${RED_BOLD}Bind password is NOT available. Confirm you ran the OpenLdap installation script.${RESET}"
+          fi
      fi
 fi
