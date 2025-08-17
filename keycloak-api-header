@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+cache-control: no-store
+pragma: no-cache
+content-length: 1822
+content-type: application/json
+referrer-policy: no-referrer
+strict-transport-security: max-age=31536000; includeSubDomains
+x-content-type-options: nosniff
+x-frame-options: SAMEORIGIN
+set-cookie: e80d4ee8c54e7976bc34eed1070bc4c7=943e934c281ce0d23e84b2a5b3364a47; path=/; HttpOnly; Secure; SameSite=None
+

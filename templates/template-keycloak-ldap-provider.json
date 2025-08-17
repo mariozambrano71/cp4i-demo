@@ -44,7 +44,7 @@
             "uid"
         ],
         "bindCredential": [
-            "${MASTER_PASSWORD}"
+            "${BIND_PASSWORD}"
         ],
         "vendor": [
             "other"

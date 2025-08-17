@@ -41,7 +41,7 @@
             "cn=admin,dc=ibm,dc=com"
         ],
         "bindCredential": [
-            "HelloWorld!"
+            "${BIND_PASSWORD}"
         ],
         "vendor": [
             "other"

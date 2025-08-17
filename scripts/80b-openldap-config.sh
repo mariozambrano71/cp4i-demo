@@ -1,6 +1,4 @@
 #!/bin/bash
-# This script requires the oc command being installed in your environment
-##oc login $OPENSHIFT_API_URL -u kubeadmin -p $KUBEADMIN_PASSWORD
 # BOLD COLORS
 BLACK_BOLD='\033[1;30m'
 RED_BOLD='\033[1;31m'
@@ -11,6 +9,9 @@ MAGENTA_BOLD='\033[1;35m'
 CYAN_BOLD='\033[1;36m'
 WHITE_BOLD='\033[1;37m'
 RESET='\033[0m'
+# This script requires the oc command being installed in your environment
+if [ ! command -v oc &> /dev/null ]; then echo -e "${RED_BOLD}oc could not be found${RESET}"; exit 1; fi;
+
 echo -e "${BLUE_BOLD}Granting access to openshift for admins${RESET}"
 oc adm policy add-cluster-role-to-user cluster-admin proctor
 
