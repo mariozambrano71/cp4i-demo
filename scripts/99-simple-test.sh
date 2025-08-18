@@ -20,15 +20,26 @@
 #echo "$OCP_ROUTE"
 #MY_VAR=$1
 #echo $MY_VAR
-MIN_IND="1"
-MAX_IND="20"
-FROM_IND=$1
-TO_IND=$2
-if [[ "$FROM_IND" -ge "$MIN_IND" && "$FROM_IND" -le "$MAX_IND" && "$TO_IND" -ge "$MIN_IND" && "$TO_IND" -le "$MAX_IND" && "$TO_IND" -ge "$FROM_IND" ]]
-then
-    for i in $(seq $FROM_IND $TO_IND); do
-    echo "Current number: $i"
-    done
-else
-  echo "Error!"
-fi
+#MIN_IND="1"
+#MAX_IND="20"
+#FROM_IND=$1
+#TO_IND=$2
+#if [[ "$FROM_IND" -ge "$MIN_IND" && "$FROM_IND" -le "$MAX_IND" && "$TO_IND" -ge "$MIN_IND" && "$TO_IND" -le "$MAX_IND" && "$TO_IND" -ge "$FROM_IND" ]]
+#then
+#    for i in $(seq $FROM_IND $TO_IND); do
+#    echo "Current number: $i"
+#    done
+#else
+#  echo "Error!"
+#fi
+#export cp4i_role_name="assets-viewer"
+#export cp4i_role_name="viewer"
+BLUE_BOLD='\033[1;34m'
+RESET='\033[0m'
+cp4i_roles=("assets-viewer")
+for cp4i_role_name in "${cp4i_roles[@]}"
+do
+  echo -e "${BLUE_BOLD}Getting id for role $cp4i_role_name...${RESET}"
+  cp4i_role_id=$(jq --arg role_name $cp4i_role_name -r '.[] | select(.name == $role_name) | .id' keycloak-roles.json) 
+  echo $cp4i_role_id
+done
