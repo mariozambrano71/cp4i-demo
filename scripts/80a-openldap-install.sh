@@ -66,7 +66,7 @@ echo -e "${BLUE_BOLD}Preparing OpenLdap Configurations manifests...${RESET}"
     sh > openldap-configurations.yaml
 
 echo -e "${BLUE_BOLD}Installing OpenLdap...${RESET}"
-#oc apply -f openldap-configurations.yaml
+oc apply -f openldap-configurations.yaml
 
 echo -e "${BLUE_BOLD}Generating encoded Bind Passwords ...${RESET}"
 BIND_PASSWORD=$(printf "%s" "$MASTER_PASSWORD" | base64)
@@ -77,10 +77,10 @@ BIND_PASSWORD=${BIND_PASSWORD} \
 sh > openldap-secret.yaml
 
 echo -e "${BLUE_BOLD}Create secret with OpenLdap Bind Password...${RESET}."
-#oc apply -f openldap-secret.yaml
+oc apply -f openldap-secret.yaml
 
 echo -e "${BLUE_BOLD}Enabling OpenLdap in OpenShift...${RESET}."
-#oc patch oauth cluster --type="json" --patch-file resources/20a-openldap-oauth-patch.json
+oc patch oauth cluster --type="json" --patch-file resources/20a-openldap-oauth-patch.json
 
 echo -e "${BLUE_BOLD}Cleaning up temp files..${RESET}."
 rm -f openldap-configurations.yaml
