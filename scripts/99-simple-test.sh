@@ -36,10 +36,16 @@
 #export cp4i_role_name="viewer"
 BLUE_BOLD='\033[1;34m'
 RESET='\033[0m'
-cp4i_roles=("assets-viewer")
-for cp4i_role_name in "${cp4i_roles[@]}"
-do
-  echo -e "${BLUE_BOLD}Getting id for role $cp4i_role_name...${RESET}"
-  cp4i_role_id=$(jq --arg role_name $cp4i_role_name -r '.[] | select(.name == $role_name) | .id' keycloak-roles.json) 
-  echo $cp4i_role_id
-done
+#cp4i_roles=("assets-viewer")
+#for cp4i_role_name in "${cp4i_roles[@]}"
+#do
+#  echo -e "${BLUE_BOLD}Getting id for role $cp4i_role_name...${RESET}"
+#  cp4i_role_id=$(jq --arg role_name $cp4i_role_name -r '.[] | select(.name == $role_name) | .id' keycloak-roles.json) 
+#  echo $cp4i_role_id
+#done
+if [ "$#" -ge "1" ]; then
+    echo "Script received arguments."
+    echo "Argument 1: $1"
+else
+    echo "Usage: $0 <student-porg>"
+fi

@@ -2,7 +2,7 @@
 # This script requires the oc command being installed in your environment
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER has been set to " $CP4I_VER
+echo "CP4I_VER has been set to" $CP4I_VER
 #APIC_PTL_URI=$(oc get portalcluster apim-demo-ptl -n tools -o jsonpath='{range .status.endpoints[?(@.name=="portalWeb")]}{.uri}{end}')
 APIC_PTL_URI=$(oc get portalcluster apim-demo-ptl -n tools -o jsonpath='{.status.endpoints[?(@.name=="portalWeb")].uri}')
 if [ "$CP4I_VER" = "16.1.0" ] && [ "$CP4I_VER" != "SC2" ]
@@ -15,11 +15,15 @@ fi
 echo "Setting APIC variables..."
 if [ -z "$USER_NAME" ]
 then
-    APIC_PROVIDER_ORG='cp4i-demo-org'
+    if [ "$#" -ge "1" ]; then
+        APIC_PROVIDER_ORG="$1"
+    else
+        APIC_PROVIDER_ORG='cp4i-demo-org'
+    fi 
 else
     APIC_PROVIDER_ORG='tz-provider-org'
 fi
-echo "API Connect Portals CP4I Demo POrg..."
+echo "API Connect Portals for $APIC_PROVIDER_ORG..."
 echo "Sandbox Catalog:"
 echo "   UI URL: $APIC_CONSUMER_CATALOG_URI$APIC_PROVIDER_ORG/sandbox"
 echo "Demo Catalog:"
