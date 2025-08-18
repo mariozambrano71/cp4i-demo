@@ -11,7 +11,6 @@ read -p "Press <Enter> to execute script..."
 #if [ -z "$APPDEV_PWD" ]; then echo "APPDEV_PWD not set, it must be provided on the command line."; exit 1; fi;
 #echo "APPDEV_PWD is set to" $APPDEV_PWD
 #read -p "Press <Enter> to execute script..."
-APPDEV_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
 echo "Creating Consumer Organization..."
 ###################
 # INPUT VARIABLES #
@@ -80,25 +79,28 @@ then
         #######################################
         # CREATE CONSUMER ORG IN DEMO CATALOG #
         #######################################
-        echo "Preparing Consumer Org User File"
-        ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user.json ;) | \
-            CATALOG_NAME=${CATALOG_NAME} \
-            APPDEV_USER=${APPDEV_USER} \
-            APPDEV_FNAME=${APPDEV_FNAME} \
-            APPDEV_PWD=${APPDEV_PWD} \
-            PORG_URL=${PORG_URL} \
-            USER_REGISTRY_URL=${USER_REGISTRY_URL} \
-            sh > consumer-org-user.json 
         CORG_USER=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk -v username="${APPDEV_USER}" '$1 == username { ++count } END { print count }')
         if [ -z $CORG_USER ]
         then
+            APPDEV_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-')
+            echo "Preparing Consumer Org User File"
+            ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org-user.json ;) | \
+                CATALOG_NAME=${CATALOG_NAME} \
+                APPDEV_USER=${APPDEV_USER} \
+                APPDEV_FNAME=${APPDEV_FNAME} \
+                APPDEV_PWD=${APPDEV_PWD} \
+                PORG_URL=${PORG_URL} \
+                USER_REGISTRY_URL=${USER_REGISTRY_URL} \
+                sh > consumer-org-user.json
             echo "Creating Consumer Org User..."
             if [ "$CP4I_VER" = "CD" ]
             then 
                 OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $3}')
             else
                 OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $4}')
-            fi            
+            fi
+            echo "Password for App Developer in $APIC_ORG is:" ${APPDEV_PWD}
+            read -p "Write down the password and then press <Enter> to continue..."
         else
             echo "Consumer Org User andre already exists in $CATALOG_NAME catalog part of $APIC_ORG."
             if [ "$CP4I_VER" = "CD" ]
@@ -109,16 +111,16 @@ then
             fi
         fi
         echo "OWNER URL: $OWNER_URL"
-        echo "Preparing Consumer Org File"
-        ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org.json ;) | \
-            ORG_NAME=${CONSUMER_ORG_NAME} \
-            OWNER_URL=${OWNER_URL} \
-            PORG_URL=${PORG_URL} \
-            CATALOG_URL=${CATALOG_URL} \
-            sh > consumer-org.json
         CORG_LIST=$(apic consumer-orgs:list --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME | awk -v conorgname=$CONSUMER_ORG_NAME '$1 == conorgname { ++count } END { print count }')
         if [ -z $CORG_LIST ]
         then
+            echo "Preparing Consumer Org File"
+            ( echo "cat <<EOF" ; cat templates/template-apic-consumer-org.json ;) | \
+                ORG_NAME=${CONSUMER_ORG_NAME} \
+                OWNER_URL=${OWNER_URL} \
+                PORG_URL=${PORG_URL} \
+                CATALOG_URL=${CATALOG_URL} \
+                sh > consumer-org.json
             echo "Creating Consumer Org..."
             apic consumer-orgs:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME consumer-org.json
         else
@@ -128,9 +130,6 @@ then
         echo "Cleaning up temp files..." 
         rm -f consumer-org-user.json
         rm -f consumer-org.json
-        echo "Password for App Developer in $APIC_ORG is:" ${APPDEV_PWD}
-        read -p "Write down the password and then press <Enter> to finish..."
-        export APPDEV_PWD
         echo "Consumer Organization has been created."
     else
         echo "Couldn't login to API Connect. Check the credentials provided and try again."
