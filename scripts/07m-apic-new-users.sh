@@ -40,9 +40,10 @@ then
    ###########################
    # CREATE NEW PROVIDER ORG #
    ###########################
-   APIC_USER_LIST=(student1 student2 student3 student4 student5 student6 student7 student8 student9 student10 student11 student12 student13 student14 student15 student16 student17 student18 student19 student20)
-   for APIC_USER in "${APIC_USER_LIST[@]}"
+   for i in {1..5}
    do
+      APIC_USER="student$i"
+      #echo $APIC_USER
       USER_NAME=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_USER '$1 == user {print $1}')
       echo $USER_NAME
       if [ -z $USER_NAME ] 

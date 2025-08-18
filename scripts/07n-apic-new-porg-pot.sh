@@ -23,9 +23,6 @@ APIC_NAMESPACE='tools'
 ######################
 # SET APIC VARIABLES #
 ######################
-APIC_USER='student5'
-PORG_NAME='student5-porg'
-PORG_TITLE='Student5 PoT Provider Org'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
@@ -45,31 +42,40 @@ then
    ###########################
    # CREATE NEW PROVIDER ORG #
    ###########################
-   PORG=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname=$PORG_NAME '$1 == porgname { ++count } END { print count }')
-   if [ -z $PORG ] 
-   then 
-      echo "Getting Values to Create Provider Organization..."
-      if [ "$CP4I_VER" = "CD" ]
+   for i in {1..5}
+   do
+      APIC_USER="student$i"
+      PORG_NAME="student$i-porg"
+      PORG_TITLE="Student$i PoT Provider Org"
+      #echo $APIC_USER
+      #echo $PORG_NAME
+      #echo $PORG_TITLE
+      PORG=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname=$PORG_NAME '$1 == porgname { ++count } END { print count }')
+      if [ -z $PORG ] 
       then 
-         USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_USER '$1 == user {print $3}')
-      else
-         USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_USER '$1 == user {print $4}')
+         echo "Getting Values to Create Provider Organization..."
+         if [ "$CP4I_VER" = "CD" ]
+         then 
+            USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_USER '$1 == user {print $3}')
+         else
+            USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_USER '$1 == user {print $4}')
+         fi
+         echo $USER_URL
+         echo "Preparing POrg File for user " $APIC_USER
+         ( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
+            PORG_NAME=${PORG_NAME} \
+            PORG_TITLE=${PORG_TITLE} \
+            USER_URL=${USER_URL} \
+            sh > provider-org.json
+         echo "Creating PORG for user " $APIC_USER
+         apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
+         echo "Cleaning up temp files..."
+         rm -f provider-org.json
+         echo "Provider Organization $PORG_NAME has been created."
+      else 
+         echo "Provider Organization $PORG_NAME already exists."
       fi
-      echo $USER_URL
-      echo "Preparing POrg File for user " $APIC_USER
-      ( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
-         PORG_NAME=${PORG_NAME} \
-         PORG_TITLE=${PORG_TITLE} \
-         USER_URL=${USER_URL} \
-         sh > provider-org.json
-      echo "Creating PORG for user " $APIC_USER
-      apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
-      echo "Cleaning up temp files..."
-      rm -f provider-org.json
-      echo "Provider Organization has been created."
-   else 
-      echo "Provider Organization already existed."
-   fi
+   done
 else
     echo "APIC instance ${APIC_INST_NAME} is not deployed in namespace ${APIC_NAMESPACE}. Check and try again."
 fi
