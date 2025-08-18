@@ -18,5 +18,17 @@
 #CHANNEL_SNI=$(echo $MQ_CHANNEL | tr '[:upper:]' '[:lower:]')
 #OCP_ROUTE="${CHANNEL_SNI//./2e-}.chl.mq.ibm.com"
 #echo "$OCP_ROUTE"
-MY_VAR=$1
-echo $MY_VAR
+#MY_VAR=$1
+#echo $MY_VAR
+MIN_IND="1"
+MAX_IND="20"
+FROM_IND=$1
+TO_IND=$2
+if [[ "$FROM_IND" -ge "$MIN_IND" && "$FROM_IND" -le "$MAX_IND" && "$TO_IND" -ge "$MIN_IND" && "$TO_IND" -le "$MAX_IND" && "$TO_IND" -ge "$FROM_IND" ]]
+then
+    for i in $(seq $FROM_IND $TO_IND); do
+    echo "Current number: $i"
+    done
+else
+  echo "Error!"
+fi
