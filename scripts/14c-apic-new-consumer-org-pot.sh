@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # This script requires the oc command being installed in your environment
 # This script requires the apic command being installed in your environment
 # And before running the script you need to set an environment variable call "APPDEV_PWD" with the user password, i.e. using this command: "export APPDEV_PWD=my-pwd"
@@ -39,7 +39,8 @@ then
     echo "Setting APIC variables..."
     if [ -z "$USER_NAME" ]
     then
-        APIC_ORG='student4-porg'
+        #APIC_ORG='student1-porg'
+        APIC_ORG=$1
         APIC_REALM='provider/integration-keycloak'  
     else
         APIC_ORG='tz-provider-org'
@@ -99,7 +100,7 @@ then
                 OWNER_URL=$(apic users:create --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog consumer-org-user.json | awk '{print $4}')
             fi            
         else
-            echo "Consumer Org User andre already exists."
+            echo "Consumer Org User andre already exists in $CATALOG_NAME catalog part of $APIC_ORG."
             if [ "$CP4I_VER" = "CD" ]
             then 
                 OWNER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ORG --user-registry ${CATALOG_NAME}-catalog | awk '$1 == "andre" {print $3}')
@@ -121,13 +122,13 @@ then
             echo "Creating Consumer Org..."
             apic consumer-orgs:create --server $APIC_MGMT_SERVER --org $APIC_ORG --catalog $CATALOG_NAME consumer-org.json
         else
-            echo "Consumer Org AppDevOrg already exists."
+            echo "Consumer Org AppDevOrg in $APIC_ORG already exists."
         fi
         #######################################
         echo "Cleaning up temp files..." 
         rm -f consumer-org-user.json
         rm -f consumer-org.json
-        echo "Password for App Developer is:" ${APPDEV_PWD}
+        echo "Password for App Developer in $APIC_ORG is:" ${APPDEV_PWD}
         read -p "Write down the password and then press <Enter> to finish..."
         export APPDEV_PWD
         echo "Consumer Organization has been created."

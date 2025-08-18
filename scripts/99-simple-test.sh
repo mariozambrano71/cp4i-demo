@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 #if [[ -f artifacts/cp4i-es-demo-topic.yaml ]] && [[ -s artifacts/cp4i-es-demo-topic.yaml ]]; then
 #        echo "File exists and larger than zero."
 #else
@@ -14,7 +14,9 @@
 #else
 #        echo "Directory does not exist"
 #fi
-MQ_CHANNEL="CP4I.ADMIN.SVRCONN"
-CHANNEL_SNI=$(echo $MQ_CHANNEL | tr '[:upper:]' '[:lower:]')
-OCP_ROUTE="${CHANNEL_SNI//./2e-}.chl.mq.ibm.com"
-echo "$OCP_ROUTE"
+#MQ_CHANNEL="CP4I.ADMIN.SVRCONN"
+#CHANNEL_SNI=$(echo $MQ_CHANNEL | tr '[:upper:]' '[:lower:]')
+#OCP_ROUTE="${CHANNEL_SNI//./2e-}.chl.mq.ibm.com"
+#echo "$OCP_ROUTE"
+MY_VAR=$1
+echo $MY_VAR

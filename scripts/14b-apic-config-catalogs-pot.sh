@@ -35,7 +35,8 @@ then
     then
         if [ -z "$USER_NAME" ]
         then
-            APIC_ORG='student4-porg'
+            #APIC_ORG='student1-porg'
+            APIC_ORG=$1
             APIC_REALM='provider/integration-keycloak'
             echo "Login to APIC with Keycloak User using SSO..."
             apic login --server $APIC_MGMT_SERVER --sso --context provider
@@ -46,7 +47,8 @@ then
             apic login --server $APIC_MGMT_SERVER --username $USER_NAME --password $USER_PWD --realm $APIC_REALM
         fi
     else
-        APIC_ORG='student4-porg'
+        #APIC_ORG='student1-porg'
+        APIC_ORG=$1
         APIC_REALM='provider/integration-keycloak'
         echo "Login to APIC with Keycloak User using API Key..."
         apic login --server $APIC_MGMT_SERVER --sso --context provider --apiKey $APIC_API_KEY
@@ -95,7 +97,7 @@ then
             echo "Creating Demo Catalog..."
             CATALOG_URL=$(apic catalogs:create --server $APIC_MGMT_SERVER --org $APIC_ORG demo.json | awk '{print $2}')
         else
-            echo "Demo Catalog already exists."
+            echo "Demo Catalog already exists in $APIC_ORG."
             CATALOG_URL=$(apic catalogs:list --server $APIC_MGMT_SERVER --org $APIC_ORG | awk -v catname=$CATALOG_NAME '$1 == catname { print $2 }')
         fi
         echo "Getting Demo Catalog Settings..."
