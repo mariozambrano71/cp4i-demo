@@ -9,24 +9,27 @@ MAGENTA_BOLD='\033[1;35m'
 CYAN_BOLD='\033[1;36m'
 WHITE_BOLD='\033[1;37m'
 RESET='\033[0m'
+# INPUT ARGUMENTS
 MIN_IND="1"
 MAX_IND="20"
 FROM_IND=$1
 TO_IND=$2
 # This script requires the oc command being installed in your environment
 if [ ! command -v oc &> /dev/null ]; then echo -e "${RED_BOLD}oc could not be found${RESET}"; exit 1; fi;
-if [[ "$FROM_IND" -ge "$MIN_IND" && "$FROM_IND" -le "$MAX_IND" && "$TO_IND" -ge "$MIN_IND" && "$TO_IND" -le "$MAX_IND" && "$TO_IND" -ge "$FROM_IND" ]]
+if [[ ! -z "$FROM_IND" ]] && [[ ! -z "$TO_IND" ]]
 then
-    echo -e "${BLUE_BOLD}Granting access to openshift for admins${RESET}"
-    oc adm policy add-cluster-role-to-user cluster-admin proctor
+    if [[ "$FROM_IND" -ge "$MIN_IND" && "$FROM_IND" -le "$MAX_IND" && "$TO_IND" -ge "$MIN_IND" && "$TO_IND" -le "$MAX_IND" && "$TO_IND" -ge "$FROM_IND" ]]
+    then
+        echo -e "${BLUE_BOLD}Granting access to openshift for admins${RESET}"
+        oc adm policy add-cluster-role-to-user cluster-admin proctor
 
-    echo -e "${BLUE_BOLD}Granting access to openshift for students${RESET}"
-    for i in $(seq $FROM_IND $TO_IND)
-    do
-        echo -e "${BLUE_BOLD}Creating namespace/project for student$i${RESET}"
-        oc new-project student$i > /dev/null 2>&1
+        echo -e "${BLUE_BOLD}Granting access to openshift for students${RESET}"
+        for i in $(seq $FROM_IND $TO_IND)
+        do
+            echo -e "${BLUE_BOLD}Creating namespace/project for student$i${RESET}"
+            oc new-project student$i > /dev/null 2>&1
 
-        echo -e "${BLUE_BOLD}Granting full access to student$i's namespace and view access to all other namespaces${RESET}"
+            echo -e "${BLUE_BOLD}Granting full access to student$i's namespace and view access to all other namespaces${RESET}"
 
 cat << EOF | oc apply -f -
 kind: RoleBinding
@@ -60,8 +63,11 @@ roleRef:
   name: cluster-reader
 EOF
 
-    done
-    echo -e "${GREEN_BOLD}Done!${RESET}"
+        done
+        echo -e "${GREEN_BOLD}Done!${RESET}"
+    else
+        echo -e "${RED_BOLD}Parameters are invalid.${RESET}"
+    fi
 else
-    echo -e "${RED_BOLD}Parameters are invalid.${RESET}"
+    echo -e "${RED_BOLD}Parameters are required.${RESET}"
 fi
