@@ -53,8 +53,8 @@ then
                 OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
                 sh > ace-dashboard-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Dashboard instance...${RESET}"
-            echo -e "${BLUE_BOLD}Deploying Queue Manager instance...${RESET}"
             timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+            echo -e "${YELLOW_BOLD}$timestamp Starting deployment${RESET}"
             oc apply -f ace-dashboard-instance.yaml -n $NS
             echo -e "${MAGENTA_BOLD}Waiting for ACE Dashboard instance to be ready in namespace $NS...${RESET}"
             while ! oc wait --for=jsonpath='{.status.phase}'=Ready \

@@ -34,8 +34,8 @@ then
                 SWITCHSRV_INSTANCE_NAME=${INST_NAME} \
                 sh > ace-switch-server-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Switch Server instance...${RESET}"
-            echo -e "${BLUE_BOLD}Deploying Queue Manager instance...${RESET}"
             timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+            echo -e "${YELLOW_BOLD}$timestamp Starting deployment${RESET}"
             oc apply -f ace-switch-server-instance.yaml -n $NS
             echo -e "${MAGENTA_BOLD}Waiting for ace switch server instance to be ready in namespace $NS...${RESET}"
             while ! oc wait --for=jsonpath='{.status.phase}'=Ready \

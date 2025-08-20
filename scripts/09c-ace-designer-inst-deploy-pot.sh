@@ -60,7 +60,7 @@ then
                 sh > ace-designer-local-ai-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Designer instance...${RESET}"
             timestamp=$(date +%Y-%m-%d_%H:%M:%S)
-            echo -e "${YELLOW_BOLD}$timestamp Starting deployment${RESET}"            
+            echo -e "${YELLOW_BOLD}$timestamp Starting deployment${RESET}"
             oc apply -f ace-designer-local-ai-instance.yaml -n $NS
             echo -e "${MAGENTA_BOLD}Waiting for ace designer instance to be ready in namespace $NS...${RESET}"
             while ! oc wait --for=jsonpath='{.status.phase}'=Ready \
