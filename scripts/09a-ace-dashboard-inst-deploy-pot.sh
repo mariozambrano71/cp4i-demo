@@ -53,10 +53,14 @@ then
                 OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
                 sh > ace-dashboard-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Dashboard instance...${RESET}"
+            echo -e "${BLUE_BOLD}Deploying Queue Manager instance...${RESET}"
+            timestamp=$(date +%Y-%m-%d_%H:%M:%S)
             oc apply -f ace-dashboard-instance.yaml -n $NS
             echo -e "${MAGENTA_BOLD}Waiting for ACE Dashboard instance to be ready in namespace $NS...${RESET}"
             while ! oc wait --for=jsonpath='{.status.phase}'=Ready \
                 dashboard/$INST_NAME -n $NS 2>/dev/null; do sleep 30; done
+            timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+            echo -e "${YELLOW_BOLD}$timestamp Deployment completed${RESET}"
             echo -e "${BLUE_BOLD}Cleaning up temp files...${RESET}"
             rm -f ace-dashboard-instance.yaml
             echo -e "${GREEN_BOLD}ACE dashboard instance is ready${RESET}"

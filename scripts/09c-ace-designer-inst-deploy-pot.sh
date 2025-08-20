@@ -23,7 +23,7 @@ then
         if [ -z "$CP4I_VER" ]; then echo -e "${RED_BOLD}CP4I_VER not set, it must be provided on the command line. Valid values are CD and SC2.${RESET}"; exit 1; fi;
         if [ -z "$OCP_TYPE" ]; then echo -e "${RED_BOLD}OCP_TYPE not set, it must be provided on the command line. Valid values are ODF and TZEXT${RESET}"; exit 1; fi;
         echo -e "${YELLOW_BOLD}CP4I_VER is set to $CP4I_VER${RESET}"
-        if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
+        if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo -e "${RED_BOLD}The CP4I version is not valid${RESET}"; exit 1; fi;
         echo -e "${YELLOW_BOLD}OCP_TYPE is set to $OCP_TYPE${RESET}"
         echo -n -e "${MAGENTA_BOLD}"
         read -p "Press <Enter> to execute script..."
@@ -59,10 +59,14 @@ then
                 SWITCHSRV_INSTANCE_NAME=${SS_NAME} \
                 sh > ace-designer-local-ai-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Designer instance...${RESET}"
+            timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+            echo -e "${YELLOW_BOLD}$timestamp Starting deployment${RESET}"            
             oc apply -f ace-designer-local-ai-instance.yaml -n $NS
             echo -e "${MAGENTA_BOLD}Waiting for ace designer instance to be ready in namespace $NS...${RESET}"
             while ! oc wait --for=jsonpath='{.status.phase}'=Ready \
                 designerauthoring/$INST_NAME -n $NS 2>/dev/null; do sleep 30; done
+            timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+            echo -e "${YELLOW_BOLD}$timestamp Deployment completed${RESET}"
             echo -e "${BLUE_BOLD}Cleaning up temp files...${RESET}"
             rm -f ace-designer-local-ai-instance.yaml
             echo -e "${GREEN_BOLD}ACE designer instance is ready${RESET}"

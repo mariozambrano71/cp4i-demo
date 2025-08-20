@@ -32,14 +32,18 @@ then
             INST_NAME="ace-ss-$NS"
             ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/07-ace-switch-server-instance-pot.yaml ;) | \
                 SWITCHSRV_INSTANCE_NAME=${INST_NAME} \
-                sh > ace-switch-server-instance-pot.yaml
+                sh > ace-switch-server-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Switch Server instance...${RESET}"
-            oc apply -f ace-switch-server-instance-pot.yaml -n $NS
+            echo -e "${BLUE_BOLD}Deploying Queue Manager instance...${RESET}"
+            timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+            oc apply -f ace-switch-server-instance.yaml -n $NS
             echo -e "${MAGENTA_BOLD}Waiting for ace switch server instance to be ready in namespace $NS...${RESET}"
             while ! oc wait --for=jsonpath='{.status.phase}'=Ready \
                 switchserver/$INST_NAME -n $NS 2>/dev/null; do sleep 30; done
+            timestamp=$(date +%Y-%m-%d_%H:%M:%S)
+            echo -e "${YELLOW_BOLD}$timestamp Deployment completed${RESET}"
             echo -e "${BLUE_BOLD}Cleaning up temp files...${RESET}"
-            rm -f ace-switch-server-instance-pot.yaml
+            rm -f ace-switch-server-instance.yaml
             echo -e "${GREEN_BOLD}ACE Switch Server instance is ready${RESET}"
         done
     else
