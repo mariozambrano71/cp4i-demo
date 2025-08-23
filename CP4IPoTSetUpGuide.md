@@ -7,6 +7,7 @@ the **IBM Integration PoT Labs** described in [this repo](https://ibm-cloudinteg
 <summary>
 A) Provision OCP Cluster in TechZone:
 </summary>
+
 1. Navigate to the ***Base OpenShift*** section of the ***TechZone Certified Base Images*** to request an OCP cluster using the **OpenShift VMWare Cluster - UPI - Deployer - V2** environment. You can use [this link](https://techzone.ibm.com/collection/tech-zone-certified-base-images/journey-base-open-shift) to get to the corresponding collection.
 
    Use the following image as a reference to locate the environment you have to request:
@@ -27,6 +28,7 @@ A) Provision OCP Cluster in TechZone:
 <summary>
 B) Set environment variables and default storage class for your cluster:
 </summary>
+
 1. Set the CP4I version to the latest CD versions to get the latest and gratest features of CP4I and the underlying capabilities, so use the following command:
    ```
    export CP4I_VER=CD
@@ -45,7 +47,8 @@ B) Set environment variables and default storage class for your cluster:
 <details>
 <summary>
 C) Deploy and Configure OpenLdap and users:
-</summary>   
+</summary>
+
 1. Install OpenLdap:
    ```
    scripts/80a-openldap-install.sh
@@ -77,6 +80,7 @@ C) Deploy and Configure OpenLdap and users:
 <summary>
 D) Install Platform UI and pre-requisites:
 </summary>
+
 1. Install Cert Manager Operator:
    ```
    oc apply -f resources/00-cert-manager-namespace.yaml
@@ -174,7 +178,8 @@ D) Install Platform UI and pre-requisites:
 <details>
 <summary>
 E) Configure Keycloak:
-</summary> 
+</summary>
+
 1. Create UserGroups, Users, and assign Roles:
    Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
    ```
@@ -187,6 +192,7 @@ E) Configure Keycloak:
 <summary>
 F) Deploy Asset Repo: 
 </summary>
+
 1. Install Asset Repo Catalog Source:
    ```
    oc apply -f catalog-sources/${CP4I_VER}/04-asset-repo-catalog-source.yaml
@@ -355,6 +361,7 @@ G) Deploy APIC:
 <summary>
 H) Configure Provider Organization per student (partial manual process):
 </summary>
+
 1. Enable portal:
    
    Replace "porg-name" argument by "student*n*-porg" making sure you change the letter *n* by the student number, for instance for student 1 you will use *student1-porg* and so on:
