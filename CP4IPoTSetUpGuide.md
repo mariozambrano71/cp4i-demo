@@ -353,17 +353,52 @@ G) Deploy APIC:
 
 <details>
 <summary>
-H) Configure Provider Organization per student:
+H) Configure Provider Organization per student (partial manual process):
 </summary>
-         
-         Repeat all the steps for each student
-
 1. Enable portal:
    
    Replace "porg-name" argument by "student*n*-porg" making sure you change the letter *n* by the student number, for instance for student 1 you will use *student1-porg* and so on:
    ```
    scripts/14b-apic-config-catalogs-pot.sh <porg-name>
    ```
+   You will get a message like the one below with your own host name:
+   ```
+   Please copy and paste the url https://apim-demo-mgmt-api-manager-tools.apps.68a87c8c461b5497ae78c6be.ap1.techzone.ibm.com/manager/auth/manager/sign-in/?from=TOOLKIT to a browser to start the authentication process.
+   Do you want to open the url in default browser? [y/n]:
+   ```
+   I suggest you select "n" and use an **incognito** or **private** window to avoid issues with cookies and then copy the URL and paste it to your browser.
+   In the browser you will be directed to the APIC login page as shown below. Click on "Cloud Pak User Registry" to get to the next screen.
+   ![APIC Manager Access](images/APIC_Manager_Access.png)
+   Grab the student credentials you got in step C.1 and enter them as shown below:
+   ![APIC Manager Login](images/APIC_Manager_Login.png)
+   As a result you will get a page with the token, copy it since you will use in the next step. See image for reference:
+   ![APIC Manager Token](images/APIC_Manager_Token.png)
+   Go back to the terminal and paste the token and type "Enter" to complete the script:
+   ```
+   API Key? xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+   ```
+   Wait for the Dev Portal to get ready to move to the next step.
+   In your browser navigate to the *mailpit* UI and wait for the email notification from APIC. See image for reference:
+   ![Mailpit Notification](images/Mailpit_Notification.png)
+   Open the email to confirm everything is OK checking the email is associated with the student you are configuring and click on the link included in the email:
+   ![Mailpit Email Detail](images/Mailpit_Email_Detail.png)
+   You will be presented with a page to reset the *admin* password for the student password. Click the "sign-in" button to proceed. See image for reference:
+   ![APIC DevPortal Reset Password](images/APIC_DevPortal_ResetPwd.png)
+   Enter the password for *admin* following the guidelines in the page and click "Submit". See image for reference:
+   ![APIC DevPortal Change Password](images/APIC_DevPortal_ChangePwd.png)
+2. Configure Consumer Organization:
+
+   Same as previous step, replace "porg-name" argument by "student*n*-porg" using the same student number:
+   ```
+   scripts/14c-apic-new-consumer-org-pot.sh <porg-name>
+   ```
+   Follow the same actions as the previous step to get the token required to complete the script using a new tab in the same **incognito** or **private** window of the browser.
+3. Get Dev Portal info:
+   Same as previous step, replace "porg-name" argument by "student*n*-porg" using the same student number:
+   ```
+   scripts/14f-apic-ptl-access-info.sh <porg-name>
+   ```
+   Write down the information to share with students during the PoT.
 </details>
 &nbsp; 
 
