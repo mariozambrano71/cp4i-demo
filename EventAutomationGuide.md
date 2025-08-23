@@ -2,7 +2,7 @@
 
 This repository provides assets to deploy the full CP4I stack plus Event Automation (aka EA), but if you are only interested in EA you can use this simplified guide.
 
-Note this guide will give you the foundation to follow the EA tutorials available in the [documentation](https://ibm.github.io/event-automation/tutorials/). I keep these assets in sync with the main EA Demo Repo located [here](https://github.com/IBM/event-automation-demo), just keep in mind there is always a few weeks lag, so if you need the latest and grates version use the intsructions in the other repo. And this guide is useful for situations where you have issues with Ansible.
+Note this guide will give you the foundation to follow the EA tutorials available in the [documentation](https://ibm.github.io/event-automation/tutorials/). I keep these assets in sync with the main EA Demo Repo located [here](https://github.com/IBM/event-automation-demo), just keep in mind there is always a few weeks lag, so if you need the latest and grates version use the instructions in the other repo. And this guide is useful for situations where you have issues with Ansible.
 
 <details>
 <summary>
