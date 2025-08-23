@@ -30,9 +30,9 @@ B) Set environment variables and default storage class for your cluster:
 </summary>
 
 1. Set the CP4I version to the latest CD versions to get the latest and gratest features of CP4I and the underlying capabilities, so use the following command:
-    ```
-    export CP4I_VER=CD
-    ```
+   ```
+   export CP4I_VER=CD
+   ```
 2. Set the OCP type to ODF which is the storage used by the UPI Deployer: 
    ```
    export OCP_TYPE=ODF
@@ -88,7 +88,7 @@ D) Install Platform UI and pre-requisites:
    ```
    Confirm the subscription has been completed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment cert-manager-operator-controller-manager -n cert-manager-operator --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n cert-manager-operator --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment cert-manager-operator-controller-manager -n cert-manager-operator --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME -n cert-manager-operator --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
    ```
    You should get a response like this:
    ```
@@ -100,7 +100,7 @@ D) Install Platform UI and pre-requisites:
    ```
    Confirm the catalog source has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get catalogsources opencloud-operators -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
+   echo -n -e "\033[1;33m";oc get catalogsources opencloud-operators -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -116,7 +116,7 @@ D) Install Platform UI and pre-requisites:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment/ibm-common-service-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment/ibm-common-service-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
    ```
    You should get a response like this:
    ```
@@ -132,7 +132,7 @@ D) Install Platform UI and pre-requisites:
    ```
    Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
    ```
-   oc get catalogsources ibm-integration-platform-navigator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
+   echo -n -e "\033[1;33m";oc get catalogsources ibm-integration-platform-navigator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -144,7 +144,7 @@ D) Install Platform UI and pre-requisites:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following commands:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
    ```
    You should get a response like this:
    ```
@@ -158,11 +158,11 @@ D) Install Platform UI and pre-requisites:
    ```
    oc apply -f instances/$CP4I_VER/common/01-platform-navigator-pot-instance.yaml -n tools
    ```
-   Confirm the instance has been deployed successfully before moving to the next step running the following command (note this will take 15 or 20 minutes so be patient):
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get platformnavigator cp4i-navigator -n tools -o jsonpath='{.status.conditions[0].type}';echo
+   echo -n -e "\033[1;33m";oc get platformnavigator cp4i-navigator -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
    ```
-   You should get a response like this:
+   Note this will take around 15 minutes, so be patient, and at the end you should get a response like this:
    ```
    Ready
    ```
@@ -171,6 +171,188 @@ D) Install Platform UI and pre-requisites:
    scripts/03b-cp4i-access-info.sh
    ```
    Note the password is temporary and you will be required to change it the first time you log into Platform UI.
+</details>
+&nbsp; 
+
+<details>
+<summary>
+C) Configure Keycloak:
+</summary> 
+
+1. Create UserGroups, Users, and assign Roles:
+   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   ```
+   scripts/80z-keycloak.sh <first-index> <last-index>
+   ```
+</details>
+&nbsp; 
+
+<details>
+<summary>
+D) Deploy Asset Repo: 
+</summary>
+
+1. Install Asset Repo Catalog Source:
+   ```
+   oc apply -f catalog-sources/${CP4I_VER}/04-asset-repo-catalog-source.yaml
+   ```
+   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
+   ```
+   echo -n -e "\033[1;33m";oc get catalogsources ibm-integration-asset-repository-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
+   ```
+   You should get a response like this:
+   ```
+   READY
+   ```
+2. Install Asset Repo Operator:
+   ```
+   oc apply -f subscriptions/${CP4I_VER}/02-asset-repo-subscription.yaml
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   ```
+   You should get a response like this:
+   ```
+   Succeeded
+   ```
+3. Deploy the Asset Repo instance:
+   ```
+   scripts/05-asset-repo-inst-deploy.sh
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   echo -n -e "\033[1;33m";oc get assetrepository asset-repo-ai -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   ```
+   You should get a response like this:
+   ```
+   Ready
+   ```
+4. Post-deployment configuration (optional):
+   1. Navigate to the Asset Repo instance from Platform UI clicking on the instance name as shown below:
+      ![Asset Repo Image 0](images/Asset-Repo-Access.png)
+   2. From the main page select the `Remotes` tab and click `Add Remote` as shown below:
+      ![Asset Repo Image 1](images/Asset-Repo-Remote.png)
+   3. In the next page scroll all the way down and select `Select All` as shown below:
+      ![Asset Repo Image 2](images/Asset-Repo-Types.png)
+      Note at the moment not all the asset types are available in the repo but we are ready for future enhancements.
+   4. Now scroll up again and enter the name of the remote repo, for instance `JGR CP4I Demo Assets` and then enter the `Git URL` "https://github.com/gomezrjo/cp4idemo" and then click "Create Remote" as shown below:
+      ![Asset Repo Image 3](images/Asset-Repo-Create.png)
+      You can add your own repo following the same process.
+</details>
+&nbsp; 
+
+<details>
+<summary>
+J) Deploy APIC: 
+</summary>
+
+1. Install Mail Server (mailpit):
+   1. Create namespace:
+      ```
+      oc new-project mailpit
+      ```
+   2. Deploy Mail Server:
+      ```
+      scripts/30a-mailpit-deploy-mail-server.sh
+      ```
+      Confirm the mail server has been deployed successfully before moving to the next step running the following command:
+      ```
+      echo -n -e "\033[1;33m";oc get deployment mailpit -n mailpit -o jsonpath='{.status.conditions[0].type}{": "}{.status.conditions[0].status}';echo -e "\033[0m"
+      ```
+      You should get a response like this:
+      ```
+      Available: True
+      ```
+   3. Create Mail Server Service and Route:
+      ```
+      oc apply -f resources/30b-mailpit-services.yaml
+      oc apply -f resources/30c-mailpit-route.yaml
+      ```
+   4. Get Mail Server UI URL:
+      ```
+      echo -e "\033[1;33mhttp://$(oc get route mailpit-ui -n mailpit -o jsonpath='{.status.ingress[0].host}')\033[0m"
+      ```
+   5. Connect to Mail Server:
+      Navigate to URL and use the credentials to access the UI.
+2. Install DataPower Catalog Source:
+   ```
+   oc apply -f catalog-sources/${CP4I_VER}/05-datapower-catalog-source.yaml
+   ```
+   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
+   ```
+   echo -n -e "\033[1;33m";oc get catalogsources ibm-datapower-operator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
+   ```
+   You should get a response like this:
+   ```
+   READY
+   ```
+3. Install DataPower Operator:
+   ```
+   oc apply -f subscriptions/${CP4I_VER}/03-datapower-subscription.yaml 
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo 
+   ```
+   You should get responses like this:
+   ```
+   Succeeded
+   ```
+4. Install APIC Catalog Source:
+   ```
+   oc apply -f catalog-sources/${CP4I_VER}/07-api-connect-catalog-source.yaml
+   ```
+   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
+   ```
+   echo -n -e "\033[1;33m";oc get catalogsources ibm-apiconnect-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
+   ```
+   You should get a response like this:
+   ```
+   READY
+   ```
+5. Install APIC Operator:
+   ```
+   oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml 
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```  
+   SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo 
+   ```
+   You should get responses like these for both of them:
+   ```
+   Succeeded
+   ```
+6. Deploy APIC instance with basis configuration:
+   ```
+   oc apply -f instances/$CP4I_VER/$OCP_TYPE/04-apic-pot-instance.yaml -n tools
+   ```
+   Confirm the installation completed successfully before moving to the next step running the following commands:
+   ```
+   echo -n -e "\033[1;33m";oc get APIConnectCluster apim-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   ```
+   Note this will take almost 30 minutes, so be patient, and at the end you should get a response like this:
+   ```
+   Ready
+   ```
+7. Configure the email server in APIC:
+   ```
+   scripts/07f-apic-initial-config.sh
+   ```
+8. Create a Provider Organization for admin user:
+   ```
+   scripts/07g-apic-new-porg-cs.sh
+   ```
+9. Populate users in APIC OIDC Registry:
+   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   ```
+   scripts/07m-apic-new-users.sh <first-index> <last-index>
+   ```
+10. Create Provider Orgnaizations for students:
+   Same as in the previous step, replace *first-index* and *last-index* in the following command accordingly:
+   ```
+   scripts/07n-apic-new-porg-pot.sh <first-index> <last-index>
+   ```
 </details>
 &nbsp; 
 
