@@ -389,7 +389,7 @@ H) Configure Provider Organization per student (partial manual process):
    ![Mailpit Notification](images/Mailpit_Notification.png)
    Open the email to confirm everything is OK checking the email is associated with the student you are configuring and click on the link included in the email:
    ![Mailpit Email Detail](images/Mailpit_Email_Detail.png)
-   You will be presented with a page to reset the *admin* password for the student password. Click the "sign-in" button to proceed. See image for reference:
+   You will be presented with a page to reset the *admin* password for the student's portal. Click the "sign-in" button to proceed. See image for reference:
    ![APIC DevPortal Reset Password](images/APIC_DevPortal_ResetPwd.png)
    Enter the password for *admin* following the guidelines in the page and click "Submit". See image for reference:
    ![APIC DevPortal Change Password](images/APIC_DevPortal_ChangePwd.png)
