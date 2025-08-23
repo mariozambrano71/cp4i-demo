@@ -355,7 +355,8 @@ G) Deploy APIC:
 <summary>
 H) Configure Provider Organization per student:
 </summary>
-   Repeat all the steps for each student
+      Repeat all the steps for each student
+      
 1. Enable portal:
    Replace <porg-name> by "student*n*-porg" making sure you change the letter *n* by the student number, for instance for student 1 you will use *student1-porg* and so on:
    ```
