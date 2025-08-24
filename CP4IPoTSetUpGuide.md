@@ -364,9 +364,9 @@ H) Configure Provider Organization per student (partial manual process):
 
 1. Enable portal:
    
-   Replace "porg-name" argument by "student*n*-porg" making sure you change the letter *n* by the student number, for instance for student 1 you will use *student1-porg* and so on:
+   Based on the number of students you configured in step C.2.2 replace *student-number* in the following command accordingly:
    ```
-   scripts/14b-apic-config-catalogs-pot.sh <porg-name>
+   scripts/14b-apic-config-catalogs-pot.sh <student-number>
    ```
    You will get a message like the one below with your own host name:
    ```
@@ -395,17 +395,105 @@ H) Configure Provider Organization per student (partial manual process):
    ![APIC DevPortal Change Password](images/APIC_DevPortal_ChangePwd.png)
 2. Configure Consumer Organization:
 
-   Same as previous step, replace "porg-name" argument by "student*n*-porg" using the same student number:
+   Replace the "student-number" argument by the same value you used in the previous step:
    ```
-   scripts/14c-apic-new-consumer-org-pot.sh <porg-name>
+   scripts/14c-apic-new-consumer-org-pot.sh <student-number>
    ```
    Follow the same actions as the previous step to get the token required to complete the script using a new tab in the same **incognito** or **private** window of the browser.
 3. Get Dev Portal info:
-   Same as previous step, replace "porg-name" argument by "student*n*-porg" using the same student number:
+   Same as previous step, replace "student-number" accordingly:
    ```
-   scripts/14f-apic-ptl-access-info.sh <porg-name>
+   scripts/14f-apic-ptl-access-info.sh <student-number>
    ```
    Write down the information to share with students during the PoT.
+</details>
+&nbsp; 
+
+<details>
+<summary>
+I) Deploy App Connect: 
+</summary>
+
+1. Install App Connect Catalog Source:
+   ```
+   oc apply -f catalog-sources/${CP4I_VER}/10-app-connect-catalog-source.yaml 
+   ```
+   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
+   ```
+   echo -n -e "\033[1;33m";oc get catalogsources appconnect-operator-catalogsource -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
+   ```
+   You should get a response like this:
+   ```
+   READY
+   ```
+2. Install App Connect Operator:
+   ```
+   oc apply -f subscriptions/${CP4I_VER}/07-app-connect-subscription.yaml
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   ```
+   You should get a response like this:
+   ```
+   Succeeded
+   ```
+3. Update App Connect Operator configuration:
+   ```
+   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc patch csv/$SUB_NAME -n openshift-operators --type="json" --patch-file resources/88b-ace-operator-patch.json
+   ```
+4. Deploy ACE Dashboard instances:
+   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   ```
+   scripts/09a-ace-dashboard-inst-deploy-pot.sh <first-index> <last-index>
+   ```
+5. Deploy Switch Server instances:
+   Same as the previous step, replace the two arguments accordingly:
+   ```
+   scripts/09b-ace-switch-server-inst-deploy-pot.sh <first-index> <last-index>
+   ```
+6. Deploy Designer Authoring instances:
+   Same as the previous two step, replace the arguments accordingly:
+   ```
+   scripts/09c-ace-designer-inst-deploy-pot.sh <first-index> <last-index>
+   ```
+</details>
+&nbsp; 
+
+<details>
+<summary>
+J) Deploy Enterprise Messaging - MQ: 
+</summary>
+
+1. Install MQ Catalog Source:
+   ```
+   oc apply -f catalog-sources/${CP4I_VER}/09-mq-catalog-source.yaml 
+   ```
+   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
+   ```
+   echo -n -e "\033[1;33m";oc get catalogsources ibmmq-operator-catalogsource -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
+   ```
+   You should get a response like this:
+   ```
+   READY
+   ```
+2. Install MQ Operator:
+   ```
+   oc apply -f subscriptions/${CP4I_VER}/06-mq-subscription.yaml
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```
+   SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   ```
+   You should get a response like this:
+   ```
+   Succeeded
+   ```
+3. Deploy MQ Queue Manager instance:
+   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   ```
+   scripts/10b-qmgr-inst-deploy-pot.sh <first-index> <last-index>
+   ```
 </details>
 &nbsp; 
 

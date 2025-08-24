@@ -1,4 +1,7 @@
 #!/bin/sh
+# INPUT ARGUMENTS
+MIN_IND="1"
+MAX_IND="20"
 # This script requires the oc command being installed in your environment
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
@@ -15,8 +18,15 @@ fi
 echo "Setting APIC variables..."
 if [ -z "$USER_NAME" ]
 then
-    if [ "$#" -ge "1" ]; then
-        APIC_PROVIDER_ORG="$1"
+    if [ "$#" -ge "1" ]
+    then
+        if [[ "$1" -ge "$MIN_IND" && "$1" -le "$MAX_IND" ]]
+        then
+            APIC_PROVIDER_ORG="student$1-porg"
+        else
+            echo -e "${RED_BOLD}Argument is invalid. Student Number needs to be a number between 1 and 20.${RESET}"
+            exit 1
+        fi
     else
         APIC_PROVIDER_ORG='cp4i-demo-org'
     fi 
