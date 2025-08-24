@@ -181,6 +181,7 @@ E) Configure Keycloak:
 </summary>
 
 1. Create UserGroups, Users, and assign Roles:
+
    Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/80z-keycloak.sh <first-index> <last-index>
@@ -443,16 +444,19 @@ I) Deploy App Connect:
    SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc patch csv/$SUB_NAME -n openshift-operators --type="json" --patch-file resources/88b-ace-operator-patch.json
    ```
 4. Deploy ACE Dashboard instances:
+   
    Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/09a-ace-dashboard-inst-deploy-pot.sh <first-index> <last-index>
    ```
 5. Deploy Switch Server instances:
+   
    Same as the previous step, replace the two arguments accordingly:
    ```
    scripts/09b-ace-switch-server-inst-deploy-pot.sh <first-index> <last-index>
    ```
 6. Deploy Designer Authoring instances:
+   
    Same as the previous two step, replace the arguments accordingly:
    ```
    scripts/09c-ace-designer-inst-deploy-pot.sh <first-index> <last-index>
