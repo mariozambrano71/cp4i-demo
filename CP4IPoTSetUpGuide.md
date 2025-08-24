@@ -490,6 +490,7 @@ J) Deploy Enterprise Messaging - MQ:
    Succeeded
    ```
 3. Deploy MQ Queue Manager instance:
+   
    Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/10b-qmgr-inst-deploy-pot.sh <first-index> <last-index>
