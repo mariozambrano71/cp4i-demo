@@ -346,11 +346,13 @@ G) Deploy APIC:
    scripts/07g-apic-new-porg-cs.sh
    ```
 9. Populate users in APIC OIDC Registry:
+   
    Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/07m-apic-new-users.sh <first-index> <last-index>
    ```
 10. Create Provider Orgnaizations for students:
+   
    Same as in the previous step, replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/07n-apic-new-porg-pot.sh <first-index> <last-index>
