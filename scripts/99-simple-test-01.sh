@@ -27,7 +27,7 @@ USER_PASSWORD='0987654321'
 STUDENT_PASSWORD='abcdefghij'
 for i in $(seq $FROM_IND $TO_IND)
 do
-    STUDENT_NAME=="student$i"
+    STUDENT_NAME="student$i"
     ( echo "cat <<EOF" ; cat templates/template-openldap-seed-student.txt ;) | \
         STUDENT_NAME=${STUDENT_NAME} \
         STUDENT_PASSWORD=${USER_PASSWORD} \
