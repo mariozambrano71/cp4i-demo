@@ -407,7 +407,7 @@ H) Configure Provider Organization per student (partial manual process):
    ```
    scripts/14c-apic-new-consumer-org-pot.sh <student-number>
    ```
-   Follow the same steps as the previous section to get the token required to complete the script using a new tab in the same **incognito** or **private** window of the browser you used before.
+   Follow the same steps as the previous section to get the token required to complete the script using a new tab in the same **incognito** or **private** window of the browser you used before. Note this time you will not be asked to enter the credentials since you are using the same browser.
    
    Once you complete the steps you can close the **incognito** or **private** window to get ready for the next student if needed.
 3. Get Dev Portal info:
