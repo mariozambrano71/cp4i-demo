@@ -1,7 +1,6 @@
 # CP4I Proof of Technology (aka PoT) set up guide.
 
-This repository provides assets to help set up an OCP cluster to be used with 
-the **IBM Integration PoT Labs** described in [this repo](https://ibm-cloudintegration.github.io/CP4I-PoT-Public/)
+This repository provides assets to help set up an OCP cluster to be used with the **IBM Integration PoT Labs** described in [this repo](https://ibm-cloudintegration.github.io/CP4I-PoT-Public/)
 
 <details>
 <summary>
@@ -29,7 +28,7 @@ A) Provision OCP Cluster in TechZone:
 B) Set environment variables and default storage class for your cluster:
 </summary>
 
-1. Set the CP4I version to the latest CD versions to get the latest and gratest features of CP4I and the underlying capabilities, so use the following command:
+1. Set the CP4I version to the latest CD versions to get the latest and greatest features of CP4I and the underlying capabilities, so use the following command:
    ```
    export CP4I_VER=CD
    ```
@@ -50,8 +49,10 @@ C) Deploy and Configure OpenLdap and users:
 </summary>
 
 1. Install OpenLdap:
+
+   Decide how many students you need to set up and replace *first-index* and *last-index* in the following command accordingly:
    ```
-   scripts/80a-openldap-install.sh
+   scripts/80a-openldap-install.sh <first-index> <last-index>
    ```
    Write down the passwords provide by the script because you will use them later on to login to the cluster as proctor and you will share them with the students during the PoT.
    Confirm the deployment has completed successfully before moving to the next step:
@@ -68,7 +69,7 @@ C) Deploy and Configure OpenLdap and users:
       export ENT_KEY=<my-key>
       ``` 
       If do not have a key available already, you can get the key from the [Container software library](https://myibm.ibm.com/products-services/containerlibrary).
-   2. Decide how many students you need to set up and replace *first-index* and *last-index* in the following command accordingly:
+   2. Execute the following script replacing *first-index* and *last-index* based on the number of students you configured in step C.1:
       ```
       scripts/80b-openldap-users-config.sh <first-index> <last-index>
       ```
@@ -157,7 +158,7 @@ D) Install Platform UI and pre-requisites:
    ```
 9. Deploy the Platform UI instance:
    ```
-   oc apply -f instances/$CP4I_VER/common/01-platform-navigator-pot-instance.yaml -n tools
+   scripts/03a-platform-navigator-inst-deploy-pot.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -182,7 +183,7 @@ E) Configure Keycloak:
 
 1. Create UserGroups, Users, and assign Roles:
 
-   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/80z-keycloak.sh <first-index> <last-index>
    ```
@@ -325,9 +326,9 @@ G) Deploy APIC:
    ```
    Succeeded
    ```
-6. Deploy APIC instance with basis configuration:
+6. Deploy APIC instance with basic configuration:
    ```
-   oc apply -f instances/$CP4I_VER/$OCP_TYPE/04-apic-pot-instance.yaml -n tools
+   scripts/07d-apic-inst-deploy-pot.sh
    ```
    Confirm the installation completed successfully before moving to the next step running the following commands:
    ```
@@ -347,7 +348,7 @@ G) Deploy APIC:
    ```
 9. Populate users in APIC OIDC Registry:
    
-   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/07m-apic-new-users.sh <first-index> <last-index>
    ```
@@ -365,44 +366,50 @@ G) Deploy APIC:
 H) Configure Provider Organization per student (partial manual process):
 </summary>
 
-1. Enable portal:
-   
-   Based on the number of students you configured in step C.2.2 replace *student-number* in the following command accordingly:
-   ```
-   scripts/14b-apic-config-catalogs-pot.sh <student-number>
-   ```
-   You will get a message like the one below with your own host name:
-   ```
-   Please copy and paste the url https://apim-demo-mgmt-api-manager-tools.apps.68a87c8c461b5497ae78c6be.ap1.techzone.ibm.com/manager/auth/manager/sign-in/?from=TOOLKIT to a browser to start the authentication process.
-   Do you want to open the url in default browser? [y/n]:
-   ```
-   I suggest you select "n" and use an **incognito** or **private** window to avoid issues with cookies and then copy the URL and paste it to your browser.
-   In the browser you will be directed to the APIC login page as shown below. Click on "Cloud Pak User Registry" to get to the next screen.
-   ![APIC Manager Access](images/APIC_Manager_Access.png)
-   Grab the student credentials you got in step C.1 and enter them as shown below:
-   ![APIC Manager Login](images/APIC_Manager_Login.png)
-   As a result you will get a page with the token, copy it since you will use in the next step. See image for reference:
-   ![APIC Manager Token](images/APIC_Manager_Token.png)
-   Go back to the terminal and paste the token and type "Enter" to complete the script:
-   ```
-   API Key? xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
-   ```
-   Wait for the Dev Portal to get ready to move to the next step.
-   In your browser navigate to the *mailpit* UI and wait for the email notification from APIC. See image for reference:
-   ![Mailpit Notification](images/Mailpit_Notification.png)
-   Open the email to confirm everything is OK checking the email is associated with the student you are configuring and click on the link included in the email:
-   ![Mailpit Email Detail](images/Mailpit_Email_Detail.png)
-   You will be presented with a page to reset the *admin* password for the student's portal. Click the "sign-in" button to proceed. See image for reference:
-   ![APIC DevPortal Reset Password](images/APIC_DevPortal_ResetPwd.png)
-   Enter the password for *admin* following the guidelines in the page and click "Submit". See image for reference:
-   ![APIC DevPortal Change Password](images/APIC_DevPortal_ChangePwd.png)
+1. Create Catalog and Enable Developer Portal:
+   1. Configure Catalog and Dev Portal:
+
+      Based on the number of students you configured in step C.1 replace *student-number* in the following command accordingly:
+      ```
+      scripts/14b-apic-config-catalogs-pot.sh <student-number>
+      ```
+   2. Get Token to complete script:
+      1. Type "n" and hit "Enter" in the message you are presented in the terminal from previous step. The message will be similar to the following with your own host name:
+         ```
+         Please copy and paste the url https://apim-demo-mgmt-api-manager-tools.apps.68a87c8c461b5497ae78c6be.ap1.techzone.ibm.com/manager/auth/manager/sign-in/?from=TOOLKIT to a browser to start the authentication process.
+         Do you want to open the url in default browser? [y/n]:
+         ```
+      2. Copy the URL as instructed.
+      3. Without closing the terminal, open an **incognito** or **private** window in your browser of choice and paste the URL you copied in the previous step.
+      4. Click on "Cloud Pak User Registry" in the page you are presented to get to the login page. See image for reference: 
+         ![APIC Manager Access](images/APIC_Manager_Access.png)
+      5. Grab the student credentials you got in step C.1, enter them and clock the *Log in* button as shown in the image:
+         ![APIC Manager Login](images/APIC_Manager_Login.png)
+      6. Click the *Copy" button to get the token you are presented. See image for reference:
+         ![APIC Manager Token](images/APIC_Manager_Token.png)
+      7. Go back to the terminal and paste the token and type "Enter" to complete the script:
+         ```
+         API Key? xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+         ```
+   3. Navigate to the *mailpit* UI in a regular window of your browser and wait for the email notification from APIC to confirm the Dev Portal is ready. See image for reference:
+      ![Mailpit Notification](images/Mailpit_Notification.png)
+   4. Click on the entry in the *mailpit* UI to open the email to confirm everything is OK checking the email is associated with the student you are configuring.
+   5. Click on the link included in the email to reset the *admin* password for the student's portal. See image for reference:
+      ![Mailpit Email Detail](images/Mailpit_Email_Detail.png)
+   6. Click the "Sign-in" button in the page you are presented to proceed. See image for reference:
+      ![APIC DevPortal Reset Password](images/APIC_DevPortal_ResetPwd.png)
+   7. Enter the password for *admin* following the guidelines in the page and click "Submit". See image for reference:
+      ![APIC DevPortal Change Password](images/APIC_DevPortal_ChangePwd.png)
+      The Catalog and Dev Portal have been created. You can close the browse and move to the next step.
 2. Configure Consumer Organization:
 
    Replace the "student-number" argument by the same value you used in the previous step:
    ```
    scripts/14c-apic-new-consumer-org-pot.sh <student-number>
    ```
-   Follow the same actions as the previous step to get the token required to complete the script using a new tab in the same **incognito** or **private** window of the browser.
+   Follow the same steps as the previous section to get the token required to complete the script using a new tab in the same **incognito** or **private** window of the browser you used before.
+   
+   Once you complete the steps you can close the **incognito** or **private** window to get ready for the next student if needed.
 3. Get Dev Portal info:
    Same as previous step, replace "student-number" accordingly:
    ```
@@ -447,7 +454,7 @@ I) Deploy App Connect:
    ```
 4. Deploy ACE Dashboard instances:
    
-   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/09a-ace-dashboard-inst-deploy-pot.sh <first-index> <last-index>
    ```
@@ -497,7 +504,7 @@ J) Deploy Enterprise Messaging - MQ:
    ```
 3. Deploy MQ Queue Manager instance:
    
-   Based on the number of students you configured in step C.2.2 replace *first-index* and *last-index* in the following command accordingly:
+   Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/10b-qmgr-inst-deploy-pot.sh <first-index> <last-index>
    ```

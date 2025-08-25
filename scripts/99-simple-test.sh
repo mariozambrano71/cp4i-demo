@@ -49,9 +49,25 @@ RESET='\033[0m'
 #else
 #    echo "Usage: $0 <student-porg>"
 #fi
-if [[ "$TERM_PROGRAM" == "vscode" ]]; then
-    echo "Running in VS Code terminal."
-    # Further checks to distinguish between direct invocation and invocation by another script
+#if [[ "$TERM_PROGRAM" == "vscode" ]]; then
+#    echo "Running in VS Code terminal."
+#    # Further checks to distinguish between direct invocation and invocation by another script
+#else
+#    echo "Not running in VS Code terminal."
+#fi
+SEARCH_STRING="student0"
+FILE_NAME="openldap-seed-configuration.txt"
+
+# Search for the string in the file and print matching lines
+#grep "$SEARCH_STRING" "$FILE_NAME"
+
+#grep -i "$SEARCH_STRING" "$FILE_NAME"
+
+#grep -c "$SEARCH_STRING" "$FILE_NAME"
+
+grep -q "$SEARCH_STRING" "$FILE_NAME"
+if [ $? -eq 0 ]; then
+    echo "String found."
 else
-    echo "Not running in VS Code terminal."
+    echo "String not found."
 fi
