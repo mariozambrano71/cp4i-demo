@@ -4,7 +4,7 @@ These assets were initially created to support the **OpenShift Cluster (VMware o
 
 ![TechZone Collection](images/TZ_Collection_OCPV.png)
 
-When making the reservation select **v4.16** for the OCP version and 5 nodes with 32 cores and 128 GB of memory to get the best results. Note you can use OCP v4.15 but I recommend you use the latest version if possible. Note that with the new OCP-V type of cluster in TechZone you do not need to select storage type because automatically provisions external ODF storage. The following image shows the recommended values:
+When making the reservation select **v4.18** for the OCP version and 5 nodes with 32 cores and 128 GB of memory to get the best results. Note you can use OCP v4.15 but I recommend you use the latest version if possible. Note that with the new OCP-V type of cluster in TechZone you do not need to select storage type because automatically provisions external ODF storage. The following image shows the recommended values:
 
 ![TechZone Reservation](images/TZ_Reservation_OCPV.png)
 
