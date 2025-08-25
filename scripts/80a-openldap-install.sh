@@ -75,7 +75,7 @@ then
             STUDENT_NAME="student$i"
             ( echo "cat <<EOF" ; cat templates/template-openldap-seed-student.txt ;) | \
                 STUDENT_NAME=${STUDENT_NAME} \
-                STUDENT_PASSWORD=${USER_PASSWORD} \
+                STUDENT_PASSWORD=${STUDENT_PASSWORD} \
                 sh > openldap-seed-student.txt
             cat openldap-seed-student.txt >> openldap-seed-configuration.txt
         done
