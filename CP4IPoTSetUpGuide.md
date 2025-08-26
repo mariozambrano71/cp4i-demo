@@ -391,16 +391,6 @@ H) Configure Provider Organization per student (partial manual process):
          ```
          API Key? xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
          ```
-   3. Navigate to the *mailpit* UI in a regular window of your browser and wait for the email notification from APIC to confirm the Dev Portal is ready. See image for reference:
-      ![Mailpit Notification](images/Mailpit_Notification.png)
-   4. Click on the entry in the *mailpit* UI to open the email to confirm everything is OK checking the email is associated with the student you are configuring.
-   5. Click on the link included in the email to reset the *admin* password for the student's portal. See image for reference:
-      ![Mailpit Email Detail](images/Mailpit_Email_Detail.png)
-   6. Click the "Sign-in" button in the page you are presented to proceed. See image for reference:
-      ![APIC DevPortal Reset Password](images/APIC_DevPortal_ResetPwd.png)
-   7. Enter the password for *admin* following the guidelines in the page and click "Submit". See image for reference:
-      ![APIC DevPortal Change Password](images/APIC_DevPortal_ChangePwd.png)
-      The Catalog and Dev Portal have been created. You can close the browse and move to the next step.
 2. Configure Consumer Organization:
 
    Replace the "student-number" argument by the same value you used in the previous step:
