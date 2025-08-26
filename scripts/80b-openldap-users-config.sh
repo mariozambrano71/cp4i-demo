@@ -38,38 +38,16 @@ then
             oc new-project $NS > /dev/null 2>&1
 
             echo -e "${BLUE_BOLD}Granting full access to $NS's namespace and view access to all other namespaces${RESET}"
+            ( echo "cat <<EOF" ; cat templates/template-openlad-role-binding.yaml ;) | \
+                USER_NAME=${NS} \
+                sh > openlad-role-binding.yaml
+            oc apply -f openlad-role-binding.yaml
 
-cat << EOF | oc apply -f -
-kind: RoleBinding
-apiVersion: rbac.authorization.k8s.io/v1
-metadata:
-  name: '$NS:admin'
-  namespace: $NS
-subjects:
-  - kind: User
-    apiGroup: rbac.authorization.k8s.io
-    name: $NS
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: admin
-EOF
-
-      echo -e "${BLUE_BOLD}Granting view access for student$i to all other namespaces in the cluster${RESET}"
-cat << EOF | oc apply -f -
-kind: ClusterRoleBinding
-apiVersion: rbac.authorization.k8s.io/v1
-metadata:
-  name: '$NS:view'
-subjects:
-  - kind: User
-    apiGroup: rbac.authorization.k8s.io
-    name: $NS
-roleRef:
-  apiGroup: rbac.authorization.k8s.io
-  kind: ClusterRole
-  name: cluster-reader
-EOF
+            echo -e "${BLUE_BOLD}Granting view access for student$i to all other namespaces in the cluster${RESET}"
+            ( echo "cat <<EOF" ; cat templates/template-openlad-cluster-role-binding.yaml ;) | \
+                USER_NAME=${NS} \
+                sh > openlad-cluster-role-binding.yaml
+            oc apply -f openlad-cluster-role-binding.yaml
 
             echo -e "${BLUE_BOLD}Creating ibm-entitlement-key in namespace $NS${RESET}"  
             oc create secret docker-registry ibm-entitlement-key \
@@ -77,6 +55,10 @@ EOF
                 --docker-password=$ENT_KEY \
                 --docker-server=$DOCKER_SERVER \
                 --namespace=$NS
+
+            echo -e "${BLUE_BOLD}Cleaning up temp files..${RESET}."
+            rm -f openlad-role-binding.yaml
+            rm -f openlad-cluster-role-binding.yaml
 
         done
         echo -e "${GREEN_BOLD}Done!${RESET}"

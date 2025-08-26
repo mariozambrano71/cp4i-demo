@@ -79,8 +79,8 @@ then
                 sh > openldap-seed-student.txt
             cat openldap-seed-student.txt >> openldap-seed-configuration.txt
         done
-        cat templates/template-openldap-seed-admin-group.txt >> openldap-seed-configuration.txt
-        cat templates/template-openldap-seed-student-group.txt >> openldap-seed-configuration.txt
+        cat resources/80a-openldap-seed-admin-group.txt >> openldap-seed-configuration.txt
+        cat resources/80b-openldap-seed-student-group.txt >> openldap-seed-configuration.txt
         for i in $(seq $FROM_IND $TO_IND)
         do
             echo "uniquemember: uid=student$i,ou=People,dc=ibm,dc=com" >> openldap-seed-configuration.txt
