@@ -485,11 +485,11 @@ J) Deploy APIC:
       ```
       Confirm the mail server has been deployed successfully before moving to the next step running the following command:
       ```
-      oc get deployment mailpit -n mailpit -o jsonpath='{.status.conditions[0].status}';echo
+      oc get deployment mailpit -n mailpit -o jsonpath='{.status.conditions[0].type}{": "}{.status.conditions[0].status}';echo
       ```
       You should get a response like this:
       ```
-      True
+      Available: True
       ```
    3. Create Mail Server Service and Route:
       ```
