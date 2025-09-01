@@ -56,7 +56,7 @@ Based on the type of OCP cluster you have provisioned, you will need to set up a
 
 Do not forget to clone repo `cp4i-ace-artifacts` to your workstation alongside with this repo. The repo is located [here](https://github.ibm.com/joel-gomez/cp4i-ace-artifacts), it includes the App Connect Integrations. And check the list of pre-requisites before using this guide using the following command:
       ```
-      scripts/00a-cp4i-prereq-vaidation.sh
+      scripts/00a-cp4i-tools-prereq-vaidation.sh
       ```
 
 Once you confirm you have the required tools in your workstation you are ready to use the following guide. 
@@ -111,11 +111,15 @@ A) Set environment variables:
 B) Prepare your cluster:
 </summary>
 
-1. Set a default storage class for your cluster. If you have provisioned your OCP cluster in Tech Zone you can use the following script to set the proper default storage class:
+1. Validate the OCP cluster meets the minimum requirements using the following script:
+   ```
+   scripts/00a-cp4i-prereq-vaidation.sh
+   ```
+2. Set a default storage class for your cluster. If you have provisioned your OCP cluster in Tech Zone you can use the following script to set the proper default storage class:
    ```
    scripts/99-odf-tkz-set-scs.sh
    ```
-2. Configure image registry for your cluster. If you have provisioned your OCP cluster in Tech Zone using OCP-V you can use the following script to enable the image registry:
+3. Configure image registry for your cluster. If you have provisioned your OCP cluster in Tech Zone using OCP-V you can use the following script to enable the image registry:
    ```
    scripts/99-setup-image-registry.sh
    ```
