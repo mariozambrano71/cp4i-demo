@@ -17,7 +17,7 @@ if [ ! command -v jq &> /dev/null ]; then echo -e "${RED_BOLD}jq could not be fo
 if [ ! command -v yq &> /dev/null ]; then echo -e "${RED_BOLD}yq could not be found${RESET}"; exit 1; fi;
 if [ ! command -v awk &> /dev/null ]; then echo -e "${RED_BOLD}awk could not be found${RESET}"; exit 1; fi;
 if [ ! command -v apic &> /dev/null ]; then echo -e "${RED_BOLD}apic could not be found${RESET}"; exit 1; fi;
-echo -e "${YELLOW_BOLD}The minimum Pre-requisites are met to use this repo.${RESET}"
+echo -e "${YELLOW_BOLD}The minimum Tools required by this repo are available in your workstation. You can proceed.${RESET}"
 if [ ! command -v podman &> /dev/null ]; then echo -e "${RED_BOLD}podman could not be found${RESET}"; exit 1; fi;
 if [ ! command -v runmqakm &> /dev/null ]; then echo -e "${RED_BOLD}runmqakm could not be found${RESET}"; exit 1; fi;
-echo -e "${YELLOW_BOLD}The optional pre-requisites are met as well, you can use the EEM section if you want to.${RESET}"
+echo -e "${YELLOW_BOLD}The optional Tools required are available as well, you can use the ACE & EEM section if you want to.${RESET}"
