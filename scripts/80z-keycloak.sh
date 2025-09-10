@@ -257,7 +257,7 @@ then
                          --arg role_id $cp4i_role_id \
                          --arg role_name $cp4i_role_name \
                          '[{id: $role_id, name: $role_name}]' > keycloak-roles-config.json
-                         cp4i_roles=("dashboard-admin" "dashboard-viewer" "designerauthoring-admin" "queuemanager-webuser")
+                         cp4i_roles=("eventstreams-admin" "dashboard-admin" "dashboard-viewer" "designerauthoring-admin" "queuemanager-webuser")
                          #cp4i_roles=("assets-viewer")
                          for cp4i_role_name in "${cp4i_roles[@]}"
                          do
