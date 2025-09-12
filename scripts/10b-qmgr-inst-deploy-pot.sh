@@ -43,7 +43,7 @@ then
                 MQ_VERSION='9.4.2.1-r2'
                 ;;
             "CD")
-                MQ_VERSION='9.4.3.0-r2'
+                MQ_VERSION='9.4.3.1-r1'
                 ;;
         esac
         echo -e "${BLUE_BOLD}Setting Storage Class...${RESET}"

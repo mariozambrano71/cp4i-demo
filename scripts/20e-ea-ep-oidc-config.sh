@@ -9,7 +9,7 @@ OCP_FQDN=${OCP_FQDN} \
 CP4I_KC_CLIENT_ID=${CP4I_KC_CLIENT_ID} \
 sh > ep-keycloak-client.yaml
 echo "Creating Keycloak Client..."
-oc apply -f ep-keycloak-client.yaml
+oc apply -f ep-keycloak-client.yaml -n tools
 echo "Cleaning up temp files..."
 rm -f ep-keycloak-client.yaml
 echo "EP Keycloak client created."
