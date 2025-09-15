@@ -1618,6 +1618,7 @@ Q) Deploy Event Processing (optional):
 4. Deploy Apache Flink instance:
    ```
    oc apply -f instances/${CP4I_VER}/21-ea-flink-instance.yaml -n tools
+   oc apply -f instances/${CP4I_VER}/21-ea-flink-cp4i-instance.yaml -n tools
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```

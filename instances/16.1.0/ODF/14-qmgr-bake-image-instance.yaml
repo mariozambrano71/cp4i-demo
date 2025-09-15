@@ -25,7 +25,7 @@ spec:
     availability:
       type: SingleInstance
     logFormat: JSON
-  version: 9.4.0.12-r1
+  version: 9.4.0.15-r1
   web:
     console:
       authentication:
