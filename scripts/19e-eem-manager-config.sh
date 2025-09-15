@@ -12,8 +12,10 @@ echo "Event Endpoint Manager Configuration..."
 ###################
 EEM_INST_NAME='eem-demo-mgr'
 EEM_NAMESPACE='tools'
+#EEM_NAMESPACE='event-automation'
 ES_INST_NAME='es-demo'
 ES_NAMESPACE='tools'
+#ES_NAMESPACE='cp4i-eventstreams'
 CLEAN_CONFIG='true'
 ##########################
 # PREPARE CONFIG CONTENT #
