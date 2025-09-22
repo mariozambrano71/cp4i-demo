@@ -28,6 +28,7 @@ spec:
       queueManager:
         type: persistent-claim
       defaultClass: ${OCP_BLOCK_STORAGE}
+      defaultDeleteClaim: true
     availability:
       type: SingleInstance
     ini:
