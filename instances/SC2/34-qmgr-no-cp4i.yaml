@@ -38,7 +38,7 @@ spec:
             - mq-demo-resources.ini
     mqsc:
       - configMap:
-          name: mq-demo-mqsc
+          name: mq-ldap-mqsc
           items:
             - mq-demo-resources.mqsc
   version: ${MQ_VERSION}

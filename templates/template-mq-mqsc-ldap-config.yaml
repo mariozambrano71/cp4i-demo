@@ -1,0 +1,38 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: mq-ldap-mqsc
+  labels:
+    assembly.integration.ibm.com/tools.jgr-demo: 'true'
+data:
+  mq-demo-resources.mqsc: |
+    *##########################################################
+    * MQ Resources for LDAP Integration
+    *##########################################################
+    DEFINE AUTHINFO(USE.LDAP) AUTHTYPE(IDPWLDAP) ADOPTCTX(YES) +
+    CONNAME('ldap://openldap.openldap.svc:389') CHCKLOCL(OPTIONAL) CHCKCLNT(REQUIRED) +
+    CLASSGRP('groupOfUniqueNames') CLASSUSR('inetOrgPerson') FINDGRP('uniquemember') +
+    BASEDNG('dc=ibm,dc=com') BASEDNU('dc=ibm,dc=com') LDAPUSER('cn=admin,dc=ibm,dc=com') +
+    LDAPPWD('${ADMIN_PASSWORD}') SHORTUSR('sn') GRPFIELD('cn') USRFIELD('cn') +
+    AUTHORMD(SEARCHGRP) NESTGRP(YES)
+    ALTER QMGR CONNAUTH(USE.LDAP)
+    REFRESH SECURITY (*)
+    SET AUTHREC PROFILE('QMGRNOCP4I') GROUP('potadmins') OBJTYPE(QMGR) AUTHADD(CONNECT,INQ, ALLADM)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(QUEUE) AUTHADD(ALLADM, CRT, BROWSE, INQ, PUT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(TOPIC) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(CHANNEL) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(PROCESS) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(NAMELIST) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(AUTHINFO) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(CLNTCONN) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(LISTENER) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(SERVICE) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('**') GROUP('potadmins') OBJTYPE(COMMINFO) AUTHADD(ALLADM, CRT)
+    SET AUTHREC PROFILE('SYSTEM.MQEXPLORER.REPLY.MODEL') GROUP('potadmins') OBJTYPE(QUEUE) AUTHADD(DSP, INQ, GET)
+    SET AUTHREC PROFILE('SYSTEM.ADMIN.COMMAND.QUEUE') GROUP('potadmins') OBJTYPE(QUEUE) AUTHADD(DSP, INQ, PUT)
+
+
+
+
+
+
