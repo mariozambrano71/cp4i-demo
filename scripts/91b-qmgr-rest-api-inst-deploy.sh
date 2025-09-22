@@ -43,7 +43,7 @@ case "$OCP_TYPE" in
       ;;
 esac
 echo "Preparing mqweb ConfigMap..."
-( echo "cat <<EOF" ; cat templates/template-mq-web-config.yaml ;) | \
+( echo "cat <<EOF" ; cat templates/template-mq-web-config-rest.yaml ;) | \
 MQ_USER_ID=${MQ_USER_ID} \
 MQ_USER_PWD=${MQ_USER_PWD} \
 sh > mq-web-config.yaml
@@ -60,7 +60,13 @@ oc create secret -n tools generic keda-mq-secret \
     --from-file=key=tls.key
 if [[ -z "$(oc get configmap mq-demo-mqsc -n tools --ignore-not-found --no-headers)" ]]
 then
+    echo "Creating mqsc ConfigMap..."
     oc apply -f resources/03c-qmgr-mqsc-config.yaml -n tools
+fi
+if [[ -z "$(oc get configmap mq-demo-ini -n tools --ignore-not-found --no-headers)" ]]
+then
+    echo "Creating ini ConfigMap..."
+    oc apply -f resources/03g-qmgr-ini-config.yaml -n tools
 fi
 echo "Preparing queue manager deployment manifest..."
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/31-qmgr-rest-api.yaml ;) | \
