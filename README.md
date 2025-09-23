@@ -429,7 +429,7 @@ I) Deploy Asset Repo (optional):
    ```
    Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
    ```
-   oc get catalogsources ibm-integration-asset-repository-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
+   echo -n -e "\033[1;33m";oc get catalogsources ibm-integration-asset-repository-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -441,7 +441,7 @@ I) Deploy Asset Repo (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
