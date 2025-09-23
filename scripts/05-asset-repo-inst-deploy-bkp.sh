@@ -1,45 +1,46 @@
-#!/bin/sh
+#!/bin/bash
 # This script requires the oc command being installed in your environment
-# Before running the script you need to set two environment variables called "MAILTRAP_USER" and "MAILTRAP_PWD" with your maintrap info, using these command: 
-# "export MAILTRAP_USER=my-mailtrap-user"
-# "export MAILTRAP_PWD=my-mailtrap-pwd"
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER is set to" $CP4I_VER
-echo "OCP_TYPE is set to" $OCP_TYPE
-echo "MAILTRAP_USER is set to" $MAILTRAP_USER
-echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
+# BOLD COLORS
+BLACK_BOLD='\033[1;30m'
+RED_BOLD='\033[1;31m'
+GREEN_BOLD='\033[1;32m'
+YELLOW_BOLD='\033[1;33m'
+BLUE_BOLD='\033[1;34m'
+MAGENTA_BOLD='\033[1;35m'
+CYAN_BOLD='\033[1;36m'
+WHITE_BOLD='\033[1;37m'
+RESET='\033[0m'
+if [ ! command -v oc &> /dev/null ]; then echo -e "${RED_BOLD}oc could not be found${RESET}"; exit 1; fi;
+if [ -z "$CP4I_VER" ]; then echo -e "${RED_BOLD}CP4I_VER not set, it must be provided on the command line${RESET}"; exit 1; fi;
+if [ -z "$OCP_TYPE" ]; then echo -e "${RED_BOLD}OCP_TYPE not set, it must be provided on the command line${RESET}"; exit 1; fi;
+echo -e "${YELLOW_BOLD}CP4I_VER is set to $CP4I_VER${RESET}"
+if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo -e "${RED_BOLD}The CP4I version is not valid${RESET}"; exit 1; fi;
+echo -e "${YELLOW_BOLD}OCP_TYPE is set to $OCP_TYPE${RESET}"
+echo -n -e "${MAGENTA_BOLD}"
 read -p "Press <Enter> to execute script..."
-echo "Deploying Asset Repo instance..."
-oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/02-asset-repo-ai-instance.yaml
-i=0
-echo "Waiting for the Asset Repo instance to get ready..."
-while [ $(oc get assetrepository --no-headers -n tools | awk '{print $2}') != "Ready" ] && [ $i -lt 15 ]
-do
-    echo "Checking status... " $i
-    echo "Sleeping for two minute..."
-    sleep 120
-    let "i++"
-done
-if [ $(oc get assetrepository --no-headers -n tools | awk '{print $2}') != "Ready" ]
-then
-    echo "Something is wrong!"
-    curl --ssl-reqd \
-         --url "smtp://smtp.mailtrap.io:2525" \
-         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
-         --mail-from cp4i-admin@ibm.com \
-         --mail-rcpt cp4i-user@ibm.com \
-         --upload-file email-files/05-asset-repo-inst-deploy-failure.txt
-else
-    echo "Asset Repo is Ready."
-    curl --ssl-reqd \
-         --url "smtp://smtp.mailtrap.io:2525" \
-         --user "${MAILTRAP_USER}:${MAILTRAP_PWD}" \
-         --mail-from cp4i-admin@ibm.com \
-         --mail-rcpt cp4i-user@ibm.com \
-         --upload-file email-files/05-asset-repo-inst-deploy-success.txt 
-fi
-echo "Done!"
+echo -n -e "${RESET}" 
+ASSET_REPO_NAMESPACE='tools'
+echo -e "${BLUE_BOLD}Setting Storage Class...${RESET}"
+case "$OCP_TYPE" in
+    "ODF")
+        OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
+        ;;
+    "ROKS")
+        OCP_BLOCK_STORAGE='ibmc-block-gold'
+        ;;
+    "TZEXT")
+        OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
+        ;;    
+   *)
+      echo -e "${RED_BOLD}Incorrect Storage Class Type. Check Environment Variable OCP_TYPE.${RESET}"
+      exit 1
+      ;;
+esac
+( echo "cat <<EOF" ; cat instances/${CP4I_VER}/02-asset-repo-ai-instance.yaml ;) | \
+OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+sh > 02-asset-repo-ai-instance.yaml
+echo -e "${BLUE_BOLD}Deploying Asset Repo instance...${RESET}"
+oc apply -f 02-asset-repo-ai-instance.yaml -n ${ASSET_REPO_NAMESPACE}
+echo -e "${BLUE_BOLD}Cleaning up temp files..${RESET}."
+rm -f 02-asset-repo-ai-instance.yaml
+echo -e "${GREEN_BOLD}Done! Check progress...${RESET}"

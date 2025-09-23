@@ -1,46 +1,121 @@
 #!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "Deploy Platform Navigator instance." "YELLOW"
+	echo
+	PrintLn "Syntax: 05-asset-repo-inst-deploy.sh [-h|s|t|v|n]" "MAGENTA"
+    echo
+	PrintLn "Options:" "GREEN"
+	PrintLn "h     Print this Help." "CYAN"
+	PrintLn "s     Provide SC Name directly." "CYAN"
+    PrintLn "t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
+    PrintLn "v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "n     Provide CP4I Namespace value." "CYAN"
+	echo
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
 # This script requires the oc command being installed in your environment
-# BOLD COLORS
-BLACK_BOLD='\033[1;30m'
-RED_BOLD='\033[1;31m'
-GREEN_BOLD='\033[1;32m'
-YELLOW_BOLD='\033[1;33m'
-BLUE_BOLD='\033[1;34m'
-MAGENTA_BOLD='\033[1;35m'
-CYAN_BOLD='\033[1;36m'
-WHITE_BOLD='\033[1;37m'
-RESET='\033[0m'
 if [ ! command -v oc &> /dev/null ]; then echo -e "${RED_BOLD}oc could not be found${RESET}"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo -e "${RED_BOLD}CP4I_VER not set, it must be provided on the command line${RESET}"; exit 1; fi;
-if [ -z "$OCP_TYPE" ]; then echo -e "${RED_BOLD}OCP_TYPE not set, it must be provided on the command line${RESET}"; exit 1; fi;
-echo -e "${YELLOW_BOLD}CP4I_VER is set to $CP4I_VER${RESET}"
-if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo -e "${RED_BOLD}The CP4I version is not valid${RESET}"; exit 1; fi;
-echo -e "${YELLOW_BOLD}OCP_TYPE is set to $OCP_TYPE${RESET}"
-echo -n -e "${MAGENTA_BOLD}"
-read -p "Press <Enter> to execute script..."
-echo -n -e "${RESET}" 
-ASSET_REPO_NAMESPACE='tools'
-echo -e "${BLUE_BOLD}Setting Storage Class...${RESET}"
-case "$OCP_TYPE" in
-    "ODF")
-        OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
+
+############################################################
+# Set default values for variables                         #
+############################################################
+if [ -z "$CP4I_VER" ]; then
+    CP4I_VERSION="CD"
+else
+    CP4I_VERSION=$CP4I_VER
+fi
+if [ -z "$OCP_TYPE" ]; then
+    SC_TYPE="TZEXT"
+else
+    SC_TYPE=$OCP_TYPE
+fi
+ASSET_REPO_NAMESPACE="tools"
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":v:n:t:s:h"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # display Help
+			Help
+			exit;;
+		v) # Update version value
+			CP4I_VERSION=$OPTARG;;
+		n) # Update namespace value
+			ASSET_REPO_NAMESPACE=$OPTARG;;
+		t) # Update type value
+			SC_TYPE=$OPTARG;;
+		s) # Update storage class name
+			SC_NAME=$OPTARG;;
+	  \?) # Invalid option
+			echo "Error: Invalid option"
+			exit;;
+	esac
+done
+
+PrintLn "CP4I_VER is set to $CP4I_VERSION" "YELLOW"
+if [ "$CP4I_VERSION" != "16.1.0" ] && [ "$CP4I_VERSION" != "SC2" ] &&
+   [ "$CP4I_VERSION" != "16.1.1" ] && [ "$CP4I_VERSION" != "CD" ]; then 
+   PrintLn "The CP4I version is not valid" "RED"
+   exit 1
+fi
+
+if [ -z $SC_NAME ]; then
+    PrintLn "OCP_TYPE is set to $SC_TYPE" "YELLOW"
+else
+    PrintLn "Storage Class is set to $SC_NAME" "YELLOW"
+fi
+
+PrintLn "Namespace is set to $ASSET_REPO_NAMESPACE" "YELLOW"
+PressEnter
+
+if [ -z $SC_NAME ]; then
+    PrintLn "Setting Storage Class..." "BLUE"
+    case "$SC_TYPE" in
+        "ODF")
+            OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
+            ;;
+        "ROKS")
+            #OCP_BLOCK_STORAGE='ibmc-block-gold'
+            OCP_BLOCK_STORAGE='ibmc-block-gold-wffc'
+            ;;
+        "TZEXT")
+            OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
+            ;;    
+    *)
+        PrintLn "Incorrect SC Type. Check Env Variable OCP_TYPE. Valid values are TZEXT | ODF | ROKS." "RED"
+        exit 1
         ;;
-    "ROKS")
-        OCP_BLOCK_STORAGE='ibmc-block-gold'
-        ;;
-    "TZEXT")
-        OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
-        ;;    
-   *)
-      echo -e "${RED_BOLD}Incorrect Storage Class Type. Check Environment Variable OCP_TYPE.${RESET}"
-      exit 1
-      ;;
-esac
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/02-asset-repo-ai-instance.yaml ;) | \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > 02-asset-repo-ai-instance.yaml
-echo -e "${BLUE_BOLD}Deploying Asset Repo instance...${RESET}"
-oc apply -f 02-asset-repo-ai-instance.yaml -n ${ASSET_REPO_NAMESPACE}
-echo -e "${BLUE_BOLD}Cleaning up temp files..${RESET}."
-rm -f 02-asset-repo-ai-instance.yaml
-echo -e "${GREEN_BOLD}Done! Check progress...${RESET}"
+    esac
+else
+    OCP_BLOCK_STORAGE=$SC_NAME
+fi
+PrintLn "Storage Class is set to $OCP_BLOCK_STORAGE" "CYAN"
+
+if [ ! -z "$(oc get sc ${OCP_BLOCK_STORAGE} --no-headers --ignore-not-found)" ]; then
+    ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/02-asset-repo-ai-instance.yaml ;) | \
+    OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+    sh > 02-asset-repo-ai-instance.yaml
+    PrintLn "Deploying Asset Repo instance..." "BLUE"
+    oc apply -f 02-asset-repo-ai-instance.yaml -n ${ASSET_REPO_NAMESPACE}
+    PrintLn "Cleaning up temp files..." "BLUE"
+    rm -f 02-asset-repo-ai-instance.yaml
+    PrintLn "Done! Check progress..." "GREEN"
+else
+    PrintLn "Storage Class is NOT available in OCP Cluster. Check your cluster and try again." "RED"
+fi
