@@ -31,11 +31,6 @@ spec:
       defaultDeleteClaim: true
     availability:
       type: SingleInstance
-    ini:
-      - configMap:
-          name: mq-demo-ini
-          items:
-            - mq-demo-resources.ini
     mqsc:
       - configMap:
           name: mq-ldap-mqsc
