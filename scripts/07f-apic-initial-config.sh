@@ -9,14 +9,14 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-   PrintLn "   yq" "YELLOW"
-   PrintLn "   apic" "YELLOW"
+    PrintLn "   yq" "YELLOW"
+    PrintLn "   apic" "YELLOW"
 	PrintLn "Syntax: 07f-apic-initial-config.sh [-h|s|t|v|n]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   s     Provide SC Name directly." "CYAN"
-   PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
-   PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+    PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
+    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	echo
 }
@@ -100,89 +100,78 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs "apiconnect"
-ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
+ValidateOC
+ValidateJQ
+ValidateAPICcli
+ValidateEnv "$CP4I_VERSION" "$NS_NAME"
+ValidateOperator "apiconnect"
+ValidateInstance "$INST_NAME" "APIConnectCluster" "$NS_NAME"
 PressEnter
 
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
-if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
-echo "Configuring APIC..."
-###################
-# INPUT VARIABLES #
-###################
-APIC_INST_NAME='apim-demo'
-APIC_NAMESPACE='tools'
-#MAILTRAP_HOST='smtp.mailtrap.io'
-MAILTRAP_HOST='mailpit-smtp.mailpit.svc.cluster.local'
-#MAILTRAP_PORT=2525
-MAILTRAP_PORT=1025
+##########################
+# Define Local Variables #
+##########################
+MAILSVR_HOST='mailpit-smtp.mailpit.svc.cluster.local'
+MAILSVR_PORT=1025
 ADMINUSER_EMAIL='admin@cp4i.demo.net'
-######################
-# SET APIC VARIABLES #
-######################
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
 APIC_MAILSERVER_NAME='dummy-mail-server'
 APIC_CMC_USER='integration-admin'
 APIC_USER_REGISTRY='integration-keycloak'
-APIC_MGMT_SERVER=$(oc get route "${APIC_INST_NAME}-mgmt-platform-api" -n $APIC_NAMESPACE -o jsonpath="{.spec.host}" --ignore-not-found)
-APIC_ADMIN_PWD=$(oc get secret "${APIC_INST_NAME}-mgmt-admin-pass" -n $APIC_NAMESPACE -o jsonpath="{.data.password}" --ignore-not-found | base64 -d)
-if [[ ! -z "${APIC_MGMT_SERVER}" ]]
-then
-   #################
-   # LOGIN TO APIC #
-   #################
-   echo "Login to APIC with CMC Admin User..."
-   apic client-creds:clear
-   apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
-   ##################################################
-   # INITIAL APIC CONFIGURATION RIGHT AFTER INSTALL #
-   # ENABLE API KEY MULTIPLE TIME USAGRE,           #
-   # UPDATE EMAIL SERVER WITH MAILTRAP INFO AND     #
-   # ADMIN ACCOUNT EMAIL FIELD.                     #
-   ################################################## 
-   echo "Enabling API Key multiple time usage..."
-   apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
-   #echo "Update session expiration time to live..."
-   #apic user-registries:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG integration-keycloak templates/template-apic-user-registry-settings.yaml
-   echo "Getting Mail Server Info..."
-   apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json $APIC_MAILSERVER_NAME
-   echo "Updating Mail Server Info..."
-   #jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
-   #    --argjson MAILTRAP_PORT $MAILTRAP_PORT \
-   #    --arg MAILTRAP_USER $MAILTRAP_USER \
-   #    --arg MAILTRAP_PWD $MAILTRAP_PWD \
-   #     '.host=$MAILTRAP_HOST |
-   #     .port=$MAILTRAP_PORT |
-   #     .credentials.username=$MAILTRAP_USER |
-   #     .credentials.password=$MAILTRAP_PWD | 
-   #     del(.created_at, .updated_at)' \
-   #    "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
-   jq --arg MAILTRAP_HOST $MAILTRAP_HOST \
-      --argjson MAILTRAP_PORT $MAILTRAP_PORT \
-      '.host=$MAILTRAP_HOST |
-      .port=$MAILTRAP_PORT |
-      del(.credentials, .created_at, .updated_at)' \
-      "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
-   echo "Updating Mail Server..."
-   apic mail-servers:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG $APIC_MAILSERVER_NAME "${APIC_MAILSERVER_NAME}-updated.json"
-   echo "Getting CMC Admin User Info..."
-   apic users:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY --format json $APIC_CMC_USER
-   echo "Updating CMC Admin User eMail Info..."
-   jq --arg ADMINUSER_EMAIL $ADMINUSER_EMAIL \
-      '.email=$ADMINUSER_EMAIL | 
-      del(.created_at, .updated_at, .last_login_at)' \
-      "${APIC_CMC_USER}.json" > "${APIC_CMC_USER}-updated.json"
-   echo "Updating CMC Admin User..."
-   apic users:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY $APIC_CMC_USER "${APIC_CMC_USER}-updated.json"
-   echo "Cleaning up temp files..."
-   rm -f "${APIC_MAILSERVER_NAME}.json"
-   rm -f "${APIC_MAILSERVER_NAME}-updated.json"
-   rm -f "${APIC_CMC_USER}.json"
-   rm -f "${APIC_CMC_USER}-updated.json"
-   echo "APIC has been configured."
-else
-    echo "APIC instance ${APIC_INST_NAME} is not deployed in namespace ${APIC_NAMESPACE}. Check and try again."
-fi
+
+PrintLn "Getting APIC access info." "BLUE"
+APIC_MGMT_SERVER=$(oc get route "${INST_NAME}-mgmt-platform-api" -n $NS_NAME -o jsonpath="{.spec.host}" --ignore-not-found)
+APIC_ADMIN_PWD=$(oc get secret "${INST_NAME}-mgmt-admin-pass" -n $NS_NAME -o jsonpath="{.data.password}" --ignore-not-found | base64 -d)
+
+#################
+# LOGIN TO APIC #
+#################
+PrintLn "Login to APIC with CMC Admin User..." "BLUE"
+apic client-creds:clear
+apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
+
+PrintLn "Starting APIC configuration..." "BLUE"
+##################################################
+# INITIAL APIC CONFIGURATION RIGHT AFTER INSTALL #
+# ENABLE API KEY MULTIPLE TIME USAGRE,           #
+# UPDATE EMAIL SERVER WITH MAILTRAP INFO AND     #
+# ADMIN ACCOUNT EMAIL FIELD.                     #
+################################################## 
+PrintLn "Enabling API Key multiple time usage..." "BLUE"
+apic cloud-settings:update --server $APIC_MGMT_SERVER templates/template-apic-cloud-settings.yaml
+
+PrintLn "Getting Mail Server Info..." "BLUE"
+apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format json $APIC_MAILSERVER_NAME
+
+PrintLn "Updating Mail Server Info..." "BLUE"
+jq --arg MAILSVR_HOST $MAILSVR_HOST \
+    --argjson MAILSVR_PORT $MAILSVR_PORT \
+    '.host=$MAILSVR_HOST |
+    .port=$MAILSVR_PORT |
+    del(.credentials, .created_at, .updated_at)' \
+    "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
+
+PrintLn "Updating Mail Server Object..." "BLUE"
+apic mail-servers:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG $APIC_MAILSERVER_NAME "${APIC_MAILSERVER_NAME}-updated.json"
+
+PrintLn "Getting CMC Admin User Info..." "BLUE"
+apic users:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY --format json $APIC_CMC_USER
+
+PrintLn "Updating CMC Admin User eMail Info..." "BLUE"
+jq --arg ADMINUSER_EMAIL $ADMINUSER_EMAIL \
+    '.email=$ADMINUSER_EMAIL | 
+    del(.created_at, .updated_at, .last_login_at)' \
+    "${APIC_CMC_USER}.json" > "${APIC_CMC_USER}-updated.json"
+
+PrintLn "Updating CMC Admin User Object..." "BLUE"
+apic users:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY $APIC_CMC_USER "${APIC_CMC_USER}-updated.json"
+
+PrintLn "Cleaning up temp files..." "BLUE"
+rm -f "${APIC_MAILSERVER_NAME}.json"
+rm -f "${APIC_MAILSERVER_NAME}-updated.json"
+rm -f "${APIC_CMC_USER}.json"
+rm -f "${APIC_CMC_USER}-updated.json"
+
+PrintLn "APIC has been configured." "GREEN"

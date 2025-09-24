@@ -76,8 +76,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateOperator "cp4i"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME"
+ValidateOperator "cp4i"
 PressEnter
 
 DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')

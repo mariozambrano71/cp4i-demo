@@ -98,8 +98,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateOperator "asset-repo"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
+ValidateOperator "asset-repo"
 PressEnter
 
 PrintLn "Preparing instance manifest..." "BLUE"

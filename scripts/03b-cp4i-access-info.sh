@@ -68,8 +68,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateOperator "cp4i"
 ValidateEnv "$CP4I_VERSION" "$NAMESPACE_NAME"
+ValidateOperator "cp4i"
 PressEnter
 
 CP4I_URL=$(oc get platformnavigator ${INST_NAME} -n ${NAMESPACE_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 

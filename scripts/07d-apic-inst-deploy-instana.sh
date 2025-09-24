@@ -103,8 +103,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateOperator "apiconnect"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
+ValidateOperator "apiconnect"
 PressEnter
 
 PrintLn "Preparing instance manifest..." "BLUE"

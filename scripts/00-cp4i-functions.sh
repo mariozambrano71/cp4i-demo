@@ -6,16 +6,16 @@
 
 PrintLn()
 {
-    TEXT=$1
-    COLOR=$2
+    local TEXT=$1
+    local COLOR=$2
     
     # BOLD COLORS    
-    COLORS=(BLACK RED GREEN YELLOW BLUE MAGENTA CYAN WHITE)
-    CODES=('\033[1;30m' '\033[1;31m' '\033[1;32m' '\033[1;33m' '\033[1;34m' '\033[1;35m' '\033[1;36m' '\033[1;37m')
-    RESET='\033[0m'
+    local COLORS=(BLACK RED GREEN YELLOW BLUE MAGENTA CYAN WHITE)
+    local CODES=('\033[1;30m' '\033[1;31m' '\033[1;32m' '\033[1;33m' '\033[1;34m' '\033[1;35m' '\033[1;36m' '\033[1;37m')
+    local RESET='\033[0m'
 
     # Initialize a variable to store the index
-    found_index=-1
+    local found_index=-1
 
     # Iterate through the array with its indices
     for i in "${!COLORS[@]}"; do
@@ -34,8 +34,8 @@ PrintLn()
 PressEnter()
 {
     # BOLD COLORS
-    MAGENTA='\033[1;35m'
-    RESET='\033[0m'
+    local MAGENTA='\033[1;35m'
+    local RESET='\033[0m'
     echo -n -e "${MAGENTA}"
     read -p "Press <Enter> to execute script..."
     echo -n -e "${RESET}"
@@ -50,46 +50,30 @@ ValidateOC()
     fi
 }
 
-ValidateOperator()
+ValidateJQ()
 {
-    OP_NAME=$1
+    # Check if jq cli is available in workstation
+    if [ ! command -v jq &> /dev/null ]; then 
+        PrintLn "ERROR: jq could not be found in workstation." "RED"
+        exit 1
+    fi
+}
 
-    # BOLD COLORS    
-    OPERATORS=(cp4i asset-repo datapower apiconnect)
-    DEPLOYMENTS=('ibm-integration-platform-navigator-operator' 'ibm-integration-asset-repository-operator'
-                 'datapower-operator' 'ibm-apiconnect')
-
-    if [ ! -z "$OP_NAME" ]; then
-        # Initialize a variable to store the index
-        found_index=-1
-
-        # Iterate through the array with its indices
-        for i in "${!OPERATORS[@]}"; do
-            if [[ "${OPERATORS[$i]}" == "$OP_NAME" ]]; then
-                found_index=$i
-                break # Exit the loop once the element is found
-            fi
-        done
-
-        # Check if the element was not found and set default color
-        if [[ $found_index -eq -1 ]]; then 
-            PrintLn "ERROR: Invalid Operator Name." "RED"
-            exit 1
-        fi
-
-        if [[ -z "$(oc get deployment ${DEPLOYMENTS[$found_index]} -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')" ]]; then 
-            PrintLn "ERROR: $OP_NAME Operator is not installed in OCP Cluster. Check and try again." "RED"
-            exit 1
-        fi
+ValidateAPICcli()
+{
+    # Check if apic cli is available in workstation
+    if [ ! command -v apic &> /dev/null ]; then 
+        PrintLn "ERROR: apic cli could not be found in workstation." "RED"
+        exit 1
     fi
 }
 
 ValidateEnv()
 {
-    CPV=$1
-    NS=$2
-    SCT=$3
-    SCN=$4
+    local CPV=$1
+    local NS=$2
+    local SCT=$3
+    local SCN=$4
 
     PrintLn "INFO: CP4I_VER is set to $CPV" "YELLOW"
     if [ "$CPV" != "SC2" ] && [ "$CPV" != "CD" ]; then 
@@ -138,4 +122,50 @@ ValidateEnv()
         fi
     fi
 
+}
+
+ValidateOperator()
+{
+    local OP_NAME=$1
+
+    # BOLD COLORS    
+    local OPERATORS=(cp4i asset-repo datapower apiconnect)
+    local DEPLOYMENTS=('ibm-integration-platform-navigator-operator' 'ibm-integration-asset-repository-operator'
+                 'datapower-operator' 'ibm-apiconnect')
+
+    if [ ! -z "$OP_NAME" ]; then
+        # Initialize a variable to store the index
+        found_index=-1
+
+        # Iterate through the array with its indices
+        for i in "${!OPERATORS[@]}"; do
+            if [[ "${OPERATORS[$i]}" == "$OP_NAME" ]]; then
+                found_index=$i
+                break # Exit the loop once the element is found
+            fi
+        done
+
+        # Check if the element was not found and set default color
+        if [[ $found_index -eq -1 ]]; then 
+            PrintLn "ERROR: Invalid Operator Name." "RED"
+            exit 1
+        fi
+
+        if [[ -z "$(oc get deployment ${DEPLOYMENTS[$found_index]} -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')" ]]; then 
+            PrintLn "ERROR: $OP_NAME Operator is not installed in OCP Cluster. Check and try again." "RED"
+            exit 1
+        fi
+    fi
+}
+
+ValidateInstance()
+{
+    local INST_NAME=$1
+    local INST_TYPE=$2
+    local NS=$3
+
+    if [[ -z "$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} --ignore-not-found --no-headers)" ]]; then
+        PrintLn "ERROR: Instance $INST_NAME is not installed in namespace $NS. Check and try again." "RED"
+        exit 1
+    fi
 }
