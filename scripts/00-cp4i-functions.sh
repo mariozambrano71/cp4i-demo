@@ -73,13 +73,41 @@ ValidateAPICcli()
     fi
 }
 
-ValidateEnv()
+ValidateNS()
 {
-    if [ $# -lt 2 ]; then
-        echo -e "\033[1;31mERROR: ValidateEnv routine missing arguments. Check if you have modified the scripts.\033[0m"
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: ValidateNS routine missing argument. Check if you have modified the scripts." "RED"
         exit 1
     fi
 
+    if [ -z "$1" ]; then
+        PrintLn "ERROR: ValidateNS routine empty argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local NS=$1
+
+    if [[ -z "$(oc get project --no-headers | awk -v nsname="${NS}" '$1 == nsname {print $1}')" ]]; then
+        PrintLn "ERROR: Namespace $NS doesn't exist. Check and try again." "RED"
+        exit 1
+    fi
+
+}
+
+
+
+ValidateEnv()
+{
+    if [ $# -lt 2 ]; then
+        PrintLn "ERROR: ValidateEnv routine missing argument(s). Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ] || [ -z "$2"]; then
+        PrintLn "ERROR: ValidateEnv routine empty argument(s). Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+    
     local CPV=$1
     local NS=$2
     local SCT=$3
@@ -92,10 +120,7 @@ ValidateEnv()
     fi
 
     PrintLn "INFO: Namespace is set to $NS" "YELLOW"
-    if [[ $(oc get projects | grep "${NS}" | wc -l) -eq 0 ]]; then
-        PrintLn "ERROR: Namespace $NS doesn't exist. Check and try again." "RED"
-        exit 1
-    fi
+    ValidateNS "$NS"
 
     if [ ! -z $SCT ]; then
         if [ -z $SCN ]; then
@@ -137,7 +162,12 @@ ValidateEnv()
 ValidateOperator()
 {
     if [ $# -lt 1 ]; then
-        echo -e "\033[1;31mERROR: ValidateOperator routine missing argument. Check if you have modified the scripts.\033[0m"
+        PrintLn "ERROR: ValidateOperator routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR: ValidateEnv routine empty argument. Check if you have modified the scripts." "RED"
         exit 1
     fi
 
@@ -162,7 +192,7 @@ ValidateOperator()
 
         # Check if the element was not found and set default color
         if [[ $found_index -eq -1 ]]; then 
-            PrintLn "ERROR: Invalid Operator Name $OP_NAME." "RED"
+            PrintLn "ERROR: Invalid Operator Name $OP_NAME. Check if you have modified the scripts." "RED"
             exit 1
         fi
 
@@ -176,13 +206,25 @@ ValidateOperator()
 ValidateInstance()
 {
     if [ $# -lt 3 ]; then
-        echo -e "\033[1;31mERROR: ValidateInstance routine missing arguments. Check if you have modified the scripts.\033[0m"
+        PrintLn "ERROR: ValidateInstance routine missing arguments. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ] || [ -z "$2" ] || [ -z "$3" ]; then
+        PrintLn "ERROR: ValidateEnv routine empty argument(s). Check if you have modified the scripts." "RED"
         exit 1
     fi
 
     local INST_NAME=$1
     local INST_TYPE=$2
     local NS=$3
+
+    if [[ -z "$(oc api-resources --no-headers | awk -v apiname="${INST_TYPE}" 'tolower($NF) == tolower(apiname) {print $NF}')" ]]; then
+        PrintLn "ERROR: The OCP Cluster does NOT have a Resource Type $INST_TYPE. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    ValidateNS "$NS"
 
     if [[ -z "$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} --ignore-not-found --no-headers)" ]]; then
         PrintLn "ERROR: Instance $INST_NAME is not installed in namespace $NS. Check and try again." "RED"
