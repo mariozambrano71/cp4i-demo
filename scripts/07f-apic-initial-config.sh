@@ -1,4 +1,4 @@
-#!/bin/sh
+#!/bin/bash
 # This script requires the oc command being installed in your environment
 # This script requires the apic command being installed in your environment
 # Before running the script you need to set two environment variables called "MAILTRAP_USER" and "MAILTRAP_PWD" with your maintrap info, using these command: 

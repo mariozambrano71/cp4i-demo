@@ -7,7 +7,7 @@ source ./scripts/00-cp4i-functions.sh
 Help()
 {
 	# Display Help
-	PrintLn "Get Platform Navigator access information." "YELLOW"
+	PrintLn "Get Platform UI access information." "YELLOW"
 	echo
 	PrintLn "Syntax: 03b-cp4i-access-info.sh [-h|n]" "MAGENTA"
     echo
@@ -34,6 +34,7 @@ if [ -z "$CP4I_VER" ]; then
 else
     CP4I_VERSION=$CP4I_VER
 fi
+INST_NAME="cp4i-navigator"
 NAMESPACE_NAME="tools"
 
 ############################################################
@@ -71,7 +72,8 @@ done
 ValidateEnv "$CP4I_VERSION" "$NAMESPACE_NAME"
 PressEnter
 
-CP4I_URL=$(oc get platformnavigator cp4i-navigator -n ${NAMESPACE_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
+PrintLn "Getting Platform UI instance $INST_NAME access info..." "BLUE"
+CP4I_URL=$(oc get platformnavigator ${INST_NAME} -n ${NAMESPACE_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
 if [ ! -z $CP4I_URL ]; then
    case "$CP4I_VERSION" in
       "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )

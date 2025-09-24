@@ -102,7 +102,8 @@ done
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
 PressEnter
 
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/02-asset-repo-ai-instance.yaml ;) | \
+PrintLn "Deploying Asset Repository instance $INST_NAME..." "BLUE"
+( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/02-asset-repo-ai-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 	sh > capability-instance.yaml

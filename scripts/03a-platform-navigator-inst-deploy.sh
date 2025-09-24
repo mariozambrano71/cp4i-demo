@@ -7,7 +7,7 @@ source ./scripts/00-cp4i-functions.sh
 Help()
 {
 	# Display Help
-	PrintLn "Deploy Platform Navigator instance." "YELLOW"
+	PrintLn "Deploy Platform UI instance." "YELLOW"
 	echo
 	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|v|n]" "MAGENTA"
     echo
@@ -80,6 +80,7 @@ done
 ValidateEnv "$CP4I_VERSION" "$NS_NAME"
 PressEnter
 
+PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
 DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
 if [ ! -z "$DEFAULT_SC" ]; then
 	PrintLn "INFO: Default Storage Class is set to $DEFAULT_SC" "YELLOW"

@@ -106,7 +106,8 @@ done
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
 PressEnter
 
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/04-apic-emm-hpa-test-billing-instance.yaml ;) | \
+PrintLn "Deploying API Connect instance $INST_NAME..." "BLUE"
+( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/04-apic-emm-hpa-test-billing-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 	sh > capability-instance.yaml
