@@ -97,7 +97,8 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs "asset-repo"
+ValidateOC
+ValidateOperator "asset-repo"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
 PressEnter
 

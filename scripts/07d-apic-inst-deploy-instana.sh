@@ -102,7 +102,8 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs "apiconnect"
+ValidateOC
+ValidateOperator "apiconnect"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
 PressEnter
 

@@ -75,7 +75,8 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs "cp4i"
+ValidateOC
+ValidateOperator "cp4i"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME"
 PressEnter
 

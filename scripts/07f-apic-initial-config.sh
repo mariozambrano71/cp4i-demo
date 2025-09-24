@@ -1,27 +1,112 @@
 #!/bin/bash
-# This script requires the oc command being installed in your environment
-# This script requires the apic command being installed in your environment
-# Before running the script you need to set two environment variables called "MAILTRAP_USER" and "MAILTRAP_PWD" with your maintrap info, using these command: 
-# "export MAILTRAP_USER=my-mailtrap-user"
-# "export MAILTRAP_PWD=my-mailtrap-pwd"
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
+   PrintLn "   yq" "YELLOW"
+   PrintLn "   apic" "YELLOW"
+	PrintLn "Syntax: 07f-apic-initial-config.sh [-h|s|t|v|n]" "MAGENTA"
+	PrintLn "Options:" "GREEN"
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   s     Provide SC Name directly." "CYAN"
+   PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
+   PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
+	echo
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "API Connect instance initial configuration." "YELLOW"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+if [ -z "$CP4I_VER" ]; then
+    CP4I_VERSION="CD"
+else
+    CP4I_VERSION=$CP4I_VER
+fi
+if [ -z "$OCP_TYPE" ]; then
+    SC_TYPE="TZEXT"
+else
+    SC_TYPE=$OCP_TYPE
+fi
+INST_NAME="apim-demo"
+NS_NAME="tools"
+OCP_BLOCK_STORAGE=""
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":v:n:t:s:h"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # Display Help
+			Help
+			exit;;
+		v) # Update version value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			CP4I_VERSION=$OPTARG;;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		t) # Update type value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			SC_TYPE=$OPTARG;;
+		s) # Update storage class name
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			SC_NAME=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs "apiconnect"
+ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
+PressEnter
+
 if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
 if [ ! command -v apic &> /dev/null ]; then echo "apic could not be found"; exit 1; fi;
 if [ ! command -v jq &> /dev/null ]; then echo "jq could not be found"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-#if [ -z "$MAILTRAP_USER" ]; then echo "MAILTRAP_USER not set, it must be provided on the command line."; exit 1; fi;
-#if [ -z "$MAILTRAP_PWD" ]; then echo "MAILTRAP_PWD not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER is set to" $CP4I_VER
-case "$CP4I_VER" in
-   "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )
-      ;;
-   *)
-      echo "This script is for CP4I v2023.4 or v16.1.*"
-      exit 1
-      ;;
-esac
-#echo "MAILTRAP_USER is set to" $MAILTRAP_USER
-#echo "MAILTRAP_PWD is set to" $MAILTRAP_PWD
-read -p "Press <Enter> to execute script..."
 echo "Configuring APIC..."
 ###################
 # INPUT VARIABLES #

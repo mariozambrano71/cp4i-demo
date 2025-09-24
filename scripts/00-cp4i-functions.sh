@@ -41,7 +41,16 @@ PressEnter()
     echo -n -e "${RESET}"
 }
 
-ValidatePreReqs()
+ValidateOC()
+{
+    # Check if oc cli is available in workstation
+    if [ ! command -v oc &> /dev/null ]; then 
+        PrintLn "ERROR: oc could not be found in workstation." "RED"
+        exit 1
+    fi
+}
+
+ValidateOperator()
 {
     OP_NAME=$1
 
@@ -49,12 +58,6 @@ ValidatePreReqs()
     OPERATORS=(cp4i asset-repo datapower apiconnect)
     DEPLOYMENTS=('ibm-integration-platform-navigator-operator' 'ibm-integration-asset-repository-operator'
                  'datapower-operator' 'ibm-apiconnect')
-
-    # Check if oc cli is available in workstation
-    if [ ! command -v oc &> /dev/null ]; then 
-        PrintLn "ERROR: oc could not be found in workstation." "RED"
-        exit 1
-    fi
 
     if [ ! -z "$OP_NAME" ]; then
         # Initialize a variable to store the index
