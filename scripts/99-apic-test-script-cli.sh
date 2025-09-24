@@ -51,6 +51,7 @@ AdminMode()
    ################################
    # TEST APIC CLI FOR ADMIN ROLE #
    ################################
+   #apic registrations:create --server $APIC_MGMT_SERVER app1.json
    #apic keystores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-keystore
    #apic keystores:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG
    #apic truststores:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG apim-demo-truststore
