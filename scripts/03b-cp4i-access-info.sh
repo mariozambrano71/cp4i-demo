@@ -7,14 +7,12 @@ source ./scripts/00-cp4i-functions.sh
 Help()
 {
 	# Display Help
-	PrintLn "Get Platform UI access information." "YELLOW"
-	echo
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
 	PrintLn "Syntax: 03b-cp4i-access-info.sh [-h|n]" "MAGENTA"
-    echo
 	PrintLn "Options:" "GREEN"
-	PrintLn "h     Print this Help." "CYAN"
-	PrintLn "n     Provide CP4I Namespace value." "CYAN"
-	echo
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 }
 
 ############################################################
@@ -23,8 +21,7 @@ Help()
 ############################################################
 ############################################################
 
-PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs
+PrintLn "Get Platform UI access information." "YELLOW"
 
 ############################################################
 # Set default values for variables                         #
@@ -69,12 +66,14 @@ while getopts ${OPTSTRING} option; do
 	esac
 done
 
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs
 ValidateEnv "$CP4I_VERSION" "$NAMESPACE_NAME"
 PressEnter
 
-PrintLn "Getting Platform UI instance $INST_NAME access info..." "BLUE"
 CP4I_URL=$(oc get platformnavigator ${INST_NAME} -n ${NAMESPACE_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
 if [ ! -z $CP4I_URL ]; then
+	PrintLn "Getting Platform UI instance $INST_NAME access info..." "BLUE"
    case "$CP4I_VERSION" in
       "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )
          CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
@@ -89,5 +88,5 @@ if [ ! -z $CP4I_URL ]; then
    PrintLn "CP4I admin user: $CP4I_USER" "YELLOW"
    PrintLn "CP4I admin password: $CP4I_PWD" "YELLOW"
 else
-   PrintLn "ERROR: CP4I Platform UI is NOT deployed in namespace $NAMESPACE_NAME. Check and try again." "RED"
+   PrintLn "ERROR: Platform UI instance $INST_NAME is NOT deployed in namespace $NAMESPACE_NAME. Check and try again." "RED"
 fi

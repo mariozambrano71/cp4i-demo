@@ -7,17 +7,15 @@ source ./scripts/00-cp4i-functions.sh
 Help()
 {
 	# Display Help
-	PrintLn "Deploy Asset Repository instance." "YELLOW"
-	echo
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
 	PrintLn "Syntax: 05-asset-repo-inst-deploy.sh [-h|s|t|v|n]" "MAGENTA"
-    echo
 	PrintLn "Options:" "GREEN"
-	PrintLn "h     Print this Help." "CYAN"
-	PrintLn "s     Provide SC Name directly." "CYAN"
-    PrintLn "t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
-    PrintLn "v     Provide CP4I Version (CD | SC2)." "CYAN"
-	PrintLn "n     Provide CP4I Namespace value." "CYAN"
-	echo
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   s     Provide SC Name directly." "CYAN"
+    PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
+    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 }
 
 ############################################################
@@ -26,8 +24,7 @@ Help()
 ############################################################
 ############################################################
 
-PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs "asset-repo"
+PrintLn "Deploy Asset Repository instance." "YELLOW"
 
 ############################################################
 # Set default values for variables                         #
@@ -99,16 +96,21 @@ while getopts ${OPTSTRING} option; do
 	esac
 done
 
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs "asset-repo"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
 PressEnter
 
-PrintLn "Deploying Asset Repository instance $INST_NAME..." "BLUE"
+PrintLn "Preparing instance manifest..." "BLUE"
 ( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/02-asset-repo-ai-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 	sh > capability-instance.yaml
-PrintLn "Deploying Asset Repo instance..." "BLUE"
+
+PrintLn "Deploying Asset Repository instance $INST_NAME..." "BLUE"
 oc apply -f capability-instance.yaml -n ${NS_NAME}
+
 PrintLn "Cleaning up temp files..." "BLUE"
 rm -f capability-instance.yaml
+
 PrintLn "Done! Check progress..." "GREEN"

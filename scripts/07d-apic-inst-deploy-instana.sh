@@ -7,17 +7,16 @@ source ./scripts/00-cp4i-functions.sh
 Help()
 {
 	# Display Help
-	PrintLn "Deploy API Connect instance." "YELLOW"
-	echo
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
 	PrintLn "Syntax: 07d-apic-inst-deploy-instana.sh [-h|x|s|t|v|n]" "MAGENTA"
-    echo
 	PrintLn "Options:" "GREEN"
-	PrintLn "h     Print this Help." "CYAN"
-	PrintLn "x     Enable Tracing." "CYAN"
-	PrintLn "s     Provide SC Name directly." "CYAN"
-    PrintLn "t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
-    PrintLn "v     Provide CP4I Version (CD | SC2)." "CYAN"
-	PrintLn "n     Provide CP4I Namespace value." "CYAN"
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   x     Enable Tracing." "CYAN"
+	PrintLn "   s     Provide SC Name directly." "CYAN"
+    PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
+    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	echo
 }
 
@@ -27,8 +26,7 @@ Help()
 ############################################################
 ############################################################
 
-PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs "apiconnect"
+PrintLn "Deploy API Connect instance." "YELLOW"
 
 ############################################################
 # Set default values for variables                         #
@@ -103,21 +101,26 @@ while getopts ${OPTSTRING} option; do
 	esac
 done
 
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs "apiconnect"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
 PressEnter
 
-PrintLn "Deploying API Connect instance $INST_NAME..." "BLUE"
+PrintLn "Preparing instance manifest..." "BLUE"
 ( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/04-apic-emm-hpa-test-billing-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 	sh > capability-instance.yaml
+
 if [ ! -z "$XTRC" ]
 then
     PrintLn "Configuring Tracing for APIC instance..." "BLUE"
     PrintLn "Work in progress..." "GREEN"
 fi
-PrintLn "Deploying API Connect instance..." "BLUE"
+PrintLn "Deploying API Connect instance $INST_NAME..." "BLUE"
 oc apply -f capability-instance.yaml -n ${NS_NAME}
+
 PrintLn "Cleaning up temp files..." "BLUE"
 rm -f capability-instance.yaml
+
 PrintLn "Done! Check progress..." "GREEN"

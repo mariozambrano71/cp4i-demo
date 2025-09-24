@@ -7,15 +7,13 @@ source ./scripts/00-cp4i-functions.sh
 Help()
 {
 	# Display Help
-	PrintLn "Deploy Platform UI instance." "YELLOW"
-	echo
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
 	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|v|n]" "MAGENTA"
-    echo
 	PrintLn "Options:" "GREEN"
-	PrintLn "h     Print this Help." "CYAN"
-	PrintLn "v     Provide CP4I Version (CD | SC2)." "CYAN"
-	PrintLn "n     Provide CP4I Namespace value." "CYAN"
-	echo
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 }
 
 ############################################################
@@ -24,8 +22,7 @@ Help()
 ############################################################
 ############################################################
 
-PrintLn "Checking pre-requisites..." "BLUE"
-ValidatePreReqs "cp4i"
+PrintLn "Deploy Platform UI instance." "YELLOW"
 
 ############################################################
 # Set default values for variables                         #
@@ -77,17 +74,19 @@ while getopts ${OPTSTRING} option; do
 	esac
 done
 
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs "cp4i"
 ValidateEnv "$CP4I_VERSION" "$NS_NAME"
 PressEnter
 
-PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
 DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
 if [ ! -z "$DEFAULT_SC" ]; then
 	PrintLn "INFO: Default Storage Class is set to $DEFAULT_SC" "YELLOW"
+	PrintLn "Preparing instance manifest..." "BLUE"
 	( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/01-platform-navigator-instance.yaml ;) | \
 		INST_NAME=${INST_NAME} \
 		sh > capability-instance.yaml
-	PrintLn "Deploying Platform UI instance..." "BLUE"
+	PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
 	oc apply -f capability-instance.yaml -n ${NS_NAME}
 	PrintLn "Done! Check progress..." "GREEN"
 else
