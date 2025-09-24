@@ -9,15 +9,15 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-   PrintLn "   yq" "YELLOW"
-   PrintLn "   apic" "YELLOW"
+    PrintLn "   yq" "YELLOW"
+    PrintLn "   apic" "YELLOW"
 	PrintLn "Syntax: 07g-apic-new-porg-cs.sh [-h|v|n|i|p]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-   PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
-   PrintLn "   p     Provide Provider Organization name." "CYAN"
+    PrintLn "   p     Provide Provider Organization name." "CYAN"
 }
 
 ############################################################
@@ -110,12 +110,16 @@ PressEnter
 ##########################
 # Define Local Variables #
 ##########################
-PORG_TITLE='CP4I Demo Provider Org'
 APIC_REALM='admin/default-idp-1'
 APIC_ADMIN_USER='admin'
 APIC_ADMIN_ORG='admin'
 APIC_CMC_USER='integration-admin'
 APIC_USER_REGISTRY='integration-keycloak'
+if [ "$PORG_NAME" == "cp4i-demo-org" ]; then
+	PORG_TITLE='CP4I Demo Provider Org'
+else
+	PORG_TITLE="$PORG_NAME"
+fi
 
 PrintLn "Getting APIC access info." "BLUE"
 APIC_MGMT_SERVER=$(oc get route "${INST_NAME}-mgmt-platform-api" -n $NS_NAME -o jsonpath="{.spec.host}" --ignore-not-found)
