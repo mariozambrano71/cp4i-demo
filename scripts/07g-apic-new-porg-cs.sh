@@ -131,31 +131,32 @@ APIC_ADMIN_PWD=$(oc get secret "${INST_NAME}-mgmt-admin-pass" -n $NS_NAME -o jso
 PrintLn "Login to APIC with CMC Admin User..." "BLUE"
 apic login --server $APIC_MGMT_SERVER --realm $APIC_REALM -u $APIC_ADMIN_USER -p $APIC_ADMIN_PWD
 
-PrintLn "Starting APIC configuration..." "BLUE"
+
 ###########################
 # CREATE NEW PROVIDER ORG #
 ###########################
+PrintLn "Validating if Provider Organization $PORG_NAME exists..." "BLUE"
 PORG=$(apic orgs:list --server $APIC_MGMT_SERVER | awk -v porgname=$PORG_NAME '$1 == porgname { ++count } END { print count }')
 if [ -z $PORG ] 
-then 
-   PrintLn "Getting Values to Create Provider Organization $PORG_NAME..." "BLUE"
-   if [ "$CP4I_VERSION" = "CD" ]
-   then 
-      USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $3}')
-   else
-      USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $4}')
-   fi
-   PrintLn "Preparing POrg File for user $APIC_CMC_USER" "BLUE"
-   ( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
-      PORG_NAME=${PORG_NAME} \
-      PORG_TITLE=${PORG_TITLE} \
-      USER_URL=${USER_URL} \
-      sh > provider-org.json
-   PrintLn "Creating POrg for user $APIC_CMC_USER" "BLUE"
-   apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
-   PrintLn "Cleaning up temp files..." "BLUE"
-   rm -f provider-org.json
-   PrintLn "Provider Organization $PORG_NAME has been created." "GREEN"
+then
+	PrintLn "Starting APIC configuration..." "BLUE"
+   	PrintLn "Getting Values to Create Provider Organization $PORG_NAME..." "BLUE"
+   	if [ "$CP4I_VERSION" = "CD" ]; then 
+    	USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $3}')
+   	else
+    	USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $4}')
+   	fi
+   	PrintLn "Preparing POrg File for user $APIC_CMC_USER" "BLUE"
+	( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
+		PORG_NAME=${PORG_NAME} \
+		PORG_TITLE=${PORG_TITLE} \
+		USER_URL=${USER_URL} \
+		sh > provider-org.json
+	PrintLn "Creating POrg for user $APIC_CMC_USER" "BLUE"
+	apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
+	PrintLn "Cleaning up temp files..." "BLUE"
+	rm -f provider-org.json
+	PrintLn "Provider Organization $PORG_NAME has been created." "GREEN"
 else 
-   PrintLn "Provider Organization $PORG_NAME already existed. No action taken." "GREEN"
+   	PrintLn "Provider Organization $PORG_NAME already exists. No action taken." "GREEN"
 fi
