@@ -155,8 +155,7 @@ ValidateEnv()
             PrintLn "ERROR: Storage Class is NOT available in OCP Cluster. Check your cluster and try again." "RED"
             exit 1
         fi
-    fi
-
+    fi    
 }
 
 ValidateOperator()
