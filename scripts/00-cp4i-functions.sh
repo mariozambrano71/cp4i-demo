@@ -6,6 +6,11 @@
 
 PrintLn()
 {
+    if [ $# -lt 1 ]; then
+        echo -e "\033[1;31mERROR: PrintLn routine missing argument. Check if you have modified the scripts.\033[0m"
+        exit 1
+    fi
+    
     local TEXT=$1
     local COLOR=$2
     
@@ -70,6 +75,11 @@ ValidateAPICcli()
 
 ValidateEnv()
 {
+    if [ $# -lt 2 ]; then
+        echo -e "\033[1;31mERROR: ValidateEnv routine missing arguments. Check if you have modified the scripts.\033[0m"
+        exit 1
+    fi
+
     local CPV=$1
     local NS=$2
     local SCT=$3
@@ -126,6 +136,11 @@ ValidateEnv()
 
 ValidateOperator()
 {
+    if [ $# -lt 1 ]; then
+        echo -e "\033[1;31mERROR: ValidateOperator routine missing argument. Check if you have modified the scripts.\033[0m"
+        exit 1
+    fi
+
     local OP_NAME=$1
 
     # BOLD COLORS    
@@ -147,7 +162,7 @@ ValidateOperator()
 
         # Check if the element was not found and set default color
         if [[ $found_index -eq -1 ]]; then 
-            PrintLn "ERROR: Invalid Operator Name." "RED"
+            PrintLn "ERROR: Invalid Operator Name $OP_NAME." "RED"
             exit 1
         fi
 
@@ -160,6 +175,11 @@ ValidateOperator()
 
 ValidateInstance()
 {
+    if [ $# -lt 3 ]; then
+        echo -e "\033[1;31mERROR: ValidateInstance routine missing arguments. Check if you have modified the scripts.\033[0m"
+        exit 1
+    fi
+
     local INST_NAME=$1
     local INST_TYPE=$2
     local NS=$3
