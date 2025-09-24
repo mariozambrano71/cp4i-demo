@@ -7,7 +7,7 @@ source ./scripts/00-cp4i-functions.sh
 Help()
 {
 	# Display Help
-	PrintLn "Deploy Platform Navigator instance." "YELLOW"
+	PrintLn "Deploy Asset Repository instance." "YELLOW"
 	echo
 	PrintLn "Syntax: 05-asset-repo-inst-deploy.sh [-h|s|t|v|n]" "MAGENTA"
     echo
@@ -26,8 +26,8 @@ Help()
 ############################################################
 ############################################################
 
-# This script requires the oc command being installed in your environment
-if [ ! command -v oc &> /dev/null ]; then echo -e "${RED_BOLD}oc could not be found${RESET}"; exit 1; fi;
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs "asset-repo"
 
 ############################################################
 # Set default values for variables                         #
@@ -42,7 +42,9 @@ if [ -z "$OCP_TYPE" ]; then
 else
     SC_TYPE=$OCP_TYPE
 fi
-ASSET_REPO_NAMESPACE="tools"
+INST_NAME="asset-repo-ai"
+NS_NAME="tools"
+OCP_BLOCK_STORAGE=""
 
 ############################################################
 # Process the input options. Add options as needed.        #
@@ -55,67 +57,57 @@ while getopts ${OPTSTRING} option; do
 			Help
 			exit;;
 		v) # Update version value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
 			CP4I_VERSION=$OPTARG;;
 		n) # Update namespace value
-			ASSET_REPO_NAMESPACE=$OPTARG;;
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
 		t) # Update type value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
 			SC_TYPE=$OPTARG;;
 		s) # Update storage class name
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
 			SC_NAME=$OPTARG;;
-	  \?) # Invalid option
-			echo "Error: Invalid option"
-			exit;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
 	esac
 done
 
-PrintLn "CP4I_VER is set to $CP4I_VERSION" "YELLOW"
-if [ "$CP4I_VERSION" != "16.1.0" ] && [ "$CP4I_VERSION" != "SC2" ] &&
-   [ "$CP4I_VERSION" != "16.1.1" ] && [ "$CP4I_VERSION" != "CD" ]; then 
-   PrintLn "The CP4I version is not valid" "RED"
-   exit 1
-fi
-
-if [ -z $SC_NAME ]; then
-    PrintLn "OCP_TYPE is set to $SC_TYPE" "YELLOW"
-else
-    PrintLn "Storage Class is set to $SC_NAME" "YELLOW"
-fi
-
-PrintLn "Namespace is set to $ASSET_REPO_NAMESPACE" "YELLOW"
+ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
 PressEnter
 
-if [ -z $SC_NAME ]; then
-    PrintLn "Setting Storage Class..." "BLUE"
-    case "$SC_TYPE" in
-        "ODF")
-            OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
-            ;;
-        "ROKS")
-            #OCP_BLOCK_STORAGE='ibmc-block-gold'
-            OCP_BLOCK_STORAGE='ibmc-block-gold-wffc'
-            ;;
-        "TZEXT")
-            OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
-            ;;    
-    *)
-        PrintLn "Incorrect SC Type. Check Env Variable OCP_TYPE. Valid values are TZEXT | ODF | ROKS." "RED"
-        exit 1
-        ;;
-    esac
-else
-    OCP_BLOCK_STORAGE=$SC_NAME
-fi
-PrintLn "Storage Class is set to $OCP_BLOCK_STORAGE" "CYAN"
-
-if [ ! -z "$(oc get sc ${OCP_BLOCK_STORAGE} --no-headers --ignore-not-found)" ]; then
-    ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/02-asset-repo-ai-instance.yaml ;) | \
-    OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-    sh > 02-asset-repo-ai-instance.yaml
-    PrintLn "Deploying Asset Repo instance..." "BLUE"
-    oc apply -f 02-asset-repo-ai-instance.yaml -n ${ASSET_REPO_NAMESPACE}
-    PrintLn "Cleaning up temp files..." "BLUE"
-    rm -f 02-asset-repo-ai-instance.yaml
-    PrintLn "Done! Check progress..." "GREEN"
-else
-    PrintLn "Storage Class is NOT available in OCP Cluster. Check your cluster and try again." "RED"
-fi
+( echo "cat <<EOF" ; cat instances/${CP4I_VER}/02-asset-repo-ai-instance.yaml ;) | \
+	INST_NAME=${INST_NAME} \
+	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+	sh > capability-instance.yaml
+PrintLn "Deploying Asset Repo instance..." "BLUE"
+oc apply -f capability-instance.yaml -n ${NS_NAME}
+PrintLn "Cleaning up temp files..." "BLUE"
+rm -f capability-instance.yaml
+PrintLn "Done! Check progress..." "GREEN"

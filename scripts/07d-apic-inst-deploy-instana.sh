@@ -1,39 +1,122 @@
-#!/bin/sh
-# This script requires the oc command being installed in your environment
-if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
-echo "OCP_TYPE is set to" $OCP_TYPE
-if [ -z "$CP4I_TRACING" ]; then echo "CP4I Tracing is NOT enabled"; else echo "CP4I Tracing is enabled"; fi;
-read -p "Press <Enter> to execute script..."
-APIC_NAMESPACE='tools'
-echo "Setting Storage Class..."
-case "$OCP_TYPE" in
-    "ODF")
-        OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
-        ;;
-    "ROKS")
-        OCP_BLOCK_STORAGE='ibmc-block-gold'
-        ;;
-    "TZEXT")
-        OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
-        ;;
-   *)
-      echo "Incorrect Storage Class Type. Check Environment Variable OCP_TYPE."
-      exit 1
-      ;;
-esac
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/04-apic-emm-hpa-test-billing-instance.yaml ;) | \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > 04-apic-emm-hpa-test-billing-instance.yaml
-if [ ! -z "$CP4I_TRACING" ]
-then
-    echo "Configuring Tracing for APIC instance..."
-    echo "Work in progress..."
+#!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "Deploy API Connect instance." "YELLOW"
+	echo
+	PrintLn "Syntax: 07d-apic-inst-deploy-instana.sh [-h|x|s|t|v|n]" "MAGENTA"
+    echo
+	PrintLn "Options:" "GREEN"
+	PrintLn "h     Print this Help." "CYAN"
+	PrintLn "x     Enable Tracing." "CYAN"
+	PrintLn "s     Provide SC Name directly." "CYAN"
+    PrintLn "t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
+    PrintLn "v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "n     Provide CP4I Namespace value." "CYAN"
+	echo
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs "apiconnect"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+if [ -z "$CP4I_VER" ]; then
+    CP4I_VERSION="CD"
+else
+    CP4I_VERSION=$CP4I_VER
 fi
-echo "Deploying APIC instance..."
-oc apply -f 04-apic-emm-hpa-test-billing-instance.yaml -n ${APIC_NAMESPACE}
-echo "Cleaning up temp files..."
-rm -f 04-apic-emm-hpa-test-billing-instance.yaml
-echo "Done! Check progress..."
+if [ -z "$OCP_TYPE" ]; then
+    SC_TYPE="TZEXT"
+else
+    SC_TYPE=$OCP_TYPE
+fi
+INST_NAME="apim-demo"
+NS_NAME="tools"
+OCP_BLOCK_STORAGE=""
+XTRC=$CP4I_TRACING
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":v:n:t:s:xh"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # Display Help
+			Help
+			exit;;
+		x) # Enable Tracing
+			XTRC="YES";;
+		v) # Update version value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			CP4I_VERSION=$OPTARG;;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		t) # Update type value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			SC_TYPE=$OPTARG;;
+		s) # Update storage class name
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			SC_NAME=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
+PressEnter
+
+( echo "cat <<EOF" ; cat instances/${CP4I_VER}/04-apic-emm-hpa-test-billing-instance.yaml ;) | \
+	INST_NAME=${INST_NAME} \
+	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+	sh > capability-instance.yaml
+if [ ! -z "$XTRC" ]
+then
+    PrintLn "Configuring Tracing for APIC instance..." "BLUE"
+    PrintLn "Work in progress..." "GREEN"
+fi
+PrintLn "Deploying API Connect instance..." "BLUE"
+oc apply -f capability-instance.yaml -n ${NS_NAME}
+PrintLn "Cleaning up temp files..." "BLUE"
+rm -f capability-instance.yaml
+PrintLn "Done! Check progress..." "GREEN"

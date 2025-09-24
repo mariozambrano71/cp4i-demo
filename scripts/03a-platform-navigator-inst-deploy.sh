@@ -24,8 +24,8 @@ Help()
 ############################################################
 ############################################################
 
-# This script requires the oc command being installed in your environment
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs "cp4i"
 
 ############################################################
 # Set default values for variables                         #
@@ -35,7 +35,8 @@ if [ -z "$CP4I_VER" ]; then
 else
     CP4I_VERSION=$CP4I_VER
 fi
-NAMESPACE_NAME="tools"
+INST_NAME="cp4i-navigator"
+NS_NAME="tools"
 
 ############################################################
 # Process the input options. Add options as needed.        #
@@ -48,34 +49,46 @@ while getopts ${OPTSTRING} option; do
 			Help
 			exit;;
 		v) # Update version value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
 			CP4I_VERSION=$OPTARG;;
 		n) # Update namespace value
-			NAMESPACE_NAME=$OPTARG;;
-	  \?) # Invalid option
-			echo "Error: Invalid option"
-			exit;;
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
 	esac
 done
 
-PrintLn "CP4I_VER is set to $CP4I_VERSION" "YELLOW"
-if [ "$CP4I_VERSION" != "16.1.0" ] && [ "$CP4I_VERSION" != "SC2" ] &&
-   [ "$CP4I_VERSION" != "16.1.1" ] && [ "$CP4I_VERSION" != "CD" ]; then 
-   PrintLn "The CP4I version is not valid" "RED"
-   exit 1
-fi
-PrintLn "Namespace is set to $NAMESPACE_NAME" "YELLOW"
+ValidateEnv "$CP4I_VERSION" "$NS_NAME"
 PressEnter
 
-if [[ $(oc get projects | grep "${NAMESPACE_NAME}" | wc -l) -gt 0 ]]; then
-	DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
-	if [ ! -z "$DEFAULT_SC" ]; then
-		PrintLn "Default Storage Class is set to $DEFAULT_SC" "YELLOW"
-		PrintLn "Deploying Platform UI instance..." "BLUE"
-		oc apply -f instances/${CP4I_VERSION}/01-platform-navigator-instance.yaml -n ${NAMESPACE_NAME}
-		PrintLn "Done! Check progress..." "GREEN"
-	else
-		PrintLn "NO Default Storage Class has been set in your OCP Cluster. Check your cluster and try again." "RED"
-	fi
+DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
+if [ ! -z "$DEFAULT_SC" ]; then
+	PrintLn "INFO: Default Storage Class is set to $DEFAULT_SC" "YELLOW"
+	( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/01-platform-navigator-instance.yaml ;) | \
+		INST_NAME=${INST_NAME} \
+		sh > capability-instance.yaml
+	PrintLn "Deploying Platform UI instance..." "BLUE"
+	oc apply -f capability-instance.yaml -n ${NS_NAME}
+	PrintLn "Done! Check progress..." "GREEN"
 else
-    PrintLn "Namespace $NAMESPACE_NAME doesn't exist. Check and try again." "RED"
+	PrintLn "ERROR: NO Default Storage Class has been set in your OCP Cluster. Check your cluster and try again." "RED"
 fi

@@ -23,8 +23,8 @@ Help()
 ############################################################
 ############################################################
 
-# This script requires the oc command being installed in your environment
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidatePreReqs
 
 ############################################################
 # Set default values for variables                         #
@@ -47,41 +47,45 @@ while getopts ${OPTSTRING} option; do
 			Help
 			exit;;
 		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
 			NAMESPACE_NAME=$OPTARG;;
-	  \?) # Invalid option
-			echo "Error: Invalid option"
-			exit;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
 	esac
 done
 
-PrintLn "CP4I_VER is set to $CP4I_VERSION" "YELLOW"
-if [ "$CP4I_VERSION" != "16.1.0" ] && [ "$CP4I_VERSION" != "SC2" ] &&
-   [ "$CP4I_VERSION" != "16.1.1" ] && [ "$CP4I_VERSION" != "CD" ]; then 
-   PrintLn "The CP4I version is not valid" "RED"
-   exit 1
-fi
-PrintLn "Namespace is set to $NAMESPACE_NAME" "YELLOW"
+ValidateEnv "$CP4I_VERSION" "$NAMESPACE_NAME"
 PressEnter
 
-if [[ $(oc get projects | grep "${NAMESPACE_NAME}" | wc -l) -gt 0 ]]; then
-   CP4I_URL=$(oc get platformnavigator cp4i-navigator -n ${NAMESPACE_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
-   if [ ! -z $CP4I_URL ]; then
-      case "$CP4I_VERSION" in
-         "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )
-            CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
-            CP4I_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
-            ;;
-         *)
-            CP4I_USER=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n ${NAMESPACE_NAME} -o jsonpath={.data.admin_username} | base64 -d)
-            CP4I_PWD=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n ${NAMESPACE_NAME} -o jsonpath={.data.admin_password} | base64 -d)
-            ;;
-      esac
-      PrintLn "CP4I Platform UI URL: $CP4I_URL" "YELLOW"
-      PrintLn "CP4I admin user: $CP4I_USER" "YELLOW"
-      PrintLn "CP4I admin password: $CP4I_PWD" "YELLOW"
-   else
-      PrintLn "CP4I Platform UI is NOT deployed in namespace $NAMESPACE_NAME. Check and try again." "RED"
-   fi
+CP4I_URL=$(oc get platformnavigator cp4i-navigator -n ${NAMESPACE_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
+if [ ! -z $CP4I_URL ]; then
+   case "$CP4I_VERSION" in
+      "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )
+         CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
+         CP4I_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
+         ;;
+      *)
+         CP4I_USER=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n ${NAMESPACE_NAME} -o jsonpath={.data.admin_username} | base64 -d)
+         CP4I_PWD=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n ${NAMESPACE_NAME} -o jsonpath={.data.admin_password} | base64 -d)
+         ;;
+   esac
+   PrintLn "CP4I Platform UI URL: $CP4I_URL" "YELLOW"
+   PrintLn "CP4I admin user: $CP4I_USER" "YELLOW"
+   PrintLn "CP4I admin password: $CP4I_PWD" "YELLOW"
 else
-   PrintLn "Namespace $NAMESPACE_NAME doesn't exist. Check and try again." "RED"
+   PrintLn "ERROR: CP4I Platform UI is NOT deployed in namespace $NAMESPACE_NAME. Check and try again." "RED"
 fi
