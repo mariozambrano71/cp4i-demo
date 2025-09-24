@@ -9,10 +9,11 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 03b-cp4i-access-info.sh [-h|n]" "MAGENTA"
+	PrintLn "Syntax: 03b-cp4i-access-info.sh [-h|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
+	PrintLn "   i     Provide CP4I Instance name." "CYAN"
 }
 
 ############################################################
@@ -37,7 +38,7 @@ NAMESPACE_NAME="tools"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:h"
+OPTSTRING=":n:i:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -51,6 +52,13 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			NAMESPACE_NAME=$OPTARG;;
+		i) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			INST_NAME=$OPTARG;;
 		:) # 
 			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
 			Help

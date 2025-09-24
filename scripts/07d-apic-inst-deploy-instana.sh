@@ -9,7 +9,7 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 07d-apic-inst-deploy-instana.sh [-h|x|s|t|v|n]" "MAGENTA"
+	PrintLn "Syntax: 07d-apic-inst-deploy-instana.sh [-h|x|s|t|v|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   x     Enable Tracing." "CYAN"
@@ -17,7 +17,7 @@ Help()
     PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
     PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	echo
+	PrintLn "   i     Provide CP4I Instance name." "CYAN"
 }
 
 ############################################################
@@ -49,7 +49,7 @@ XTRC=$CP4I_TRACING
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:t:s:xh"
+OPTSTRING=":v:n:t:s:i:xh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -72,6 +72,13 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			NS_NAME=$OPTARG;;
+		i) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			INST_NAME=$OPTARG;;
 		t) # Update type value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"

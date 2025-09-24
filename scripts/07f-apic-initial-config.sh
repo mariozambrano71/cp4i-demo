@@ -11,14 +11,12 @@ Help()
 	PrintLn "   oc" "YELLOW"
     PrintLn "   yq" "YELLOW"
     PrintLn "   apic" "YELLOW"
-	PrintLn "Syntax: 07f-apic-initial-config.sh [-h|s|t|v|n]" "MAGENTA"
+	PrintLn "Syntax: 07f-apic-initial-config.sh [-h|v|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   s     Provide SC Name directly." "CYAN"
-    PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
     PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	echo
+	PrintLn "   i     Provide CP4I Instance name." "CYAN"
 }
 
 ############################################################
@@ -49,7 +47,7 @@ OCP_BLOCK_STORAGE=""
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:t:s:h"
+OPTSTRING=":v:n:i:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -70,20 +68,13 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			NS_NAME=$OPTARG;;
-		t) # Update type value
+		i) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
 				exit 1
 			fi
-			SC_TYPE=$OPTARG;;
-		s) # Update storage class name
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			SC_NAME=$OPTARG;;
+			INST_NAME=$OPTARG;;
 		:) # 
 			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
 			Help
