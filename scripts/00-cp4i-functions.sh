@@ -103,7 +103,7 @@ ValidateEnv()
         exit 1
     fi
 
-    if [ -z "$1" ] || [ -z "$2"]; then
+    if [ -z "$1" ] || [ -z "$2" ]; then
         PrintLn "ERROR: ValidateEnv routine empty argument(s). Check if you have modified the scripts." "RED"
         exit 1
     fi
