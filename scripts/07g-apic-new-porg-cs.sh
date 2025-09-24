@@ -103,6 +103,7 @@ PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
 ValidateAPICcli
 ValidateEnv "$CP4I_VERSION" "$NS_NAME"
+ValidateOperator "datapower"
 ValidateOperator "apiconnect"
 ValidateInstance "$INST_NAME" "APIConnectCluster" "$NS_NAME"
 PressEnter

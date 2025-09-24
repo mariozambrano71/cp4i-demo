@@ -111,6 +111,7 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
 ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
+ValidateOperator "datapower"
 ValidateOperator "apiconnect"
 PressEnter
 
