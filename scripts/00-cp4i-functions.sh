@@ -55,6 +55,15 @@ ValidateOC()
     fi
 }
 
+ValidateAWK()
+{
+    # Check if oc cli is available in workstation
+    if [ ! command -v awk &> /dev/null ]; then 
+        PrintLn "ERROR: awk could not be found in workstation." "RED"
+        exit 1
+    fi
+}
+
 ValidateJQ()
 {
     # Check if jq cli is available in workstation
@@ -93,8 +102,6 @@ ValidateNS()
     fi
 
 }
-
-
 
 ValidateEnv()
 {
