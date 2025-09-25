@@ -321,25 +321,13 @@ F) Install Common Services and its pre-requisites:
    ```
    Succeeded
    ```
-2. Install Common Services Catalog Source:
-   ```
-   oc apply -f catalog-sources/${CP4I_VER}/02-common-services-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command:
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources opencloud-operators -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-3. Create the Common Services namespace:
+2. Create the Common Services namespace:
    ```
    oc create namespace ibm-common-services
    ```
-4. Install Common Services Operator:
+3. Install Common Services Operator:
    ```
-   oc apply -f subscriptions/${CP4I_VER}/00-common-service-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o common-services
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -374,21 +362,9 @@ G) Create namespaces with the corresponding entitlement key:
 H) Deploy Platform UI:
 </summary>
 
-1. Install Platform UI Catalog Source:
+1. Install Platform UI Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/03-platform-navigator-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-integration-platform-navigator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install Platform UI Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/01-platform-navigator-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o cp4i
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following commands:
    ```
@@ -398,7 +374,7 @@ H) Deploy Platform UI:
    ```
    Succeeded
    ```
-3. Deploy a Platform UI instance:
+2. Deploy a Platform UI instance:
    ```
    scripts/03a-platform-navigator-inst-deploy.sh
    ```
@@ -410,7 +386,7 @@ H) Deploy Platform UI:
    ```
    Ready
    ```
-4. Once the Platform UI instance is up and running get the access info:
+3. Once the Platform UI instance is up and running get the access info:
    ```
    scripts/03b-cp4i-access-info.sh
    ```
@@ -423,21 +399,9 @@ H) Deploy Platform UI:
 I) Deploy Asset Repo (optional): 
 </summary>
 
-1. Install Asset Repo Catalog Source:
+1. Install Asset Repo Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/04-asset-repo-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-integration-asset-repository-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install Asset Repo Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/02-asset-repo-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o asset-repo
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -447,7 +411,7 @@ I) Deploy Asset Repo (optional):
    ```
    Succeeded
    ```
-3. Deploy an Asset Repo instance:
+2. Deploy an Asset Repo instance:
    ```
    scripts/05-asset-repo-inst-deploy.sh
    ```
@@ -459,7 +423,7 @@ I) Deploy Asset Repo (optional):
    ```
    Ready
    ```
-4. Post-deployment configuration (optional):
+3. Post-deployment configuration (optional):
    1. Navigate to the Asset Repo instance from Platform UI clicking on the instance name as shown below:
       ![Asset Repo Image 0](images/Asset-Repo-Access.png)
    2. From the main page select the `Remotes` tab and click `Add Remote` as shown below:
@@ -506,21 +470,9 @@ J) Deploy APIC:
       ```
    5. Connect to Mail Server:
       Navigate to URL and use the credentials to access the UI.
-2. Install DataPower Catalog Source:
+2. Install DataPower Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/05-datapower-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-datapower-operator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-3. Install DataPower Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/03-datapower-subscription.yaml 
+   scripts/00d-cp4i-operators-install.sh -o datapower
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -530,31 +482,19 @@ J) Deploy APIC:
    ```
    Succeeded
    ```
-4. Install APIC Catalog Source:
+3. Install APIC Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/07-api-connect-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-apiconnect-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-5. Install APIC Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml 
+   scripts/00d-cp4i-operators-install.sh -o apiconnect
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```  
-   SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"  
+   SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get responses like these for both of them:
    ```
    Succeeded
    ```
-6. Deploy APIC instance with some extra features enabled:
+4. Deploy APIC instance with some extra features enabled:
    ```
    scripts/07d-apic-inst-deploy-instana.sh
    ```
@@ -566,19 +506,19 @@ J) Deploy APIC:
    ```
    Ready
    ```
-7. Configure APIC integration with Instana (optional):
+5. Configure APIC integration with Instana (optional):
    ```
    scripts/07e-apic-instana-config.sh
    ```
-8. Configure the email server in APIC:
+6. Configure the email server in APIC:
    ```
    scripts/07f-apic-initial-config.sh
    ```
-9. Create a Provider Organization for admin user:
+7. Create a Provider Organization for admin user:
    ```
    scripts/07g-apic-new-porg-cs.sh
    ```
-10. Create a Provider Organization for user in local registry (optional):
+8. Create a Provider Organization for user in local registry (optional):
    1. Set environment variables:
       ```
       export USER_NAME=<your-user-name>
@@ -591,17 +531,17 @@ J) Deploy APIC:
       ```
       scripts/07h-apic-new-porg-lur.sh
       ```
-11. Set API Key for post deployment configuration:
+9. Set API Key for post deployment configuration:
       1. Get API Key following instructions listed [here](https://www.ibm.com/docs/en/api-connect/10.0.x?topic=applications-managing-platform-rest-api-keys#taskcapim_mng_apikeys__steps__1)
       2. Set environment variable for API Key:
          ```
          export APIC_API_KEY=<my-apic-api-key>
          ```
-12. Create Secret for Assemblies (optional):
+10. Create Secret for Assemblies (optional):
       ```
       scripts/07i-apic-secret-cp4i-alt.sh
       ```
-13. Deploy extra API Gateway (optional):
+11. Deploy extra API Gateway (optional):
       ```
       scripts/07j-apic-extra-gw-deploy.sh
       ```
@@ -613,7 +553,7 @@ J) Deploy APIC:
       ```
       Running
       ```
-14. Post extra gateway deploy configuration (optional):
+12. Post extra gateway deploy configuration (optional):
       1. Get the required info:
          ```
          scripts/07g-apic-extra-dp-info.sh
@@ -683,31 +623,19 @@ K) Deploy Standalone DP Gateway (optional):
 L) Deploy Event Streams: 
 </summary>
 
-1. Install Event Streams Catalog Source:
+1. Install Event Streams Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/08-event-streams-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   oc get catalogsources ibm-eventstreams-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install Event Streams Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/05-event-streams-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o eventstreams
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo 
+   SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Succeeded
    ```
-3. Deploy Event Streams instance:
+2. Deploy Event Streams instance:
    ```
    scripts/08a-event-streams-inst-deploy.sh
    ```
@@ -719,14 +647,14 @@ L) Deploy Event Streams:
    ```
    Ready
    ```
-4. Create topics and users:
+3. Create topics and users:
    ```
    oc apply -f resources/02a-es-initial-config-jgr-topics.yaml -n tools
    oc apply -f resources/02a-es-initial-config-jgr-users.yaml -n tools
    oc apply -f resources/02a-es-initial-config-ea-topics.yaml -n tools
    oc apply -f resources/02a-es-initial-config-watsonx-topics.yaml -n tools
    ```
-5. Enable Kafka Connect base:
+4. Enable Kafka Connect base:
    ```
    scripts/08c-event-streams-kafka-connect-config.sh
    ```
@@ -738,7 +666,7 @@ L) Deploy Event Streams:
    ```
    Ready
    ```
-6. Enable Kafka Connect for WatsonX (optional):
+5. Enable Kafka Connect for WatsonX (optional):
    ```
    scripts/08f-event-streams-kafka-connect-watsonx-config.sh
    ```
@@ -750,7 +678,7 @@ L) Deploy Event Streams:
    ```
    Ready
    ```
-7. Enable Kafka Bridge (Optional):
+6. Enable Kafka Bridge (Optional):
    ```
    scripts/08d-event-streams-kafka-bridge-config.sh
    ```
@@ -762,7 +690,7 @@ L) Deploy Event Streams:
    ```
    Ready
    ```
-8. Enable Kafka Connector base:
+7. Enable Kafka Connector base:
    ```
    scripts/08e-event-streams-kafka-connector-datagen-config.sh
    ```
@@ -777,7 +705,7 @@ L) Deploy Event Streams:
    kafka-datagen-avro   True
    kafka-datagen-reg    True
    ```
-9. Enable Kafka Connector Weather for WatsonX (optional):
+8. Enable Kafka Connector Weather for WatsonX (optional):
       1. Set environment variable:
          ```
          export OPEN_WEATHER_API_KEY=<your-open-weather-api-key>
@@ -786,7 +714,7 @@ L) Deploy Event Streams:
          ```
          scripts/08g-event-streams-kafka-connector-weather-config.sh
          ```
-10. Enable Kafka Connector Weather for WatsonX (optional):
+9. Enable Kafka Connector Weather for WatsonX (optional):
       1. Set environment variable:
          ```
          export ALPHA_VANTAGE_API_KEY=<your-alpha-vantage-api-key>
@@ -795,11 +723,11 @@ L) Deploy Event Streams:
          ```
          scripts/08h-event-streams-kafka-connector-stock-prices-config.sh
          ```
-11. Enable APIC Analytics offloading to Kafka Topic (optional):
+10. Enable APIC Analytics offloading to Kafka Topic (optional):
       ```
       scripts/07k-apic-analytic-offload-config.sh
       ```
-12. Enable APIC to work with EA for WatsonX (optional):
+11. Enable APIC to work with EA for WatsonX (optional):
       1. Run script:
          ```
          scripts/07l-apic-gw-config-ea-watsonx.sh
@@ -816,35 +744,23 @@ L) Deploy Event Streams:
 M) Deploy Event Endpoint Management - EEM (optional): 
 </summary>
 
-1. Install EEM Catalog Source:
+1. Install EEM Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/13-eem-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   oc get catalogsources ibm-eventendpointmanagement-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install EEM Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/09-eem-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o eem
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-eem-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo 
+   SUB_NAME=$(oc get deployment ibm-eem-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Succeeded
    ```
-3. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, set the following environment variable, otherwise go to the next step.
+2. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, set the following environment variable, otherwise go to the next step.
    ```
    export EA_OIDC=YES
    ```
-4. Deploy EEM Manager instance:
+3. Deploy EEM Manager instance:
    ```
    scripts/19a-eem-manager-inst-deploy.sh
    ```
@@ -856,7 +772,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-5. Deploy EEM Gateway instance:
+4. Deploy EEM Gateway instance:
    ```
    scripts/19b-eem-gateway-inst-deploy.sh
    ```
@@ -868,7 +784,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Running
    ```
-6. Integrate EEM with APIC instance (optional):
+5. Integrate EEM with APIC instance (optional):
    1. Run script:
       ```
       scripts/19c-eem-tls-profiles-apic-config.sh
@@ -898,17 +814,17 @@ M) Deploy Event Endpoint Management - EEM (optional):
       ```
       export EEM_APIC_INT=YES
       ```
-7. Integrate EEM with ES instance (optional):
+6. Integrate EEM with ES instance (optional):
    1. Run script:
       ```
       scripts/19f-eem-es-config.sh
       ```
-8. Configure EEM Manager security:
+7. Configure EEM Manager security:
    Note that If you opted to use local security, the script will auto-generate the passwords for *eem-admin* and *eem-user*.
    ```
    scripts/19a-eem-manager-config-sec.sh 
    ```
-9. Post deployment EEM instance configuration:
+8. Post deployment EEM instance configuration:
    1. Get token for post deployment configuration:
 
       Follow instructions listed [here](https://ibm.github.io/event-automation/eem/security/api-tokens/#creating-a-token)

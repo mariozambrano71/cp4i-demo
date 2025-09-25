@@ -33,7 +33,7 @@ else
     CP4I_VERSION=$CP4I_VER
 fi
 INST_NAME="cp4i-navigator"
-NAMESPACE_NAME="tools"
+NS_NAME="tools"
 
 ############################################################
 # Process the input options. Add options as needed.        #
@@ -51,7 +51,7 @@ while getopts ${OPTSTRING} option; do
 				Help
 				exit 1
 			fi
-			NAMESPACE_NAME=$OPTARG;;
+			NS_NAME=$OPTARG;;
 		i) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -76,26 +76,19 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateEnv "$CP4I_VERSION" "$NAMESPACE_NAME"
-ValidateOperator "cp4i"
+ValidateVer "$CP4I_VERSION"
+ValidateNS "$NS_NAME"
+ValidateOpDeployed "cp4i"
 PressEnter
 
-CP4I_URL=$(oc get platformnavigator ${INST_NAME} -n ${NAMESPACE_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
+CP4I_URL=$(oc get platformnavigator ${INST_NAME} -n ${NS_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
 if [ ! -z $CP4I_URL ]; then
 	PrintLn "Getting Platform UI instance $INST_NAME access info..." "BLUE"
-   case "$CP4I_VERSION" in
-      "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )
-         CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
-         CP4I_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
-         ;;
-      *)
-         CP4I_USER=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n ${NAMESPACE_NAME} -o jsonpath={.data.admin_username} | base64 -d)
-         CP4I_PWD=$(oc get secret ibm-iam-bindinfo-platform-auth-idp-credentials -n ${NAMESPACE_NAME} -o jsonpath={.data.admin_password} | base64 -d)
-         ;;
-   esac
-   PrintLn "CP4I Platform UI URL: $CP4I_URL" "YELLOW"
-   PrintLn "CP4I admin user: $CP4I_USER" "YELLOW"
-   PrintLn "CP4I admin password: $CP4I_PWD" "YELLOW"
+    CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
+    CP4I_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
+   	PrintLn "CP4I Platform UI URL: $CP4I_URL" "YELLOW"
+   	PrintLn "CP4I admin user: $CP4I_USER" "YELLOW"
+   	PrintLn "CP4I admin password: $CP4I_PWD" "YELLOW"
 else
-   PrintLn "ERROR: Platform UI instance $INST_NAME is NOT deployed in namespace $NAMESPACE_NAME. Check and try again." "RED"
+   PrintLn "ERROR: Platform UI instance $INST_NAME is NOT deployed in namespace $NS_NAME. Check and try again." "RED"
 fi

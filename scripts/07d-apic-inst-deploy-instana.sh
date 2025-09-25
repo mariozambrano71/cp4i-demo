@@ -110,9 +110,11 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
-ValidateOperator "datapower"
-ValidateOperator "apiconnect"
+ValidateVer "$CP4I_VERSION" 
+ValidateNS "$NS_NAME" 
+ValidateSC "$SC_TYPE" "$SC_NAME"
+ValidateOpDeployed "datapower"
+ValidateOpDeployed "apiconnect"
 PressEnter
 
 PrintLn "Preparing instance manifest..." "BLUE"

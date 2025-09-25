@@ -43,6 +43,7 @@ fi
 INST_NAME="asset-repo-ai"
 NS_NAME="tools"
 OCP_BLOCK_STORAGE=""
+SC_NAME=""
 
 ############################################################
 # Process the input options. Add options as needed.        #
@@ -106,8 +107,10 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateEnv "$CP4I_VERSION" "$NS_NAME" "$SC_TYPE" "$SC_NAME"
-ValidateOperator "asset-repo"
+ValidateVer "$CP4I_VERSION" 
+ValidateNS "$NS_NAME" 
+ValidateSC "$SC_TYPE" "$SC_NAME"
+ValidateOpDeployed "asset-repo"
 PressEnter
 
 PrintLn "Preparing instance manifest..." "BLUE"
