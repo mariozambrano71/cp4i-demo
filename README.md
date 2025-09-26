@@ -837,45 +837,33 @@ M) Deploy Event Endpoint Management - EEM (optional):
 N) Deploy Enterprise Messaging - MQ: 
 </summary>
 
-1. Install MQ Catalog Source:
+1. Install MQ Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/09-mq-catalog-source.yaml 
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   oc get catalogsources ibmmq-operator-catalogsource -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install MQ Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/06-mq-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o mq
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Succeeded
    ```
-3. Set MQ namespace environment variable:
+2. Set MQ namespace environment variable:
    ```
    export MQ_NAMESPACE=cp4i-mq
    ```
-4. Create certificates and extra route:
+3. Create certificates and extra route:
    ```
    scripts/10a-qmgr-pre-config.sh
    ```
-5. Create configmaps with MQ configuration:
+4. Create configmaps with MQ configuration:
    ```
    oc apply -f resources/03c-qmgr-mqsc-config.yaml -n tools
    oc apply -f resources/03e-qmgr-mqsc-config-ea.yaml -n tools
    oc apply -f resources/03g-qmgr-ini-config.yaml -n tools
    ```
-6. Deploy MQ Queue Manager instance:
+5. Deploy MQ Queue Manager instance:
    ```
    scripts/10b-qmgr-inst-deploy.sh
    ```
@@ -887,11 +875,11 @@ N) Deploy Enterprise Messaging - MQ:
    ```
    Running
    ```
-7. Create CCDT (optional):
+6. Create CCDT (optional):
    ```
    scripts/10c-qmgr-post-config.sh
    ```
-8. Deploy Kafka Connect MQ Connectors (optional):
+7. Deploy Kafka Connect MQ Connectors (optional):
    1. MQ Source Connector:
       ```
       oc apply -f resources/02b-es-mq-source.yaml
@@ -915,7 +903,7 @@ N) Deploy Enterprise Messaging - MQ:
       mq-sink              True
       mq-source            True
       ```
-9. Deploy Queue Manager with NativeHA configuration (optional):
+8. Deploy Queue Manager with NativeHA configuration (optional):
    1. Create resources required by queue manager:
       ```
       scripts/10e-qmgr-native-ha-pre-config.sh
@@ -977,7 +965,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          cd ..
          ```
-10. Deploy other queue managers (optional):
+9. Deploy other queue managers (optional):
       ```
       oc apply -f instances/${CP4I_VER}/common/09-qmgr-ephemeral-single-instance.yaml -n ${MQ_NAMESPACE}
       oc apply -f instances/${CP4I_VER}/${OCP_TYPE}/10-qmgr-base-log-single-instance.yaml -n ${MQ_NAMESPACE}
@@ -1000,7 +988,7 @@ N) Deploy Enterprise Messaging - MQ:
       tools       qmgr-demo        Running
       tools       qmgr-ext-np      Pending
       ```
-11. Deploy Uniform Cluster configuration with Native HA using manual approach (optional):
+10. Deploy Uniform Cluster configuration with Native HA using manual approach (optional):
       1. Create configurations:
          ```
          oc apply -f resources/03d-qmgr-uniform-cluster-config.yaml
@@ -1027,7 +1015,7 @@ N) Deploy Enterprise Messaging - MQ:
          uniform-cluster-qm1   Running
          uniform-cluster-qm2   Running
          ```
-12. Deploy Uniform Cluster configuration with Native HA using ArgoCD (optional):
+11. Deploy Uniform Cluster configuration with Native HA using ArgoCD (optional):
       1. Install dependency:
          ```
          oc apply -f resources/00-gitops-clusterissuer.yaml
@@ -1051,7 +1039,7 @@ N) Deploy Enterprise Messaging - MQ:
          qm01-qm   Running
          qm02-qm   Running
          ```
-13. Create extra resources to demo MQ Uniform Cluster (optional):
+12. Create extra resources to demo MQ Uniform Cluster (optional):
       1. Create CCDT to be used by App:
          ```
          oc apply -f resources/04a-nginx-ccdt-configmap.yaml
@@ -1073,7 +1061,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          oc apply -f resources/04c-nginx-service.yaml
          ```
-14. Deploy Cross Region Replication configuration (optional):
+13. Deploy Cross Region Replication configuration (optional):
       1. Create certificates:
          ```
          scripts/10g-qmgr-crr-pre-config.sh
@@ -1195,31 +1183,20 @@ N) Deploy Enterprise Messaging - MQ:
 O) Deploy App Connect: 
 </summary>
 
-1. Install App Connect Catalog Source:
+1. Install App Connect Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/10-app-connect-catalog-source.yaml 
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   oc get catalogsources appconnect-operator-catalogsource -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install App Connect Operator:
-   ```
+   scripts/00d-cp4i-operators-install.sh -o appconnect
    oc apply -f subscriptions/${CP4I_VER}/07-app-connect-subscription.yaml
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Succeeded
    ```
-3. Deploy Dashboard instance:
+2. Deploy Dashboard instance:
    ```
    scripts/09a-ace-dashboard-inst-deploy.sh
    ```
@@ -1231,7 +1208,7 @@ O) Deploy App Connect:
    ```
    Ready
    ```
-4. Deploy Designer Authoring instance with support for Callable Flows (optional): 
+3. Deploy Designer Authoring instance with support for Callable Flows (optional): 
    1. Deploy Switch Server instance:
    ```
    scripts/09b-ace-switch-server-inst-deploy.sh
@@ -1256,15 +1233,15 @@ O) Deploy App Connect:
    ```
    Ready
    ```
-5. Create Bar Auth Configuration:
+4. Create Bar Auth Configuration:
    ```
    scripts/11-ace-config-barauth-github.sh
    ```
-6. Create Policy Configuration to integrate with MQ:
+5. Create Policy Configuration to integrate with MQ:
       ```
       scripts/12a-ace-config-policy-mq.sh
       ```
-7. Deploy Integration Runtime instances related to MQ and the API:
+6. Deploy Integration Runtime instances related to MQ and the API:
       ```
       scripts/12c-ace-is-apis-inst-deploy.sh
       ```
@@ -1278,7 +1255,7 @@ O) Deploy App Connect:
       jgr-mqapi-dflt   Updating
       jgr-mqapi-prem   Ready
       ```  
-8. Configure Sales Force Connector (optional):
+7. Configure Sales Force Connector (optional):
       1. Set Environment Variables:  
          ```
          export SF_USER=<my-sf-user>
@@ -1295,21 +1272,21 @@ O) Deploy App Connect:
          ```
          export SF_CONNECTOR=YES
          ```
-9. Deploy Integration Runtime instance related to SF:
+8. Deploy Integration Runtime instance related to SF:
       ```
       scripts/12d-ace-is-sf-inst-deploy.sh
       ```
-10. Create Configurations related to ES:
+9. Create Configurations related to ES:
       ```
       scripts/15a-ace-config-policy-es-scram.sh
       scripts/15b-ace-config-setdbparms-es-scram.sh
       scripts/15c-ace-config-truststore-es.sh
       ```
-11. Deploy Integration Runtime instance related to ES:
+10. Deploy Integration Runtime instance related to ES:
       ```
       scripts/15d-ace-is-es-inst-deploy.sh
       ```
-12. Configure Integration with PGSQL DB (Optional):
+11. Configure Integration with PGSQL DB (Optional):
 
       1. Create namespace:
          ```
@@ -1356,29 +1333,29 @@ O) Deploy App Connect:
          ```
          export PGSQL_DB=YES
          ```
-13. Deploy Integration Runtime instance to simulate BackEnd:
+12. Deploy Integration Runtime instance to simulate BackEnd:
       ```
       scripts/22c-ace-is-be-inst-deploy.sh
       ```
-14. Create Configuration for User Defined Policy:
+13. Create Configuration for User Defined Policy:
       ```
       scripts/16-ace-config-policy-udp.sh
       ```
-15. Create Configurations related to eMail server:
+14. Create Configurations related to eMail server:
       ```
       scripts/17a-ace-config-policy-email.sh
       scripts/17b-ace-config-setdbparms-email.sh
       ```
-16. Deploy Integration Runtime instance related to ES & eMail:
+15. Deploy Integration Runtime instance related to ES & eMail:
       ```
       scripts/18a-ace-is-kafka-inst-deploy.sh
       ```
-17. Deploy Integration Runtime instances with fry approach (optional):
+16. Deploy Integration Runtime instances with fry approach (optional):
       ```
       oc apply -f instances/${CP4I_VER}/18a-ace-is-aceivt-instance-fry.yaml -n tools
       oc apply -f instances/${CP4I_VER}/18b-ace-is-aceivt-instance-fry.yaml -n tools
       ```
-18. Deploy Integration Runtime instance with bake approach (optional):
+17. Deploy Integration Runtime instance with bake approach (optional):
       ```
       oc apply -f instances/${CP4I_VER}/19a-ace-is-aceivt-instance-bake.yaml -n tools
       ```
@@ -1390,7 +1367,7 @@ O) Deploy App Connect:
       ```
       Ready
       ``` 
-19. Configure HPA for the integration runtime previously deployed (optional):
+18. Configure HPA for the integration runtime previously deployed (optional):
       ```
       oc apply -f resources/09b-ace-hpa-demo.yaml -n tools
       ```
@@ -1403,30 +1380,30 @@ O) Deploy App Connect:
       NAME               REFERENCE                       TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
       ace-is-hpa-demo    IntegrationRuntime/jgr-ace-bake-cp4i   0%/10%    2         5         2          3d23h
       ```
-20. Create configuration for Server Config related to MLLP & MQ Request/Reply (optional):
+19. Create configuration for Server Config related to MLLP & MQ Request/Reply (optional):
       ```
       scripts/21-ace-config-server-config-ach.sh
       ```
-21. Deploy Integration Runtime with none HTTP protocol, aka MLLP (optional):
+20. Deploy Integration Runtime with none HTTP protocol, aka MLLP (optional):
       ```
       oc apply -f instances/${CP4I_VER}/common/23-ace-is-ach-hl7-instance.yaml -n tools
       ```
-22. Deploy Integration Runtime instances for MQ Request/Reply scenario (optional):
+21. Deploy Integration Runtime instances for MQ Request/Reply scenario (optional):
       ```
       oc apply -f instances/${CP4I_VER}/27-ace-is-mqreqresp-backend-instance.yaml -n tools
       oc apply -f instances/${CP4I_VER}/28-ace-is-mqreqresp-frontend-instance.yaml -n tools
       ```
-23. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration and secret creation for HTTPS traffic (optional):
+22. Deploy Integration Runtime to show Multiple BAR files and WebService protocol forcing HTTPS with default Queue Manager plus PVC configuration and secret creation for HTTPS traffic (optional):
       ```
       oc apply -f resources/08-ace-mount-volume-demo.yaml -n tools
       scripts/20-ace-is-certificate-config.sh
       oc apply -f instances/${CP4I_VER}/common/25-ace-is-mqivt-ws-instance.yaml -n tools
       ```
-24. Deploy Assembly with managed Integration Runtime and Declarative API related to ES (optional):
+23. Deploy Assembly with managed Integration Runtime and Declarative API related to ES (optional):
       ```
       scripts/23a-assembly-inst-deploy.sh
       ```
-25. Deploy Assembly with managed Integration Runtime and Declarative API Product without security (optional):
+24. Deploy Assembly with managed Integration Runtime and Declarative API Product without security (optional):
       ```
       scripts/23b-assembly-inst-deploy.sh
       ```
@@ -1495,35 +1472,23 @@ P) Configure APIC for demo:
 Q) Deploy Event Processing (optional): 
 </summary>
 
-1. Install Apache Flink Catalog Source:
+1. Install Apache Flink Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/14-ea-flink-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   oc get catalogsources ibm-eventautomation-flink-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install Apache Flink Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/10-ea-flink-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o ea-flink
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment flink-kubernetes-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment flink-kubernetes-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Succeeded
    ```
-3. Prepare TrustStore for Event Automation:
+2. Prepare TrustStore for Event Automation:
    ```
    scripts/20d-ea-truststore-config.sh
    ```
-4. Deploy Apache Flink instance:
+3. Deploy Apache Flink instance:
    ```
    oc apply -f instances/${CP4I_VER}/21-ea-flink-instance.yaml -n tools
    oc apply -f instances/${CP4I_VER}/21-ea-flink-cp4i-instance.yaml -n tools
@@ -1536,31 +1501,19 @@ Q) Deploy Event Processing (optional):
    ```
    READY
    ``` 
-5. Install Event Processing Catalog Source:
+4. Install Event Processing Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/15-event-processing-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   oc get catalogsources ibm-eventprocessing-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-6. Install Event Processing Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/11-event-processing-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o ep
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-ep-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment ibm-ep-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Succeeded
    ```
-6. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, execute the following actions, otherwise go to the next step:
+5. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, execute the following actions, otherwise go to the next step:
    1. Set the corresponding environment variable, 
       ```
       export EA_OIDC=YES
@@ -1569,7 +1522,7 @@ Q) Deploy Event Processing (optional):
       ```
       scripts/20e-ea-ep-oidc-config.sh
       ```
-7. Deploy Event Processing instance:
+6. Deploy Event Processing instance:
    ```
    scripts/20b-ea-ep-inst-deploy.sh
    ```
@@ -1581,13 +1534,13 @@ Q) Deploy Event Processing (optional):
    ```
    Running
    ``` 
-8. Configure Event Processing security:      
+7. Configure Event Processing security:      
    1. Execute the corresponding script:
       ```
       scripts/20b-ea-ep-config-sec.sh
       ```
    2. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access, otherwise go to the next step.
-9. Install PGSQL Operator (if you didn't do it as part of ACE, otherwise go to the next step):
+8. Install PGSQL Operator (if you didn't do it as part of ACE, otherwise go to the next step):
    1. Create namespace:
       ```
       oc create namespace pgsql
@@ -1608,7 +1561,7 @@ Q) Deploy Event Processing (optional):
       ```
       Succeeded
       ```
-10. Deploy a PGSQL DB instance (if you didn't do it as part of ACE, otherwise go to the next step):
+9. Deploy a PGSQL DB instance (if you didn't do it as part of ACE, otherwise go to the next step):
    1. Create configmap with db configuration:
       ```
       oc apply -f resources/12b-pgsql-config.yaml -n pgsql
@@ -1625,7 +1578,7 @@ Q) Deploy Event Processing (optional):
       ```
       True
       ``` 
-11. Get information to access EA instances:
+10. Get information to access EA instances:
       ```
       scripts/20c-ea-access-info.sh
       ```

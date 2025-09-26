@@ -9,35 +9,55 @@ OPERATORS=('common-services'
             'datapower' 
             'apiconnect'
             'eventstreams'
-            'eem')
+            'eem'
+            'mq'
+            'appconnect'
+            'ea-flink'
+            'ep')
 DEPLOYMENTS=('ibm-common-service-operator'
             'ibm-integration-platform-navigator-operator' 
             'ibm-integration-asset-repository-operator'
             'datapower-operator' 
             'ibm-apiconnect'
             'eventstreams-cluster-operator'
-            'ibm-eem-operator')
+            'ibm-eem-operator'
+            'ibm-mq-operator'
+            'ibm-appconnect-operator'
+            'flink-kubernetes-operator'
+            'ibm-ep-operator')
 CAT_MANIFESTS=('02-common-services-catalog-source.yaml'
                 '03-platform-navigator-catalog-source.yaml'
                 '04-asset-repo-catalog-source.yaml'
                 '05-datapower-catalog-source.yaml'
                 '07-api-connect-catalog-source.yaml'
                 '08-event-streams-catalog-source.yaml'
-                '13-eem-catalog-source.yaml')
+                '13-eem-catalog-source.yaml'
+                '09-mq-catalog-source.yaml'
+                '10-app-connect-catalog-source.yaml'
+                '14-ea-flink-catalog-source.yaml'
+                '15-event-processing-catalog-source.yaml')
 CATALOGS=('opencloud-operators'
             'ibm-integration-platform-navigator-catalog'
             'ibm-integration-asset-repository-catalog'
             'ibm-datapower-operator-catalog'
             'ibm-apiconnect-catalog'
             'ibm-eventstreams-catalog'
-            'ibm-eventendpointmanagement-catalog')
+            'ibm-eventendpointmanagement-catalog'
+            'ibmmq-operator-catalogsource'
+            'appconnect-operator-catalogsource'
+            'ibm-eventautomation-flink-catalog'
+            'ibm-eventprocessing-catalog')
 SUB_MANIFESTS=('00-common-services-subscription.yaml'
                 '01-platform-navigator-subscription.yaml'
                 '02-asset-repo-subscription.yaml'
                 '03-datapower-subscription.yaml'
                 '04-api-connect-subscription.yaml'
                 '05-event-streams-subscription.yaml'
-                '09-eem-subscription.yaml')
+                '09-eem-subscription.yaml'
+                '06-mq-subscription.yaml'
+                '07-app-connect-subscription.yaml'
+                '10-ea-flink-subscription.yaml'
+                '11-event-processing-subscription.yaml')
 OP_IND=""
 
 ############################################################
