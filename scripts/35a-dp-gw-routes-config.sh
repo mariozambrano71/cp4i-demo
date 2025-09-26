@@ -86,7 +86,7 @@ PrintLn "Preparing Route File for DataPower Gateway WebUI..." "BLUE"
     NS_NAME=${NS_NAME} \
     sh > dp-gw-services.yaml
 PrintLn "Creating DataPower Gateway service to expose ports..." "BLUE"
-oc apply -f resources/16b-dp-gw-services.yaml -n ${NS_NAME}
+oc apply -f dp-gw-services.yaml -n ${NS_NAME}
 
 ###########################################
 # CREATE ROUTES FOR STANDALONE DP GATEWAY #
