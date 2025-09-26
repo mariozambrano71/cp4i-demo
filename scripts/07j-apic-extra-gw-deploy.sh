@@ -1,47 +1,141 @@
-#!/bin/sh
-# This script requires the oc command being installed in your environment
-# This script requires the yq utility being installed in your environment
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ ! command -v yq &> /dev/null ]; then echo "yq could not be found"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
-echo "Deploying extra API Gateway..."
-###################
-# INPUT VARIABLES #
-###################
-APIC_INST_NAME='apim-demo'
-APIC_NAMESPACE='tools'
-DP_NAMESPACE='cp4i-dp'
+#!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
+    PrintLn "   yq" "YELLOW"
+	PrintLn "Syntax: 07j-apic-extra-gw-deploy.sh [-h|v|n|i|m|j]" "MAGENTA"
+	PrintLn "Options:" "GREEN"
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
+	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   m     Provide CP4I Namespace value." "CYAN"
+	PrintLn "   j     Provide CP4I Instance name." "CYAN"
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "Deploy Extra API Gateway instance." "YELLOW"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+if [ -z "$CP4I_VER" ]; then
+    CP4I_VERSION="CD"
+else
+    CP4I_VERSION=$CP4I_VER
+fi
+INST_NAME="remote-api-gw"
+NS_NAME="cp4i-dp"
+DINST_NAME="apim-demo"
+DNS_NAME="tools"
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":v:n:m:i:j:h"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # Display Help
+			Help
+			exit;;
+		v) # Update version value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			CP4I_VERSION=$OPTARG;;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		i) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			INST_NAME=$OPTARG;;
+		m) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			DNS_NAME=$OPTARG;;
+		j) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			DINST_NAME=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidateOC
+ValidateYQ
+ValidateVer "$CP4I_VERSION" 
+ValidateNS "$NS_NAME" 
+ValidateOpDeployed "datapower"
+ValidateOpDeployed "apiconnect"
+ValidateNS "$DNS_NAME" 
+ValidateInstance "$DINST_NAME" "APIConnectCluster" "$DNS_NAME"
+PressEnter
+
 ############################
 # DEPLOY EXTRA API GATEWAY #
 ############################
-echo "Preparing APIC ingress CA..."
-oc -n tools get secret "${APIC_INST_NAME}-ingress-ca" -o yaml > ingress-ca.yaml
+PrintLn "Preparing APIC ingress CA..." "BLUE"
+oc -n "${DNS_NAME}" get secret "${DINST_NAME}-ingress-ca" -o yaml > ingress-ca.yaml
 yq -i 'del(.metadata.creationTimestamp, .metadata.namespace, .metadata.resourceVersion, .metadata.uid, .metadata.selfLink)' \
         ingress-ca.yaml
-oc apply -f ingress-ca.yaml -n ${DP_NAMESPACE}
-echo "Defining resources..."
-oc apply -f resources/13a-apic-dp-selfsigning-issuer.yaml -n ${DP_NAMESPACE}
-oc apply -f resources/13b-apic-dp-ingress-issuer.yaml -n ${DP_NAMESPACE}
-oc apply -f resources/13c-apic-dp-gw-service-certificate.yaml -n ${DP_NAMESPACE}
-oc apply -f resources/13d-apic-dp-gw-peering-certificate.yaml -n ${DP_NAMESPACE}
-oc -n ${DP_NAMESPACE} create secret generic admin-secret --from-literal=password=admin
-echo "Preparing YAML file..."
-STACK_HOST=$(oc get route "${APIC_INST_NAME}-gw-gateway" -n ${APIC_NAMESPACE} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/23-apic-api-gwy-instance.yaml ;) | \
+oc apply -f ingress-ca.yaml -n ${NS_NAME}
+PrintLn "Defining resources..." "BLUE"
+oc apply -f resources/13a-apic-dp-selfsigning-issuer.yaml -n ${NS_NAME}
+oc apply -f resources/13b-apic-dp-ingress-issuer.yaml -n ${NS_NAME}
+oc apply -f resources/13c-apic-dp-gw-service-certificate.yaml -n ${NS_NAME}
+oc apply -f resources/13d-apic-dp-gw-peering-certificate.yaml -n ${NS_NAME}
+oc -n ${NS_NAME} create secret generic admin-secret --from-literal=password=admin
+PrintLn "Preparing YAML file..." "BLUE"
+STACK_HOST=$(oc get route "${DINST_NAME}-gw-gateway" -n ${DNS_NAME} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
+( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/23-apic-api-gwy-instance.yaml ;) | \
+    INST_NAME=${INST_NAME} \
+    DINST_NAME=${DINST_NAME} \
     STACK_HOST=${STACK_HOST} \
     sh > temp-apic-api-gwy-instance.yaml
-echo "Creating API Gateway instance..."
-oc apply -f temp-apic-api-gwy-instance.yaml -n ${DP_NAMESPACE}
-#echo "Preparing Route file..."
-#( echo "cat <<EOF" ; cat templates/template-dp-route.yaml ;) | \
-#    STACK_HOST=${STACK_HOST} \
-#    sh > dp-route.yaml
-#echo "Creating API Gateway route..."
-#oc apply -f dp-route.yaml -n ${DP_NAMESPACE}
-echo "Cleaning up temp files..."
+PrintLn "Creating API Gateway instance..." "BLUE"
+oc apply -f temp-apic-api-gwy-instance.yaml -n ${NS_NAME}
+PrintLn "Cleaning up temp files..." "BLUE"
 rm -f temp-apic-api-gwy-instance.yaml
 rm -f ingress-ca.yaml
-#rm -f dp-route.yaml
-echo "API Gateway has been deployed."
+PrintLn "Extra API Gateway instance has been deployed." "GREEN"

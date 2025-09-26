@@ -585,35 +585,27 @@ J) Deploy APIC:
 K) Deploy Standalone DP Gateway (optional): 
 </summary>
 
-1. Create DP Gateway configuration:
+1. Deploy DP Gateway instance:
    ```
-   oc apply -f resources/16a-dp-gw-webui-config.yaml -n cp4i-dp
-   ```
-2. Deploy DP Gateway instance:
-   ```
-   oc apply -f instances/${CP4I_VER}/24-dp-gwy-instance.yaml -n cp4i-dp
+   scripts/35b-dp-gw-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get DataPowerService  dp-demo -n cp4i-dp -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get DataPowerService dp-demo -n cp4i-dp -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Running
    ```
-3. Create service to expose DP Gateway ports:
-   ```
-   oc apply -f resources/16b-dp-gw-services.yaml -n cp4i-dp
-   ```
-4. Create route to access DP Gateway Web UI:
+2. Create networking config to access DP Gateway Web UI:
    ```
    scripts/35a-dp-gw-routes-config.sh
    ```
-5. Get the DP Gateway Web UI URL:
+3. Get the DP Gateway Web UI URL:
    ```
-   echo "https://"$(oc get route dpwebui-route -n cp4i-dp -o jsonpath='{.spec.host}')
+   echo -e "\033[1;33mhttps://$(oc get route dpwebui-route -n cp4i-dp -o jsonpath='{.spec.host}')\033[0m"
    ```
-6. Go to your favorite browser and enter the URL.
+4. Go to your favorite browser and enter the URL.
    *Note*: This is ONLY for demo purposes and show the Web UI but you shouldn't be making changes to a DP Gateway running on containers via the Web UI.
 </details>
 &nbsp; 

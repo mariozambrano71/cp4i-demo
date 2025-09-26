@@ -114,6 +114,15 @@ ValidateJQ()
     fi
 }
 
+ValidateYQ()
+{
+    # Check if jq cli is available in workstation
+    if [ ! command -v yq &> /dev/null ]; then 
+        PrintLn "ERROR: jq could not be found in workstation." "RED"
+        exit 1
+    fi
+}
+
 ValidateAPICcli()
 {
     # Check if apic cli is available in workstation

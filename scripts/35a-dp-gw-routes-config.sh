@@ -1,33 +1,115 @@
-#!/bin/sh
-# This script requires the oc command being installed in your environment
-# This script requires the yq utility being installed in your environment
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ ! command -v yq &> /dev/null ]; then echo "yq could not be found"; exit 1; fi;
-echo "Creating DP Gateway Routes..."
-###################
-# INPUT VARIABLES #
-###################
-#APIC_INST_NAME='apim-demo'
-#APIC_NAMESPACE='tools'
-DP_NAMESPACE='cp4i-dp'
+#!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
+	PrintLn "Syntax: 35a-dp-gw-routes-config.sh [-h|n|i]" "MAGENTA"
+	PrintLn "Options:" "GREEN"
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
+	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "Create DataPower Gateway Networking Configuration." "YELLOW"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+INST_NAME="dp-demo"
+NS_NAME="cp4i-dp"
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":n:i:h"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # display Help
+			Help
+			exit;;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		i) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			INST_NAME=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidateOC
+ValidateYQ
+ValidateNS "$NS_NAME"
+ValidateOpDeployed "datapower"
+ValidateInstance "$INST_NAME" "DataPowerService" "$NS_NAME"
+PressEnter
+
+############################################
+# CREATE SERVICE FOR STANDALONE DP GATEWAY #
+############################################
+PrintLn "Preparing Route File for DataPower Gateway WebUI..." "BLUE"
+( echo "cat <<EOF" ; cat resources/16b-dp-gw-services.yaml ;) | \
+    INST_NAME=${INST_NAME} \
+    NS_NAME=${NS_NAME} \
+    sh > dp-gw-services.yaml
+PrintLn "Creating DataPower Gateway service to expose ports..." "BLUE"
+oc apply -f resources/16b-dp-gw-services.yaml -n ${NS_NAME}
+
 ###########################################
 # CREATE ROUTES FOR STANDALONE DP GATEWAY #
 ###########################################
-#STACK_HOST=$(oc get route "${APIC_INST_NAME}-gw-gateway" -n ${APIC_NAMESPACE} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
+PrintLn "Preparing Route File for DataPower Gateway WebUI..." "BLUE"
 STACK_HOST="apps."$(oc get dnses.config.openshift.io cluster -o jsonpath='{.spec.baseDomain}')
-echo "Preparing Route File for DP WebUI..."
 ( echo "cat <<EOF" ; cat templates/template-dp-gw-webui-route.yaml ;) | \
+    INST_NAME=${INST_NAME} \
+    NS_NAME=${NS_NAME} \
     STACK_HOST=${STACK_HOST} \
     sh > dp-webui-route.yaml
-echo "Creating DP WebUI Route..."
-oc apply -f dp-webui-route.yaml -n ${DP_NAMESPACE}
-echo "Preparing Route File for DP HTTP User Traffic..."
+PrintLn "Creating DataPower WebUI Route..." "BLUE"
+oc apply -f dp-webui-route.yaml -n ${NS_NAME}
+PrintLn "Preparing Route File for DataPower Gateway HTTP User Traffic..." "BLUE"
 ( echo "cat <<EOF" ; cat templates/template-dp-gw-http-route.yaml ;) | \
+    INST_NAME=${INST_NAME} \
+    NS_NAME=${NS_NAME} \
     STACK_HOST=${STACK_HOST} \
     sh > dp-http-route.yaml
-echo "Creating DP HTTP Route..."
-oc apply -f dp-http-route.yaml -n ${DP_NAMESPACE}
-echo "Cleaning up temp files..."
+PrintLn "Creating DataPower Gateway HTTP Route..." "BLUE"
+oc apply -f dp-http-route.yaml -n ${NS_NAME}
+PrintLn "Cleaning up temp files..." "BLUE"
+rm -f dp-gw-services.yaml
 rm -f dp-webui-route.yaml
 rm -f dp-http-route.yaml
-echo "DP Routes have been created."
+PrintLn "DataPower Gateway Networking configuration (Service and Routes) has been created." "GREEN"

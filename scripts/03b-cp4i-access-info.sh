@@ -27,11 +27,6 @@ PrintLn "Get Platform UI access information." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$CP4I_VER" ]; then
-    CP4I_VERSION="CD"
-else
-    CP4I_VERSION=$CP4I_VER
-fi
 INST_NAME="cp4i-navigator"
 NS_NAME="tools"
 
@@ -76,19 +71,15 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateVer "$CP4I_VERSION"
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "cp4i"
+ValidateInstance "$INST_NAME" "PlatformNavigator" "$NS_NAME"
 PressEnter
 
-CP4I_URL=$(oc get platformnavigator ${INST_NAME} -n ${NS_NAME} --ignore-not-found -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
-if [ ! -z $CP4I_URL ]; then
-	PrintLn "Getting Platform UI instance $INST_NAME access info..." "BLUE"
-    CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
-    CP4I_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
-   	PrintLn "CP4I Platform UI URL: $CP4I_URL" "YELLOW"
-   	PrintLn "CP4I admin user: $CP4I_USER" "YELLOW"
-   	PrintLn "CP4I admin password: $CP4I_PWD" "YELLOW"
-else
-   PrintLn "ERROR: Platform UI instance $INST_NAME is NOT deployed in namespace $NS_NAME. Check and try again." "RED"
-fi
+PrintLn "Getting Platform UI instance $INST_NAME access info..." "BLUE"
+CP4I_URL=$(oc get platformnavigator ${INST_NAME} -n ${NS_NAME} -o jsonpath='{.status.endpoints[?(@.name=="navigator")].uri}') 
+CP4I_USER=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
+CP4I_PWD=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
+PrintLn "CP4I Platform UI URL: $CP4I_URL" "YELLOW"
+PrintLn "CP4I admin user: $CP4I_USER" "YELLOW"
+PrintLn "CP4I admin password: $CP4I_PWD" "YELLOW"
