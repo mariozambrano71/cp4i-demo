@@ -21,9 +21,12 @@ case "$CP4I_VER" in
         MQ_VERSION='9.4.2.1-r2'
         ;;
     "CD")
-        MQ_VERSION='9.4.3.1-r1'
+        MQ_VERSION='9.4.3.1-r2'
         ;;
 esac
+SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+MQ_VERSION=$(oc get csv/$SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.metadata.name == "default") | .spec.version')
+echo $MQ_VERSION
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")

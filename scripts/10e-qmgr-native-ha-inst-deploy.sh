@@ -6,7 +6,7 @@ if [ ! command -v yq &> /dev/null ]; then echo "yq could not be found"; exit 1; 
 if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
 if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
 echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" != "16.1.0" ] [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
+if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
 echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
 ##################
@@ -21,9 +21,12 @@ case "$CP4I_VER" in
         MQ_VERSION='9.4.2.1-r2'
         ;;
     "CD")
-        MQ_VERSION='9.4.3.1-r1'
+        MQ_VERSION='9.4.3.1-r2'
         ;;
 esac
+SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+MQ_VERSION=$(oc get csv/$SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.metadata.name == "default") | .spec.version')
+echo $MQ_VERSION
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")

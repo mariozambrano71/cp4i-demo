@@ -633,7 +633,7 @@ L) Deploy Event Streams:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get eventstreams es-demo -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get eventstreams es-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take few minutes, so be patient, and at some point you may see some errors, but at the end you should get a response like this:
    ```
@@ -652,7 +652,7 @@ L) Deploy Event Streams:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get kafkaconnects jgr-connect-cluster -n tools -o jsonpath='{.status.conditions[0].type}';echo
+   echo -n -e "\033[1;33m";oc get kafkaconnects jgr-connect-cluster -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
@@ -664,7 +664,7 @@ L) Deploy Event Streams:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get kafkaconnects watsonx-demo-sources -n tools -o jsonpath='{.status.conditions[0].type}';echo
+   echo -n -e "\033[1;33m";oc get kafkaconnects watsonx-demo-sources -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
@@ -676,7 +676,7 @@ L) Deploy Event Streams:
    ```
    Confirm the instance has been deployed successfully running the following command:
    ```
-   oc get kafkabridge jgr-es-demo-bridge -n tools -o jsonpath='{.status.conditions[0].type}';echo
+   echo -n -e "\033[1;33m";oc get kafkabridge jgr-es-demo-bridge -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -688,7 +688,7 @@ L) Deploy Event Streams:
    ```
    Confirm the instances has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get kafkaconnector -n tools -o=custom-columns='NAME:.metadata.name,READY:.status.conditions[0].status' --sort-by=.metadata.name
+   echo -n -e "\033[1;33m";oc get kafkaconnector -n tools -o=custom-columns='NAME:.metadata.name,READY:.status.conditions[0].status' --sort-by=.metadata.name;echo -n -e "\033[0m"
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
@@ -758,7 +758,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get eventendpointmanagement eem-demo-mgr -n tools --ignore-not-found -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get eventendpointmanagement eem-demo-mgr -n tools --ignore-not-found -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take few minutes, so be patient, but at the end you should get a response like this:
    ```
@@ -770,7 +770,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get eventgateway eem-demo-gw -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get eventgateway eem-demo-gw -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take few minutes, so be patient, but at the end you should get a response like this:
    ```
@@ -783,7 +783,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
       ```
    2. Wait for the EEM Manager instance to restart before moving to the next step running the following command:
       ```
-      oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo
+      echo -n -e "\033[1;33m";oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
       ```
       Note this will take few minutes, so be patient, but at the end you should get a response like this:
       ```
@@ -799,7 +799,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
       ```
       If this is your case, check the EEM Manager instance state using the following command 
       ```
-      oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo
+      echo -n -e "\033[1;33m";oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
       ```
       And once it is in *Running* state again re-run the script.
    4. Set environment variable:
@@ -869,7 +869,7 @@ N) Deploy Enterprise Messaging - MQ:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get queuemanager qmgr-demo -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get queuemanager qmgr-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
@@ -894,7 +894,7 @@ N) Deploy Enterprise Messaging - MQ:
       ```
    4. Confirm the connectors are ready running the following command:
       ```
-      oc get kafkaconnector -n tools -o=custom-columns='NAME:.metadata.name,READY:.status.conditions[0].status' --sort-by=.metadata.name | grep -E '^NAME|mq'
+      echo -n -e "\033[1;33m";oc get kafkaconnector -n tools -o=custom-columns='NAME:.metadata.name,READY:.status.conditions[0].status' --sort-by=.metadata.name | grep -E '^NAME|mq';echo -n -e "\033[0m"
       ```
       You should get a response like this:
       ```
@@ -914,7 +914,7 @@ N) Deploy Enterprise Messaging - MQ:
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
-      oc get queuemanager qmgr-native-ha -n cp4i-mq -o jsonpath='{.status.phase}';echo
+      echo -n -e "\033[1;33m";oc get queuemanager qmgr-native-ha -n cp4i-mq -o jsonpath='{.status.phase}';echo -e "\033[0m"
       ```
       Note this will take few minutes, but at the end you should get a response like this:
       ```
@@ -977,7 +977,7 @@ N) Deploy Enterprise Messaging - MQ:
       ```
       You can check the status using the following command:
       ```
-      oc get queuemanager --all-namespaces
+      echo -n -e "\033[1;33m";oc get queuemanager --all-namespaces;echo -n -e "\033[0m"
       ```
       Output will vary depending on which instances you decide to deploy, but in general it will have the following format and all the queue managers should be in `Running` phase after some time.
       ```
@@ -1007,7 +1007,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          Confirm the instances have been deployed successfully running the following command:
          ```
-         oc get queuemanager -n cp4i
+         echo -n -e "\033[1;33m";oc get queuemanager -n cp4i;echo -n -e "\033[0m"
          ```
          Note this will take few minutes, but at the end you should get a response like this:
          ```
@@ -1050,7 +1050,7 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          Confirm the instances has been deployed successfully before moving to the next step running the following command:
          ```
-         oc get pods -n cp4i | grep -E '^NAME|nginx'
+         echo -n -e "\033[1;33m";oc get pods -n cp4i | grep -E '^NAME|nginx';echo -n -e "\033[0m"
          ```
          You should get a response like this:
          ```
@@ -1077,8 +1077,8 @@ N) Deploy Enterprise Messaging - MQ:
          ```
          Confirm the instances have been deployed successfully running the following commands:
          ```
-         oc get queuemanager -n london
-         oc get queuemanager -n rome
+         echo -n -e "\033[1;33m";oc get queuemanager -n london;echo -n -e "\033[0m"
+         echo -n -e "\033[1;33m";oc get queuemanager -n rome;echo -n -e "\033[0m"
          ```
          You should get a response like this for each command:
          ```
@@ -1087,8 +1087,8 @@ N) Deploy Enterprise Messaging - MQ:
          ```
       4. Validate the queue manager instances are configured properly running the following commands:
          ```
-         oc exec exampleqm-ibm-mq-0 -n london -- dspmq -o nativeha -g
-         oc exec exampleqm-ibm-mq-0 -n rome -- dspmq -o nativeha -g
+         echo -n -e "\033[1;33m";oc exec exampleqm-ibm-mq-0 -n london -- dspmq -o nativeha -g;echo -n -e "\033[0m"
+         echo -n -e "\033[1;33m";oc exec exampleqm-ibm-mq-0 -n rome -- dspmq -o nativeha -g;echo -n -e "\033[0m"
          ```
          You should get a response like this for the first command:
          ```
@@ -1186,7 +1186,6 @@ O) Deploy App Connect:
 1. Install App Connect Operator:
    ```
    scripts/00d-cp4i-operators-install.sh -o appconnect
-   oc apply -f subscriptions/${CP4I_VER}/07-app-connect-subscription.yaml
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -1490,12 +1489,11 @@ Q) Deploy Event Processing (optional):
    ```
 3. Deploy Apache Flink instance:
    ```
-   oc apply -f instances/${CP4I_VER}/21-ea-flink-instance.yaml -n tools
    oc apply -f instances/${CP4I_VER}/21-ea-flink-cp4i-instance.yaml -n tools
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get flinkdeployment ea-flink-demo -n tools -o jsonpath='{.status.jobManagerDeploymentStatus}';echo
+   echo -n -e "\033[1;33m";oc get flinkdeployment ea-flink-demo -n tools -o jsonpath='{.status.jobManagerDeploymentStatus}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -1528,7 +1526,7 @@ Q) Deploy Event Processing (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get eventprocessing ep-demo -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get eventprocessing ep-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```

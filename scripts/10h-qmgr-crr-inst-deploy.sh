@@ -12,7 +12,10 @@ read -p "Press <Enter> to execute script..."
 ##################
 QMGR_DC1='london'
 QMGR_DC2='rome'
-MQ_VERSION='9.4.3.1-r1'
+MQ_VERSION='9.4.3.1-r2'
+SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+MQ_VERSION=$(oc get csv/$SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.metadata.name == "default") | .spec.version')
+echo $MQ_VERSION
 if [ -z "$OCP_CLUSTER_DOMAIN" ]
 then
     OCP_CLUSTER_DOMAIN=$(oc get IngressController default -n openshift-ingress-operator -o jsonpath='{.status.domain}')
