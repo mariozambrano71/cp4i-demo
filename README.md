@@ -1638,7 +1638,7 @@ S) Install License Service (optional):
    ```
    Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
    ```
-   oc get catalogsources ibm-licensing-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
+   echo -n -e "\033[1;33m";oc get catalogsources ibm-licensing-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -1658,7 +1658,7 @@ S) Install License Service (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-licensing-operator -n ibm-licensing --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n ibm-licensing --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment ibm-licensing-operator -n ibm-licensing --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME -n ibm-licensing --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -1666,7 +1666,7 @@ S) Install License Service (optional):
    ```
    Once the operator is ready check the instance has been deployed successfully running the following command:
    ```
-   oc get IBMLicensing instance -n ibm-licensing --ignore-not-found -o jsonpath='{.status.licensingPods[0].conditions[1].status}';echo
+   echo -n -e "\033[1;33m";oc get IBMLicensing instance -n ibm-licensing --ignore-not-found -o jsonpath='{.status.licensingPods[0].conditions[1].status}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -1678,7 +1678,7 @@ S) Install License Service (optional):
    ```
    Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
    ```
-   oc get catalogsources ibm-license-service-reporter-operator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo
+   echo -n -e "\033[1;33m";oc get catalogsources ibm-license-service-reporter-operator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -1690,7 +1690,7 @@ S) Install License Service (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-license-service-reporter-operator -n ibm-licensing --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then oc get csv/$SUB_NAME -n ibm-licensing --ignore-not-found -o jsonpath='{.status.phase}';fi;echo
+   SUB_NAME=$(oc get deployment ibm-license-service-reporter-operator -n ibm-licensing --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME -n ibm-licensing --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
@@ -1702,7 +1702,7 @@ S) Install License Service (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get IBMLicenseServiceReporter ibm-lsr-instance -n ibm-licensing --ignore-not-found -o jsonpath='{.status.LicenseServiceReporterPods[0].conditions[1].status}';echo
+   echo -n -e "\033[1;33m";oc get IBMLicenseServiceReporter ibm-lsr-instance -n ibm-licensing --ignore-not-found -o jsonpath='{.status.LicenseServiceReporterPods[0].conditions[1].status}';echo -e "\033[0m"
    ```
    After a few minutes you should get a response like this:
    ```
