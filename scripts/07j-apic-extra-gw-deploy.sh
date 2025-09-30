@@ -126,10 +126,16 @@ oc apply -f resources/13b-apic-dp-ingress-issuer.yaml -n ${NS_NAME}
 oc apply -f resources/13c-apic-dp-gw-service-certificate.yaml -n ${NS_NAME}
 oc apply -f resources/13d-apic-dp-gw-peering-certificate.yaml -n ${NS_NAME}
 oc -n ${NS_NAME} create secret generic admin-secret --from-literal=password=admin
+PrintLn "Getting info from CSV..." "BLUE"
+SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.kind == "GatewayCluster") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.kind == "GatewayCluster") | .spec.license.license')
 PrintLn "Preparing YAML file..." "BLUE"
 STACK_HOST=$(oc get route "${DINST_NAME}-gw-gateway" -n ${DNS_NAME} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
 ( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/23-apic-api-gwy-instance.yaml ;) | \
     INST_NAME=${INST_NAME} \
+	INST_VER=${INST_VER} \
+	INST_LIC=${INST_LIC} \
     DINST_NAME=${DINST_NAME} \
     STACK_HOST=${STACK_HOST} \
     sh > temp-apic-api-gwy-instance.yaml

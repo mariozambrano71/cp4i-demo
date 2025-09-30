@@ -8,6 +8,7 @@ if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "
 echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
 ES_NAMESPACE='tools'
+INST_NAME='es-demo'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")
@@ -24,9 +25,16 @@ case "$OCP_TYPE" in
       exit 1
       ;;
 esac
+echo "Getting info from CSV..."
+SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+#INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventStreams")] | .[] | select(.metadata.name == "minimal-prod") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventStreams")] | .[] | select(.metadata.name == "minimal-prod") | .spec.license.license')
+
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/05-event-streams-instance.yaml ;) | \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > 05-event-streams-instance.yaml
+	INST_NAME=${INST_NAME} \
+	INST_LIC=${INST_LIC} \
+    OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+    sh > 05-event-streams-instance.yaml
 echo "Deploying Event Streams instance..."
 oc apply -f 05-event-streams-instance.yaml -n ${ES_NAMESPACE}
 echo "Cleaning up temp files..."

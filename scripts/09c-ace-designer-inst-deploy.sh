@@ -7,6 +7,7 @@ echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
 echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
+INST_NAME='ace-designer-ai'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
     "ODF")
@@ -26,10 +27,16 @@ case "$OCP_TYPE" in
       exit 1
       ;;
 esac
+SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DesignerAuthoring")] | .[] | select(.metadata.name == "des-01-quickstart-ma") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DesignerAuthoring")] | .[] | select(.metadata.name == "des-01-quickstart-ma") | .spec.license.license')
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/08-ace-designer-local-ai-instance.yaml ;) | \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
-sh > 08-ace-designer-local-ai-instance.yaml
+    INST_NAME=${INST_NAME} \
+	INST_VER=${INST_VER} \
+	INST_LIC=${INST_LIC} \
+    OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+    OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
+    sh > 08-ace-designer-local-ai-instance.yaml
 echo "Deploying ACE Designer instance..."
 oc apply -f 08-ace-designer-local-ai-instance.yaml -n tools
 echo "Cleaning up temp files..."

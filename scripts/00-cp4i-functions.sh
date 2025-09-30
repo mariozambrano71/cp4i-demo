@@ -220,13 +220,16 @@ ValidateSC()
         case "$SCT" in
             "ODF")
                 OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
+                OCP_FILE_STORAGE='ocs-storagecluster-cephfs'
                 ;;
             "ROKS")
                 #OCP_BLOCK_STORAGE='ibmc-block-gold'
                 OCP_BLOCK_STORAGE='ibmc-block-gold-wffc'
+                OCP_FILE_STORAGE='ibmc-file-gold-gid'
                 ;;
             "TZEXT")
                 OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
+                OCP_FILE_STORAGE='ocs-external-storagecluster-cephfs'
                 ;;    
         *)
             PrintLn "ERROR: Incorrect SC Type. Check Env Variable OCP_TYPE or Option -t. Valid values are TZEXT | ODF | ROKS." "RED"

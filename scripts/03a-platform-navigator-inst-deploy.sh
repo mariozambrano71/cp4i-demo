@@ -92,9 +92,15 @@ PressEnter
 DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
 if [ ! -z "$DEFAULT_SC" ]; then
 	PrintLn "INFO: Default Storage Class is set to $DEFAULT_SC" "YELLOW"
+	PrintLn "Getting info from CSV..." "BLUE"
+	SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+	INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "PlatformNavigator")] | .[] | select(.metadata.name == "integration-quickstart") | .spec.version')
+	INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "PlatformNavigator")] | .[] | select(.metadata.name == "integration-quickstart") | .spec.license.license')
 	PrintLn "Preparing instance manifest..." "BLUE"
 	( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/01-platform-navigator-instance.yaml ;) | \
 		INST_NAME=${INST_NAME} \
+		INST_LIC=${INST_LIC} \
+		INST_VER=${INST_VER} \
 		sh > capability-instance.yaml
 	PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
 	oc apply -f capability-instance.yaml -n ${NS_NAME}

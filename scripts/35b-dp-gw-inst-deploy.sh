@@ -107,9 +107,16 @@ PressEnter
 PrintLn "Creating DataPower Gateway configuration..." "BLUE"
 oc apply -f resources/16a-dp-gw-webui-config.yaml -n ${NS_NAME}
 
+PrintLn "Getting info from CSV..." "BLUE"
+SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DataPowerService")] | .[] | select(.metadata.name == "quickstart") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DataPowerService")] | .[] | select(.metadata.name == "quickstart") | .spec.license.license')
+
 PrintLn "Preparing instance manifest..." "BLUE"
 ( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/24-dp-gwy-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
+	INST_VER=${INST_VER} \
+	INST_LIC=${INST_LIC} \
 	sh > capability-instance.yaml
 
 PrintLn "Deploying DataPower Gateway instance $INST_NAME..." "BLUE"

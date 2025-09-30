@@ -12,10 +12,11 @@ read -p "Press <Enter> to execute script..."
 ##################
 # INPUT VARIABLE #
 ##################
+INST_NAME='qmgr-native-ha'
 QMGR_NAMESPACE='cp4i-mq'
 case "$CP4I_VER" in
     "16.1.0" | "SC2")
-        MQ_VERSION='9.4.0.15-r1'
+        MQ_VERSION='9.4.0.15-r2'
         ;;
     "16.1.1")
         MQ_VERSION='9.4.2.1-r2'
@@ -25,7 +26,8 @@ case "$CP4I_VER" in
         ;;
 esac
 SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
-MQ_VERSION=$(oc get csv/$SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.metadata.name == "default") | .spec.version')
+MQ_VERSION=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "QueueManager")] | .[] | select(.metadata.name == "quickstart-cp4i") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "QueueManager")] | .[] | select(.metadata.name == "quickstart-cp4i") | .spec.license.license')
 echo $MQ_VERSION
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
@@ -44,9 +46,11 @@ case "$OCP_TYPE" in
       ;;
 esac
 ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/12-qmgr-native-ha-instance.yaml ;) | \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-MQ_VERSION=${MQ_VERSION} \
-sh > 12-qmgr-native-ha-instance.yaml
+    INST_NAME=${INST_NAME} \
+	INST_LIC=${INST_LIC} \
+    OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+    MQ_VERSION=${MQ_VERSION} \
+    sh > 12-qmgr-native-ha-instance.yaml
 echo "Deploying Queue Manager instance..."
 oc apply -f 12-qmgr-native-ha-instance.yaml -n ${QMGR_NAMESPACE}
 echo "Cleaning up temp files..."

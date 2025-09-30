@@ -10,10 +10,17 @@ read -p "Press <Enter> to execute script..."
 ###################
 EEM_INST_NAME='eem-demo-mgr'
 EEM_NAMESPACE='tools'
+INST_NAME='eem-demo-gw'
 EEM_GATEWAY_ROUTE=$(oc get route "${EEM_INST_NAME}-ibm-eem-gateway" -n $EEM_NAMESPACE --ignore-not-found -o jsonpath="{.spec.host}") 
 if [[ ! -z "${EEM_GATEWAY_ROUTE}" ]]
 then
+    echo "Getting info from CSV..."
+    SUB_NAME=$(oc get deployment ibm-eem-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+    #INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventGateway")] | .[] | select(.metadata.name == "quick-start-gw") | .spec.version')
+    INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventGateway")] | .[] | select(.metadata.name == "quick-start-gw") | .spec.license.license')
     ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/20-eem-gateway-instance.yaml ;) | \
+        INST_NAME=${INST_NAME} \
+	    INST_LIC=${INST_LIC} \
         EEM_GATEWAY_ROUTE=${EEM_GATEWAY_ROUTE} \
         sh > temp-eem-gateway-instance.yaml
     oc apply -f temp-eem-gateway-instance.yaml -n ${EEM_NAMESPACE}

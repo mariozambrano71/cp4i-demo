@@ -7,6 +7,7 @@ echo "CP4I_VER is set to" $CP4I_VER
 if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
 echo "OCP_TYPE is set to" $OCP_TYPE
 read -p "Press <Enter> to execute script..."
+INST_NAME='ep-demo'
 EP_NAMESPACE='tools'
 echo "Setting Storage Class..."
 case "$OCP_TYPE" in
@@ -46,10 +47,15 @@ else
         .spec.authoring.template.pod.spec.containers[0].env[1].value = "false" | 
         .spec.authoring.template.pod.spec.containers[0].env[1].value style="single"' 22-event-processing-instance.yaml              
 fi
+SUB_NAME=$(oc get deployment ibm-ep-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+#INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventProcessing")] | .[] | select(.metadata.name == "quick-start-ep") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventProcessing")] | .[] | select(.metadata.name == "quick-start-ep") | .spec.license.license')
 ( echo "cat <<EOF" ; cat 22-event-processing-instance.yaml ;) | \
-EP_AUTH_TYPE=${EP_AUTH_TYPE} \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > event-processing-instance.yaml
+    INST_NAME=${INST_NAME} \
+    INST_LIC=${INST_LIC} \
+    EP_AUTH_TYPE=${EP_AUTH_TYPE} \
+    OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+    sh > event-processing-instance.yaml
 oc apply -f event-processing-instance.yaml -n ${EP_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 22-event-processing-instance.yaml

@@ -553,7 +553,7 @@ J) Deploy APIC:
       ```
       Running
       ```
-12. Post extra gateway deploy configuration (optional):
+12. Add extra gateway to APIC instance (optional):
       1. Get the required info:
          ```
          scripts/07g-apic-extra-dp-info.sh
@@ -1201,7 +1201,7 @@ O) Deploy App Connect:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get dashboard ace-dashboard -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get dashboard ace-dashboard -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
@@ -1214,7 +1214,7 @@ O) Deploy App Connect:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get switchserver ace-switch-server -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get switchserver ace-switch-server -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
@@ -1226,7 +1226,7 @@ O) Deploy App Connect:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   oc get designerauthoring ace-designer-ai -n tools -o jsonpath='{.status.phase}';echo
+   echo -n -e "\033[1;33m";oc get designerauthoring ace-designer-ai -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
@@ -1246,7 +1246,7 @@ O) Deploy App Connect:
       ```
       You can check the status using the following command:
       ```
-      oc get integrationruntimes -n tools -o=custom-columns='NAME:.metadata.name,STATUS:.status.phase' --sort-by=.metadata.name
+      echo -n -e "\033[1;33m";oc get integrationruntimes -n tools -o=custom-columns='NAME:.metadata.name,STATUS:.status.phase' --sort-by=.metadata.name;echo -n -e "\033[0m"
       ```
       You will get a response like the following, at the end you need to confirm the status is `Ready` for all the Integration Runtimes.
       ```
@@ -1360,7 +1360,7 @@ O) Deploy App Connect:
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
-      oc get integrationruntime jgr-ace-bake-cp4i -n tools -o jsonpath='{.status.phase}';echo
+      echo -n -e "\033[1;33m";oc get integrationruntime jgr-ace-bake-cp4i -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
       ```
       You should get a response like this:
       ```
@@ -1372,7 +1372,7 @@ O) Deploy App Connect:
       ```
       Confirm HPA has been applied successfully running the following command:
       ```
-      oc get hpa -n tools | grep -E '^NAME|ace-is-hpa-demo'
+      echo -n -e "\033[1;33m";oc get hpa -n tools | grep -E '^NAME|ace-is-hpa-demo';echo -n -e "\033[0m"
       ```
       You should get a response like this:
       ```

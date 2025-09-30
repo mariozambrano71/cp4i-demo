@@ -36,7 +36,10 @@ case "$CP4I_VER" in
     "16.1.0" | "SC2" | "CD" )
         ES_VERSION='12.0.1'
         ;;
-esac 
+esac
+SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+ES_VERSION=$(oc get csv/$SUB_NAME -o json | jq -r '.spec.version')
+echo $ES_VERSION
 echo "Getting Bootstrap information..."
 #ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="authsslsvc" {print $2}')
 ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' --ignore-not-found | awk '$1=="authsslsvc" {print $2}')

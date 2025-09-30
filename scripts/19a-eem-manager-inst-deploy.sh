@@ -40,10 +40,16 @@ else
         .spec.manager.template.pod.spec.containers[0].env[1].value = "email,profile,offline_access" | 
         .spec.manager.template.pod.spec.containers[0].env[1].value style="single"' 19-eem-manager-local-instance.yaml
 fi
+echo "Getting info from CSV..."
+SUB_NAME=$(oc get deployment ibm-eem-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+#INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventEndpointManagement")] | .[] | select(.metadata.name == "quick-start-manager") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventEndpointManagement")] | .[] | select(.metadata.name == "quick-start-manager") | .spec.license.license')
 ( echo "cat <<EOF" ; cat 19-eem-manager-local-instance.yaml ;) | \
-EEM_AUTH_TYPE=${EEM_AUTH_TYPE} \
-OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-sh > eem-manager-local-instance.yaml
+    INST_NAME=${EEM_INST_NAME} \
+	INST_LIC=${INST_LIC} \
+    EEM_AUTH_TYPE=${EEM_AUTH_TYPE} \
+    OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
+    sh > eem-manager-local-instance.yaml
 oc apply -f eem-manager-local-instance.yaml -n ${EEM_NAMESPACE}
 echo "Cleaning up temp files..."
 rm -f 19-eem-manager-local-instance.yaml

@@ -113,9 +113,16 @@ ValidateSC "$SC_TYPE" "$SC_NAME"
 ValidateOpDeployed "asset-repo"
 PressEnter
 
+PrintLn "Getting info from CSV..." "BLUE"
+SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "AssetRepository")] | .[] | select(.metadata.name == "fixed-single") | .spec.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "AssetRepository")] | .[] | select(.metadata.name == "fixed-single") | .spec.license.license')
+
 PrintLn "Preparing instance manifest..." "BLUE"
 ( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/02-asset-repo-ai-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
+	INST_LIC=${INST_LIC} \
+	INST_VER=${INST_VER} \
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 	sh > capability-instance.yaml
 
