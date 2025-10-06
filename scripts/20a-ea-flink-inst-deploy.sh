@@ -13,7 +13,7 @@ echo "Deploying Apache Flink..."
 ###################
 FLINK_INST_NAME='ea-flink-demo'
 FLINK_NAMESPACE='tools'
-oc apply -f instances/${CP4I_VER}/common/21-ea-flink-instance.yaml
+#oc apply -f instances/${CP4I_VER}/common/21-ea-flink-instance.yaml
 SUB_NAME=$(oc get deployment flink-kubernetes-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
 #INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "FlinkDeployment")] | .[] | select(.metadata.name == "session-cluster-quick-start") | .spec.flinkConfiguration.version')
 INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "FlinkDeployment")] | .[] | select(.metadata.name == "session-cluster-quick-start") | .spec.flinkConfiguration."license.license"')
