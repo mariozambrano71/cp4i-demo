@@ -130,7 +130,7 @@ PrintLn "Preparing instance manifest..." "BLUE"
 	INST_VER=${INST_VER} \
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 	sh > capability-instance.yaml
-exit
+
 if [ ! -z "$XTRC" ]
 then
     PrintLn "Configuring Tracing for APIC instance..." "BLUE"

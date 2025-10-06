@@ -1,23 +1,110 @@
 #!/bin/bash
-# BOLD COLORS
-BLACK_BOLD='\033[1;30m'
-RED_BOLD='\033[1;31m'
-GREEN_BOLD='\033[1;32m'
-YELLOW_BOLD='\033[1;33m'
-BLUE_BOLD='\033[1;34m'
-MAGENTA_BOLD='\033[1;35m'
-CYAN_BOLD='\033[1;36m'
-WHITE_BOLD='\033[1;37m'
-RESET='\033[0m'
-# This script requires the oc command being installed in your environment 
-if [ ! command -v oc &> /dev/null ]; then echo -e "${RED_BOLD}oc could not be found${RESET}"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo -e "${RED_BOLD}CP4I_VER not set, it must be provided on the command line.${RESET}"; exit 1; fi;
-echo -e "${YELLOW_BOLD}CP4I_VER is set to $CP4I_VER${RESET}"
-if [ "$CP4I_VER" != "CD" ]; then echo -e "${RED_BOLD}The CP4I version is not valid. This script is for latest CD release.${RESET}"; exit 1; fi;
-echo -n -e "${MAGENTA_BOLD}"
-read -p "Press <Enter> to execute script..."
-echo -n -e "${RESET}"
-CP4I_NAMESPACE="tools"
-echo -e "${BLUE_BOLD}Deploying Platform UI instance...${RESET}"
-oc apply -f instances/${CP4I_VER}/01-platform-navigator-pot-instance.yaml -n ${CP4I_NAMESPACE}
-echo -e "${GREEN_BOLD}Done! Check progress...${RESET}"
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
+	PrintLn "Syntax: 03a-platform-navigator-inst-deploy-pot.sh [-h|v|n|i]" "MAGENTA"
+	PrintLn "Options:" "GREEN"
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
+	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "Deploy Platform UI instance." "YELLOW"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+if [ -z "$CP4I_VER" ]; then
+    CP4I_VERSION="CD"
+else
+    CP4I_VERSION=$CP4I_VER
+fi
+INST_NAME="cp4i-navigator"
+NS_NAME="cp4i"
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":v:n:i:h"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # display Help
+			Help
+			exit;;
+		v) # Update version value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			CP4I_VERSION=$OPTARG;;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		i) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			INST_NAME=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidateOC
+ValidateVer "$CP4I_VERSION"
+ValidateNS "$NS_NAME"
+ValidateOpDeployed "cp4i"
+PressEnter
+
+DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
+if [ ! -z "$DEFAULT_SC" ]; then
+	PrintLn "INFO: Default Storage Class is set to $DEFAULT_SC" "YELLOW"
+	PrintLn "Getting info from CSV..." "BLUE"
+	SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+	INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "PlatformNavigator")] | .[] | select(.metadata.name == "integration-quickstart") | .spec.version')
+	INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "PlatformNavigator")] | .[] | select(.metadata.name == "integration-quickstart") | .spec.license.license')
+	PrintLn "Preparing instance manifest..." "BLUE"
+	( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/01-platform-navigator-pot-instance.yaml ;) | \
+		INST_NAME=${INST_NAME} \
+		INST_LIC=${INST_LIC} \
+		INST_VER=${INST_VER} \
+		sh > capability-instance.yaml
+	PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
+	oc apply -f capability-instance.yaml -n ${NS_NAME}
+	PrintLn "Done! Check progress..." "GREEN"
+else
+	PrintLn "ERROR: NO Default Storage Class has been set in your OCP Cluster. Check your cluster and try again." "RED"
+fi

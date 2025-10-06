@@ -96,25 +96,13 @@ D) Install Platform UI and pre-requisites:
    ```
    Succeeded
    ```
-2. Install Common Services Catalog Source:
-   ```
-   oc apply -f catalog-sources/${CP4I_VER}/02-common-services-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command:
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources opencloud-operators -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-3. Create the Common Services namespace:
+2. Create the Common Services namespace:
    ```
    oc create namespace ibm-common-services
    ```
-4. Install Common Services Operator:
+3. Install Common Services Operator:
    ```
-   oc apply -f subscriptions/${CP4I_VER}/00-common-service-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o common-services
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -124,25 +112,13 @@ D) Install Platform UI and pre-requisites:
    ```
    Succeeded
    ```
-5. Create namespaces:
+4. Create namespaces:
    ```
    scripts/02a-cp4i-ns-key-config.sh
    ```
-6. Install Platform UI Catalog Source:
+5. Install Platform UI Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/03-platform-navigator-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-integration-platform-navigator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-7. Install Platform UI Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/01-platform-navigator-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o cp4i
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following commands:
    ```
@@ -152,23 +128,23 @@ D) Install Platform UI and pre-requisites:
    ```
    Succeeded
    ```
-8. Update Platform UI Operator configuration:
+6. Update Platform UI Operator configuration:
    ```
    SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc patch csv/$SUB_NAME  -n openshift-operators --type="json" --patch-file resources/88a-cp4i-operator-patch.json
    ```
-9. Deploy the Platform UI instance:
+7. Deploy the Platform UI instance:
    ```
    scripts/03a-platform-navigator-inst-deploy-pot.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get platformnavigator cp4i-navigator -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
+   echo -n -e "\033[1;33m";oc get platformnavigator cp4i-navigator -n cp4i -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
    ```
    Note this will take around 15 minutes, so be patient, and at the end you should get a response like this:
    ```
    Ready
    ```
-9. Once the Platform UI instance is up and running get the access info:
+8. Once the Platform UI instance is up and running get the access info:
    ```
    scripts/03b-cp4i-access-info.sh
    ```
@@ -195,21 +171,9 @@ E) Configure Keycloak:
 F) Deploy Asset Repo: 
 </summary>
 
-1. Install Asset Repo Catalog Source:
+1. Install Asset Repo Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/04-asset-repo-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-integration-asset-repository-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install Asset Repo Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/02-asset-repo-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o asset-repo
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -219,19 +183,19 @@ F) Deploy Asset Repo:
    ```
    Succeeded
    ```
-3. Deploy the Asset Repo instance:
+2. Deploy the Asset Repo instance:
    ```
-   scripts/05-asset-repo-inst-deploy.sh
+   scripts/05-asset-repo-inst-deploy.sh -n cp4i
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get assetrepository asset-repo-ai -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   echo -n -e "\033[1;33m";oc get assetrepository asset-repo-ai -n cp4i -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    You should get a response like this:
    ```
    Ready
    ```
-4. Post-deployment configuration (optional):
+3. Post-deployment configuration (optional):
    1. Navigate to the Asset Repo instance from Platform UI clicking on the instance name as shown below:
       ![Asset Repo Image 0](images/Asset-Repo-Access.png)
    2. From the main page select the `Remotes` tab and click `Add Remote` as shown below:
@@ -278,21 +242,9 @@ G) Deploy APIC:
       ```
    5. Connect to Mail Server:
       Navigate to URL and use the credentials to access the UI.
-2. Install DataPower Catalog Source:
+2. Install DataPower Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/05-datapower-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-datapower-operator-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-3. Install DataPower Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/03-datapower-subscription.yaml 
+   scripts/00d-cp4i-operators-install.sh -o datapower 
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -302,21 +254,9 @@ G) Deploy APIC:
    ```
    Succeeded
    ```
-4. Install APIC Catalog Source:
+3. Install APIC Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/07-api-connect-catalog-source.yaml
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibm-apiconnect-catalog -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-5. Install APIC Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/04-api-connect-subscription.yaml 
+   scripts/00d-cp4i-operators-install.sh -o apiconnect
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```  
@@ -326,33 +266,33 @@ G) Deploy APIC:
    ```
    Succeeded
    ```
-6. Deploy APIC instance with basic configuration:
+4. Deploy APIC instance with basic configuration:
    ```
    scripts/07d-apic-inst-deploy-pot.sh
    ```
    Confirm the installation completed successfully before moving to the next step running the following commands:
    ```
-   echo -n -e "\033[1;33m";oc get APIConnectCluster apim-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   echo -n -e "\033[1;33m";oc get APIConnectCluster apim-demo -n cp4i-apic -o jsonpath='{.status.phase}';echo -e "\033[0m"
    ```
    Note this will take almost 30 minutes, so be patient, and at the end you should get a response like this:
    ```
    Ready
    ```
-7. Configure the email server in APIC:
+5. Configure the email server in APIC:
    ```
    scripts/07f-apic-initial-config.sh
    ```
-8. Create a Provider Organization for admin user:
+6. Create a Provider Organization for admin user:
    ```
    scripts/07g-apic-new-porg-cs.sh
    ```
-9. Populate users in APIC OIDC Registry:
+7. Populate users in APIC OIDC Registry:
    
    Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/07m-apic-new-users.sh <first-index> <last-index>
    ```
-10. Create Provider Orgnaizations for students:
+8. Create Provider Orgnaizations for students:
    
       Same as in the previous step, replace *first-index* and *last-index* in the following command accordingly:
       ```
@@ -414,21 +354,9 @@ H) Configure Provider Organization per student (partial manual process):
 I) Deploy App Connect: 
 </summary>
 
-1. Install App Connect Catalog Source:
+1. Install App Connect Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/10-app-connect-catalog-source.yaml 
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources appconnect-operator-catalogsource -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install App Connect Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/07-app-connect-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o appconnect
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -438,23 +366,23 @@ I) Deploy App Connect:
    ```
    Succeeded
    ```
-3. Update App Connect Operator configuration:
+2. Update App Connect Operator configuration:
    ```
    SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');oc patch csv/$SUB_NAME -n openshift-operators --type="json" --patch-file resources/88b-ace-operator-patch.json
    ```
-4. Deploy ACE Dashboard instances:
+3. Deploy ACE Dashboard instances:
    
    Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/09a-ace-dashboard-inst-deploy-pot.sh <first-index> <last-index>
    ```
-5. Deploy Switch Server instances:
+4. Deploy Switch Server instances:
    
    Same as the previous step, replace the two arguments accordingly:
    ```
    scripts/09b-ace-switch-server-inst-deploy-pot.sh <first-index> <last-index>
    ```
-6. Deploy Designer Authoring instances:
+5. Deploy Designer Authoring instances:
    
    Same as the previous two step, replace the arguments accordingly:
    ```
@@ -468,21 +396,9 @@ I) Deploy App Connect:
 J) Deploy Enterprise Messaging - MQ: 
 </summary>
 
-1. Install MQ Catalog Source:
+1. Install MQ Operator:
    ```
-   oc apply -f catalog-sources/${CP4I_VER}/09-mq-catalog-source.yaml 
-   ```
-   Confirm the catalog source has been deployed successfully before moving to the next step running the following command: 
-   ```
-   echo -n -e "\033[1;33m";oc get catalogsources ibmmq-operator-catalogsource -n openshift-marketplace -o jsonpath='{.status.connectionState.lastObservedState}';echo -e "\033[0m"
-   ```
-   You should get a response like this:
-   ```
-   READY
-   ```
-2. Install MQ Operator:
-   ```
-   oc apply -f subscriptions/${CP4I_VER}/06-mq-subscription.yaml
+   scripts/00d-cp4i-operators-install.sh -o mq
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -492,7 +408,7 @@ J) Deploy Enterprise Messaging - MQ:
    ```
    Succeeded
    ```
-3. Deploy MQ Queue Manager instance:
+2. Deploy MQ Queue Manager instance:
    
    Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```

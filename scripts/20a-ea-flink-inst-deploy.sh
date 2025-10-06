@@ -14,28 +14,14 @@ echo "Deploying Apache Flink..."
 FLINK_INST_NAME='ea-flink-demo'
 FLINK_NAMESPACE='tools'
 oc apply -f instances/${CP4I_VER}/common/21-ea-flink-instance.yaml
-i=0
-while [ -z $(oc get pods -n $FLINK_NAMESPACE | grep $FLINK_INST_NAME | awk '{print $2}') ] && [ $i -lt 5 ]
-do
-    echo "Checking status... " $i
-    echo "Sleeping for one minute..."
-    sleep 60
-    let "i++"
-done
-if [ ! -z $(oc get pods -n $FLINK_NAMESPACE | grep $FLINK_INST_NAME | awk '{print $2}') ]
-then
-    i=0
-    while [ $(oc get pods -n $FLINK_NAMESPACE | grep $FLINK_INST_NAME | awk '{print $2}') != "1/1" ] && [ $i -lt 10 ]
-    do
-        echo "Checking status... " $i
-        echo "Sleeping for one minute..."
-        sleep 60
-        let "i++"
-    done
-    if [ $(oc get pods -n $FLINK_NAMESPACE | grep $FLINK_INST_NAME | awk '{print $2}') = "1/1" ]
-    then
-        echo "Apache Flink has been deployed"
-        exit
-    fi
-fi
-echo "Something is wrong!"
+SUB_NAME=$(oc get deployment flink-kubernetes-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+#INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "FlinkDeployment")] | .[] | select(.metadata.name == "session-cluster-quick-start") | .spec.flinkConfiguration.version')
+INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "FlinkDeployment")] | .[] | select(.metadata.name == "session-cluster-quick-start") | .spec.flinkConfiguration."license.license"')
+( echo "cat <<EOF" ; cat instances/${CP4I_VER}/21-ea-flink-instance.yaml ;) | \
+    INST_NAME=${FLINK_INST_NAME} \
+    INST_LIC=${INST_LIC} \
+    sh > ea-flink-instance.yaml
+oc apply -f ea-flink-instance.yaml -n ${FLINK_NAMESPACE}
+echo "Cleaning up temp files..."
+rm -f ea-flink-instance.yaml
+echo "Done! Check progress..."

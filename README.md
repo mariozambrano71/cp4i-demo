@@ -368,10 +368,12 @@ H) Deploy Platform UI:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following commands:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o cp4i
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to cp4i
    Succeeded
    ```
 2. Deploy a Platform UI instance:
@@ -405,10 +407,12 @@ I) Deploy Asset Repo (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o asset-repo
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to asset-repo
    Succeeded
    ```
 2. Deploy an Asset Repo instance:
@@ -476,10 +480,12 @@ J) Deploy APIC:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o datapower
    ```
    You should get responses like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to datapower
    Succeeded
    ```
 3. Install APIC Operator:
@@ -488,10 +494,12 @@ J) Deploy APIC:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```  
-   SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o apiconnect
    ```
    You should get responses like these for both of them:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to apiconnect
    Succeeded
    ```
 4. Deploy APIC instance with some extra features enabled:
@@ -621,10 +629,12 @@ L) Deploy Event Streams:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o eventstreams
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to eventstreams
    Succeeded
    ```
 2. Deploy Event Streams instance:
@@ -742,10 +752,12 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-eem-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o eem
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to eem
    Succeeded
    ```
 2. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, set the following environment variable, otherwise go to the next step.
@@ -843,10 +855,12 @@ N) Deploy Enterprise Messaging - MQ:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o mq
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to mq
    Succeeded
    ```
 2. Set MQ namespace environment variable:
@@ -1189,10 +1203,12 @@ O) Deploy App Connect:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o appconnect
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to appconnect
    Succeeded
    ```
 2. Deploy Dashboard instance:
@@ -1477,10 +1493,12 @@ Q) Deploy Event Processing (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment flink-kubernetes-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o ea-flink
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to ea-flink
    Succeeded
    ```
 2. Prepare TrustStore for Event Automation:
@@ -1489,7 +1507,7 @@ Q) Deploy Event Processing (optional):
    ```
 3. Deploy Apache Flink instance:
    ```
-   oc apply -f instances/${CP4I_VER}/21-ea-flink-cp4i-instance.yaml -n tools
+   scripts/20a-ea-flink-inst-deploy.sh
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -1505,10 +1523,12 @@ Q) Deploy Event Processing (optional):
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-ep-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o ep
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to ep
    Succeeded
    ```
 5. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, execute the following actions, otherwise go to the next step:

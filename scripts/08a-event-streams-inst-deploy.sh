@@ -1,42 +1,134 @@
-#!/bin/sh
-# This script requires the oc command being installed in your environment
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-if [ -z "$OCP_TYPE" ]; then echo "OCP_TYPE not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER is set to" $CP4I_VER
-if [ "$CP4I_VER" != "16.1.0" ] && [ "$CP4I_VER" != "SC2" ] && [ "$CP4I_VER" != "16.1.1" ] && [ "$CP4I_VER" != "CD" ]; then echo "The CP4I version is not valid"; exit 1; fi;
-echo "OCP_TYPE is set to" $OCP_TYPE
-read -p "Press <Enter> to execute script..."
-ES_NAMESPACE='tools'
+#!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
+	PrintLn "Syntax: 08a-event-streams-inst-deploy.sh [-h|s|t|v|n|i]" "MAGENTA"
+	PrintLn "Options:" "GREEN"
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   s     Provide SC Name directly." "CYAN"
+    PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
+    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
+	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "Deploy Event Streams instance." "YELLOW"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+if [ -z "$CP4I_VER" ]; then
+    CP4I_VERSION="CD"
+else
+    CP4I_VERSION=$CP4I_VER
+fi
+if [ -z "$OCP_TYPE" ]; then
+    SC_TYPE="TZEXT"
+else
+    SC_TYPE=$OCP_TYPE
+fi
 INST_NAME='es-demo'
-echo "Setting Storage Class..."
-case "$OCP_TYPE" in
-    "ODF")
-        OCP_BLOCK_STORAGE='ocs-storagecluster-ceph-rbd'
-        ;;
-    "ROKS")
-        OCP_BLOCK_STORAGE='ibmc-block-gold'
-        ;;
-    "TZEXT")
-        OCP_BLOCK_STORAGE='ocs-external-storagecluster-ceph-rbd'
-        ;;
-   *)
-      echo "Incorrect Storage Class Type. Check Environment Variable OCP_TYPE."
-      exit 1
-      ;;
-esac
-echo "Getting info from CSV..."
-SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+NS_NAME='tools'
+OCP_BLOCK_STORAGE=""
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":v:n:t:s:i:xh"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # Display Help
+			Help
+			exit;;
+		v) # Update version value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			CP4I_VERSION=$OPTARG;;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		i) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			INST_NAME=$OPTARG;;
+		t) # Update type value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			SC_TYPE=$OPTARG;;
+		s) # Update storage class name
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			SC_NAME=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidateOC
+ValidateJQ
+ValidateVer "$CP4I_VERSION" 
+ValidateNS "$NS_NAME" 
+ValidateSC "$SC_TYPE" "$SC_NAME"
+ValidateOpDeployed "eventstreams"
+PressEnter
+
+PrintLn "Getting info from CSV..." "BLUE"
+SUB_NAME=$(oc get deployment "${DEPLOYMENTS[$OP_IND]}" -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')
 #INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventStreams")] | .[] | select(.metadata.name == "minimal-prod") | .spec.version')
 INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "EventStreams")] | .[] | select(.metadata.name == "minimal-prod") | .spec.license.license')
 
-( echo "cat <<EOF" ; cat instances/${CP4I_VER}/05-event-streams-instance.yaml ;) | \
+PrintLn "Preparing instance manifest..." "BLUE"
+( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/05-event-streams-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
 	INST_LIC=${INST_LIC} \
     OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
     sh > 05-event-streams-instance.yaml
-echo "Deploying Event Streams instance..."
-oc apply -f 05-event-streams-instance.yaml -n ${ES_NAMESPACE}
-echo "Cleaning up temp files..."
+
+PrintLn "Deploying Event Streams instance $INST_NAME..." "BLUE"
+oc apply -f 05-event-streams-instance.yaml -n ${NS_NAME}
+
+PrintLn "Cleaning up temp files..." "BLUE"
 rm -f 05-event-streams-instance.yaml
-echo "Done! Check progress..."
+
+PrintLn "Done! Check progress..." "GREEN"

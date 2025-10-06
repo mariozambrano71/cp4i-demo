@@ -25,8 +25,8 @@ case "$OCP_TYPE" in
       exit 1
       ;;
 esac
-#cp instances/${CP4I_VER}/22-event-processing-instance.yaml .
-cp instances/${CP4I_VER}/22-event-processing-cp4i-instance.yaml ./22-event-processing-instance.yaml
+cp instances/${CP4I_VER}/22-event-processing-instance.yaml .
+#cp instances/${CP4I_VER}/22-event-processing-cp4i-instance.yaml ./22-event-processing-instance.yaml
 if [ -z "$EA_OIDC" ]
 then
     echo "Deploying Event Processing instance with local security..."

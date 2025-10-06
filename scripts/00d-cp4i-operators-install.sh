@@ -13,7 +13,7 @@ Help()
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
-	PrintLn "   o     Provide CP4I Operator name." "CYAN"
+	PrintLn "   o     Provide CP4I Operator short name." "CYAN"
 }
 
 ############################################################

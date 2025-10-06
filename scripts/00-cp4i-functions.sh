@@ -41,7 +41,7 @@ CATALOGS=('opencloud-operators'
             'ibm-integration-asset-repository-catalog'
             'ibm-datapower-operator-catalog'
             'ibm-apiconnect-catalog'
-            'ibm-eventstreams-catalog'
+            'ibm-eventstreams'
             'ibm-eventendpointmanagement-catalog'
             'ibmmq-operator-catalogsource'
             'appconnect-operator-catalogsource'
@@ -289,11 +289,11 @@ ValidateOpName()
 
     local OP_NAME=$1
 
-    PrintLn "INFO: Operator Name is set to $OP_NAME" "YELLOW"
+    PrintLn "INFO: Operator Short Name is set to $OP_NAME" "YELLOW"
     GetOperatorIndex "$OP_NAME"    
     # Check if the element was found
     if [[ $OP_IND -eq -1 ]]; then 
-        PrintLn "ERROR: Invalid Operator Name $OP_NAME. Check if you have modified the scripts." "RED"
+        PrintLn "ERROR: Invalid Short Operator Name $OP_NAME. Check if you have modified the scripts." "RED"
         exit 1
     fi
 }
@@ -315,7 +315,7 @@ ValidateOpDeployed()
     GetOperatorIndex "$OP_NAME"
     # Check if the element was found
     if [[ $OP_IND -eq -1 ]]; then 
-        PrintLn "ERROR: Invalid Operator Name $OP_NAME. Check if you have modified the scripts." "RED"
+        PrintLn "ERROR: Invalid Short Operator Name $OP_NAME. Check if you have modified the scripts." "RED"
         exit 1
     fi
 
