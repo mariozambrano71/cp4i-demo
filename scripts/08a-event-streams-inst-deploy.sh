@@ -106,7 +106,6 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateJQ
 ValidateVer "$CP4I_VERSION" 
 ValidateNS "$NS_NAME" 
 ValidateSC "$SC_TYPE" "$SC_NAME"

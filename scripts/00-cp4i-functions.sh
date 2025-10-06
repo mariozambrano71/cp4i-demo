@@ -65,6 +65,31 @@ OP_IND=""
 # Routines                                                 #
 ############################################################
 ############################################################
+SetTextColor()
+{
+    local COLOR=$1
+
+    # BOLD COLORS    
+    local COLORS=(BLACK RED GREEN YELLOW BLUE MAGENTA CYAN WHITE RESET)
+    local CODES=('\033[1;30m' '\033[1;31m' '\033[1;32m' '\033[1;33m' '\033[1;34m' '\033[1;35m' '\033[1;36m' '\033[1;37m' '\033[0m')
+
+    # Initialize a variable to store the index
+    local found_index=-1
+
+    # Iterate through the array with its indices
+    for i in "${!COLORS[@]}"; do
+        if [[ "${COLORS[$i]}" == "$COLOR" ]]; then
+            found_index=$i
+            break # Exit the loop once the element is found
+        fi
+    done
+
+    # Check if the element was not found and set default color
+    if [[ $found_index -eq -1 ]]; then found_index=8; fi;
+
+    echo -n -e "${CODES[$found_index]}"
+}
+
 PrintLn()
 {
     if [ $# -lt 1 ]; then
