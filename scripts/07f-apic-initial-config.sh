@@ -80,11 +80,11 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateJQ
 ValidateOC
-ValidateAPICcli
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
 ValidateInstance "$INST_NAME" "APIConnectCluster" "$NS_NAME"
+ValidateAPICcli "$INST_NAME" "$NS_NAME"
 PressEnter
 
 ##########################

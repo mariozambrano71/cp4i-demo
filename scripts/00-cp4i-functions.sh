@@ -159,35 +159,6 @@ ValidateYQ()
     fi
 }
 
-ValidateAPICcli()
-{
-    # Check if apic cli is available in workstation
-    if ! command -v apic &> /dev/null; then 
-        PrintLn "ERROR: apic cli could not be found in workstation." "RED"
-        exit 1
-    fi
-
-    local CMD_RESP=""
-    local TEMP_TEXT=""
-    local APIC_CLI_VER=""
-    local APIC_DEP_VER=""
-
-    CMD_RESP=$(apic version | head -2 | tail -1)
-    TEMP_TEXT="${CMD_RESP#* }"
-    CMD_RESP=$(echo "$TEMP_TEXT" | sed 's/[[:space:]]*$//')
-    APIC_CLI_VER="${CMD_RESP:1}"
-    PrintLn "APIC CLI Version: $APIC_CLI_VER" "CYAN"
-
-    CMD_RESP=$(oc get apiconnectcluster apim-demo -n tools -o jsonpath='{.status.versions.reconciled}')
-    APIC_DEP_VER="${CMD_RESP%-*}"
-    PrintLn "APIC Cluster Version: $APIC_DEP_VER" "CYAN"
-
-    if [ "$APIC_CLI_VER" != "$APIC_DEP_VER" ]; then
-        PrintLn "ERROR: APIC CLI does not match APIC Cluster version. Update APIC CLI and try again." "RED"
-        exit 1
-    fi
-}
-
 ValidateVer()
 {
     if [ $# -lt 1 ]; then
@@ -298,6 +269,41 @@ ValidateSC()
     fi
     if [ -z "$(oc get sc ${OCP_BLOCK_STORAGE} --no-headers --ignore-not-found)" ]; then
         PrintLn "ERROR: Storage Class is NOT available in OCP Cluster. Check your cluster and try again." "RED"
+        exit 1
+    fi
+}
+
+ValidateAPICcli()
+{
+    # Check if apic cli is available in workstation
+    if ! command -v apic &> /dev/null; then 
+        PrintLn "ERROR: apic cli could not be found in workstation." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ] || [ -z "$2" ]; then
+        PrintLn "ERROR: ValidateAPICcli routine empty argument(s). Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local INST_NAME=$1
+    local NS=$2
+    local CMD_RESP=""
+    local TEMP_TEXT=""
+    local APIC_CLI_VER=""
+
+    CMD_RESP=$(apic version | head -2 | tail -1)
+    TEMP_TEXT="${CMD_RESP#* }"
+    CMD_RESP=$(echo "$TEMP_TEXT" | sed 's/[[:space:]]*$//')
+    APIC_CLI_VER="${CMD_RESP:1}"
+    PrintLn "APIC CLI Version: $APIC_CLI_VER" "CYAN"
+
+    CMD_RESP=$(oc get apiconnectcluster $INST_NAME -n $NS -o jsonpath='{.status.versions.reconciled}')
+    APIC_DEP_VER="${CMD_RESP%-*}"
+    PrintLn "APIC Cluster Version: $APIC_DEP_VER" "CYAN"
+
+    if [ "$APIC_CLI_VER" != "$APIC_DEP_VER" ]; then
+        PrintLn "ERROR: APIC CLI does not match APIC Cluster version. Update APIC CLI and try again." "RED"
         exit 1
     fi
 }

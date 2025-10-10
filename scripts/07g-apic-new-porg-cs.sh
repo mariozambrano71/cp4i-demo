@@ -11,10 +11,9 @@ Help()
 	PrintLn "   oc" "YELLOW"
     PrintLn "   yq" "YELLOW"
     PrintLn "   apic" "YELLOW"
-	PrintLn "Syntax: 07g-apic-new-porg-cs.sh [-h|v|n|i|p]" "MAGENTA"
+	PrintLn "Syntax: 07g-apic-new-porg-cs.sh [-h|n|i|p]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
     PrintLn "   p     Provide Provider Organization name." "CYAN"
@@ -31,11 +30,6 @@ PrintLn "API Connect Provider Organization configuration." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$CP4I_VER" ]; then
-    CP4I_VERSION="CD"
-else
-    CP4I_VERSION=$CP4I_VER
-fi
 if [ -z "$OCP_TYPE" ]; then
     SC_TYPE="TZEXT"
 else
@@ -45,24 +39,18 @@ INST_NAME="apim-demo"
 NS_NAME="tools"
 OCP_BLOCK_STORAGE=""
 PORG_NAME='cp4i-demo-org'
+APIC_DEP_VER=""
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:i:h"
+OPTSTRING=":n:i:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # Display Help
 			Help
 			exit;;
-		v) # Update version value
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			CP4I_VERSION=$OPTARG;;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -102,12 +90,11 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateAWK
 ValidateOC
-ValidateAPICcli
-ValidateVer "$CP4I_VERSION"
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
 ValidateInstance "$INST_NAME" "APIConnectCluster" "$NS_NAME"
+ValidateAPICcli "$INST_NAME" "$NS_NAME"
 PressEnter
 
 ##########################
@@ -144,18 +131,18 @@ if [ -z $PORG ]
 then
 	PrintLn "Starting APIC configuration..." "BLUE"
    	PrintLn "Getting Values to Create Provider Organization $PORG_NAME..." "BLUE"
-   	if [ "$CP4I_VERSION" = "CD" ]; then 
+   	if [ "$APIC_DEP_VER" = "10.0.10.0" ]; then 
     	USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $3}')
    	else
     	USER_URL=$(apic users:list --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY | awk -v user=$APIC_CMC_USER '$1 == user {print $4}')
    	fi
-   	PrintLn "Preparing POrg File for user $APIC_CMC_USER" "BLUE"
+   	PrintLn "Preparing POrg File for user $APIC_CMC_USER..." "BLUE"
 	( echo "cat <<EOF" ; cat templates/template-apic-provider-org.json ;) | \
 		PORG_NAME=${PORG_NAME} \
 		PORG_TITLE=${PORG_TITLE} \
 		USER_URL=${USER_URL} \
 		sh > provider-org.json
-	PrintLn "Creating POrg for user $APIC_CMC_USER" "BLUE"
+	PrintLn "Creating POrg for user $APIC_CMC_USER..." "BLUE"
 	apic orgs:create --server $APIC_MGMT_SERVER provider-org.json
 	PrintLn "Cleaning up temp files..." "BLUE"
 	rm -f provider-org.json
