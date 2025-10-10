@@ -30,11 +30,6 @@ PrintLn "API Connect Provider Organization configuration." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$OCP_TYPE" ]; then
-    SC_TYPE="TZEXT"
-else
-    SC_TYPE=$OCP_TYPE
-fi
 INST_NAME="apim-demo"
 NS_NAME="tools"
 OCP_BLOCK_STORAGE=""

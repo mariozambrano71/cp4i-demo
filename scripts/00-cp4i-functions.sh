@@ -308,6 +308,23 @@ ValidateAPICcli()
     fi
 }
 
+ValidateAPIKey()
+{
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: ValidateAPIKey routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR: APIC_API_KEY is not set. It must be provided as Env Variable or via parameter -k. Check and try again." "RED"
+        exit 1
+    fi
+
+    local KEY=$1
+
+    PrintLn "INFO: APIC_API_KEY is set to $KEY" "YELLOW"
+}
+
 GetOperatorIndex()
 {
     if [ $# -lt 1 ]; then

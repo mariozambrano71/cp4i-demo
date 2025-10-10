@@ -549,7 +549,7 @@ J) Deploy APIC:
          ```
 10. Create Secret for Assemblies (optional):
       ```
-      scripts/07i-apic-secret-cp4i-alt.sh
+      scripts/07i-apic-secret-cp4i-apikey.sh
       ```
 11. Deploy extra API Gateway (optional):
       ```
