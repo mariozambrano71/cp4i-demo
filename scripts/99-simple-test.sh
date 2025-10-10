@@ -1,7 +1,7 @@
 #!/bin/bash
 source ./scripts/00-cp4i-functions.sh
 
-ValidateAPICcli
+#ValidateAPICcli
 
 #PrintLn "Hello World!" "CYAN"
 #ValidateNS "cp4i"
@@ -11,6 +11,20 @@ ValidateAPICcli
 
 #INST_TYPE="apiconnectcluster"
 #oc api-resources --no-headers | awk -v apiname="${INST_TYPE}" 'tolower($NF) == tolower(apiname) {print $NF}'
+
+PROGRAM_NAME="apic"
+
+if ! command -v "$PROGRAM_NAME" &> /dev/null; then
+    echo "$PROGRAM_NAME does not exist or is not executable."
+    echo "Please install $PROGRAM_NAME or ensure it's in your PATH."
+    exit 1 # Exit with an error code
+else
+    echo "$PROGRAM_NAME exists and is executable."
+    # You can now safely execute the program:
+    # "$PROGRAM_NAME" -l
+fi
+
+exit
 
 INI_TEXT=$(apic version | head -2 | tail -1)
 TEMP_TEXT="${INI_TEXT#* }"

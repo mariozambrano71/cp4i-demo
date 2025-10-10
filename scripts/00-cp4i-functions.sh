@@ -135,7 +135,7 @@ PressEnter()
 ValidateAWK()
 {
     # Check if oc cli is available in workstation
-    if [ ! command -v awk &> /dev/null ]; then 
+    if ! command -v awk &> /dev/null; then 
         PrintLn "ERROR: awk could not be found in workstation." "RED"
         exit 1
     fi
@@ -144,7 +144,7 @@ ValidateAWK()
 ValidateJQ()
 {
     # Check if jq cli is available in workstation
-    if [ ! command -v jq &> /dev/null ]; then 
+    if ! command -v jq &> /dev/null; then 
         PrintLn "ERROR: jq could not be found in workstation." "RED"
         exit 1
     fi
@@ -153,7 +153,7 @@ ValidateJQ()
 ValidateYQ()
 {
     # Check if jq cli is available in workstation
-    if [ ! command -v yq &> /dev/null ]; then 
+    if ! command -v yq &> /dev/null; then 
         PrintLn "ERROR: jq could not be found in workstation." "RED"
         exit 1
     fi
@@ -162,7 +162,7 @@ ValidateYQ()
 ValidateAPICcli()
 {
     # Check if apic cli is available in workstation
-    if [ ! command -v apic &> /dev/null ]; then 
+    if ! command -v apic &> /dev/null; then 
         PrintLn "ERROR: apic cli could not be found in workstation." "RED"
         exit 1
     fi
@@ -192,14 +192,14 @@ ValidateVer()
 ValidateOC()
 {
     # Check if oc cli is available in workstation
-    if [ ! command -v oc &> /dev/null ]; then 
+    if ! command -v oc &> /dev/null; then 
         PrintLn "ERROR: oc could not be found in workstation." "RED"
         exit 1
     fi
 
     local CLUSTER_NAME=""
 
-    oc status >/dev/null 2>/dev/null
+    oc status &> /dev/null
     if [ $? -ne 0 ]; then
         PrintLn "ERROR: You are not logged into the OCP cluster. Check and try again." "RED"
         exit 1
