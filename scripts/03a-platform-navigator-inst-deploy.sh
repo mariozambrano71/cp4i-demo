@@ -81,6 +81,7 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
+ValidateJQ
 ValidateOC
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "cp4i"
