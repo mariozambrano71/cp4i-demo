@@ -79,8 +79,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateJQ
-ValidateAPICcli
 ValidateOC
+ValidateAPICcli
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"

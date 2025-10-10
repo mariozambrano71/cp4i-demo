@@ -166,6 +166,26 @@ ValidateAPICcli()
         PrintLn "ERROR: apic cli could not be found in workstation." "RED"
         exit 1
     fi
+
+    local CMD_RESP=""
+    local TEMP_TEXT=""
+    local APIC_CLI_VER=""
+    local APIC_DEP_VER=""
+
+    CMD_RESP=$(apic version | head -2 | tail -1)
+    TEMP_TEXT="${CMD_RESP#* }"
+    CMD_RESP=$(echo "$TEMP_TEXT" | sed 's/[[:space:]]*$//')
+    APIC_CLI_VER="${CMD_RESP:1}"
+    PrintLn "APIC CLI Version: $APIC_CLI_VER" "CYAN"
+
+    CMD_RESP=$(oc get apiconnectcluster apim-demo -n tools -o jsonpath='{.status.versions.reconciled}')
+    APIC_DEP_VER="${CMD_RESP%-*}"
+    PrintLn "APIC Cluster Version: $APIC_DEP_VER" "CYAN"
+
+    if [ "$APIC_CLI_VER" != "$APIC_DEP_VER" ]; then
+        PrintLn "ERROR: APIC CLI does not match APIC Cluster version. Update APIC CLI and try again." "RED"
+        exit 1
+    fi
 }
 
 ValidateVer()
