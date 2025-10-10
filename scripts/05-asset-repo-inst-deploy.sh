@@ -9,14 +9,14 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 05-asset-repo-inst-deploy.sh [-h|s|t|v|n|i]" "MAGENTA"
+	PrintLn "Syntax: 05-asset-repo-inst-deploy.sh [-h|c|t|n|i|m]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   s     Provide SC Name directly." "CYAN"
+	PrintLn "   c     Provide SC Name directly." "CYAN"
     PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
-    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   m     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -30,11 +30,6 @@ PrintLn "Deploy Asset Repository instance." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$CP4I_VER" ]; then
-    CP4I_VERSION="CD"
-else
-    CP4I_VERSION=$CP4I_VER
-fi
 if [ -z "$OCP_TYPE" ]; then
     SC_TYPE="TZEXT"
 else
@@ -44,24 +39,21 @@ INST_NAME="asset-repo-ai"
 NS_NAME="tools"
 OCP_BLOCK_STORAGE=""
 SC_NAME=""
+SAVE_MANIFEST="NO"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:t:s:i:h"
+OPTSTRING=":n:t:c:i:mh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # display Help
 			Help
 			exit;;
-		v) # Update version value
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			CP4I_VERSION=$OPTARG;;
+		m) # Enable save manifest
+			PrintLn "INFO: Save Manifest enabled" "YELLOW"
+			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -83,7 +75,7 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			SC_TYPE=$OPTARG;;
-		s) # Update storage class name
+		c) # Update storage class name
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
@@ -107,7 +99,6 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateVer "$CP4I_VERSION" 
 ValidateNS "$NS_NAME" 
 ValidateSC "$SC_TYPE" "$SC_NAME"
 ValidateOpDeployed "asset-repo"
@@ -119,17 +110,20 @@ INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-exam
 INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "AssetRepository")] | .[] | select(.metadata.name == "fixed-single") | .spec.license.license')
 
 PrintLn "Preparing instance manifest..." "BLUE"
-( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/02-asset-repo-ai-instance.yaml ;) | \
+( echo "cat <<EOF" ; cat instances/common/02-asset-repo-ai-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
 	INST_LIC=${INST_LIC} \
 	INST_VER=${INST_VER} \
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
-	sh > capability-instance.yaml
+	sh > asset-repo-instance.yaml
 
 PrintLn "Deploying Asset Repository instance $INST_NAME..." "BLUE"
-oc apply -f capability-instance.yaml -n ${NS_NAME}
+oc apply -f asset-repo-instance.yaml -n ${NS_NAME}
 
 PrintLn "Cleaning up temp files..." "BLUE"
-rm -f capability-instance.yaml
+if [ $SAVE_MANIFEST == "YES" ]; then
+	SaveManifest "asset-repo-instance"
+fi
+rm -f asset-repo-instance.yaml
 
 PrintLn "Done! Check progress..." "GREEN"

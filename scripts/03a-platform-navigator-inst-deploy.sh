@@ -9,12 +9,13 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|v|n|i]" "MAGENTA"
+	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|n|i|p|m]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   p     Enable PoT Deployment mode." "CYAN"
+	PrintLn "   m     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -28,31 +29,28 @@ PrintLn "Deploy Platform UI instance." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$CP4I_VER" ]; then
-    CP4I_VERSION="CD"
-else
-    CP4I_VERSION=$CP4I_VER
-fi
 INST_NAME="cp4i-navigator"
 NS_NAME="tools"
+INST_REP="1"
+DEP_MODE="STD"
+SAVE_MANIFEST="NO"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:i:h"
+OPTSTRING=":n:i:pmh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # display Help
 			Help
 			exit;;
-		v) # Update version value
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			CP4I_VERSION=$OPTARG;;
+		p) # Enable PoT deployment mode
+			PrintLn "INFO: POT Mode enabled" "YELLOW"
+			DEP_MODE="POT";;
+		m) # Enable save manifest
+			PrintLn "INFO: Save Manifest enabled" "YELLOW"
+			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -84,7 +82,6 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateVer "$CP4I_VERSION"
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "cp4i"
 PressEnter
@@ -92,18 +89,31 @@ PressEnter
 DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')
 if [ ! -z "$DEFAULT_SC" ]; then
 	PrintLn "INFO: Default Storage Class is set to $DEFAULT_SC" "YELLOW"
+	PrintLn "Setting number of replicas..." "BLUE"
+	if [ "$DEP_MODE" == "POT" ]; then
+		INST_REP="3"
+	fi 
 	PrintLn "Getting info from CSV..." "BLUE"
 	SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
 	INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "PlatformNavigator")] | .[] | select(.metadata.name == "integration-quickstart") | .spec.version')
 	INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "PlatformNavigator")] | .[] | select(.metadata.name == "integration-quickstart") | .spec.license.license')
 	PrintLn "Preparing instance manifest..." "BLUE"
-	( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/01-platform-navigator-instance.yaml ;) | \
+	( echo "cat <<EOF" ; cat instances/common/01-platform-navigator-instance.yaml ;) | \
 		INST_NAME=${INST_NAME} \
 		INST_LIC=${INST_LIC} \
 		INST_VER=${INST_VER} \
-		sh > capability-instance.yaml
+		INST_REP=${INST_REP} \
+		sh > platform-nav-instance.yaml
+	
 	PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
-	oc apply -f capability-instance.yaml -n ${NS_NAME}
+	oc apply -f platform-nav-instance.yaml -n ${NS_NAME}
+
+	PrintLn "Cleaning up temp files..." "BLUE"
+	if [ $SAVE_MANIFEST == "YES" ]; then
+		SaveManifest "platform-nav-instance"
+	fi
+	rm -f platform-nav-instance.yaml
+
 	PrintLn "Done! Check progress..." "GREEN"
 else
 	PrintLn "ERROR: NO Default Storage Class has been set in your OCP Cluster. Check your cluster and try again." "RED"

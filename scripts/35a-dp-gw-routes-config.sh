@@ -70,8 +70,8 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidateOC
 ValidateYQ
+ValidateOC
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "datapower"
 ValidateInstance "$INST_NAME" "DataPowerService" "$NS_NAME"

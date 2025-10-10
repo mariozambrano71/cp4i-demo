@@ -11,10 +11,9 @@ Help()
 	PrintLn "   oc" "YELLOW"
     PrintLn "   yq" "YELLOW"
     PrintLn "   apic" "YELLOW"
-	PrintLn "Syntax: 07f-apic-initial-config.sh [-h|v|n|i]" "MAGENTA"
+	PrintLn "Syntax: 07f-apic-initial-config.sh [-h|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
 }
@@ -30,11 +29,6 @@ PrintLn "API Connect instance initial configuration." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$CP4I_VER" ]; then
-    CP4I_VERSION="CD"
-else
-    CP4I_VERSION=$CP4I_VER
-fi
 if [ -z "$OCP_TYPE" ]; then
     SC_TYPE="TZEXT"
 else
@@ -47,20 +41,13 @@ OCP_BLOCK_STORAGE=""
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:i:h"
+OPTSTRING=":n:i:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # Display Help
 			Help
 			exit;;
-		v) # Update version value
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			CP4I_VERSION=$OPTARG;;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -91,10 +78,9 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidateOC
 ValidateJQ
 ValidateAPICcli
-ValidateVer "$CP4I_VERSION"
+ValidateOC
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"

@@ -79,7 +79,7 @@ PressEnter
 PrintLn "Getting API Gateway info..." "BLUE"
 API_GTWY_MGR=$(oc get route $INST_NAME-gateway-manager -n $NS_NAME -o jsonpath='{.spec.host}')
 API_GTWY_EP=$(oc get route $INST_NAME-gateway -n $NS_NAME -o jsonpath='{.spec.host}')
-#
+
 PrintLn "API Gateway Service info:" "YELLOW"
 PrintLn "Management Endpoint URL: https://$API_GTWY_MGR" "YELLOW"
 PrintLn "API Endpoint Base URL: https://$API_GTWY_EP" "YELLOW"

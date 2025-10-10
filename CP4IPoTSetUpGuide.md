@@ -122,10 +122,12 @@ D) Install Platform UI and pre-requisites:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following commands:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-platform-navigator-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o cp4i
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to cp4i
    Succeeded
    ```
 6. Update Platform UI Operator configuration:
@@ -134,7 +136,7 @@ D) Install Platform UI and pre-requisites:
    ```
 7. Deploy the Platform UI instance:
    ```
-   scripts/03a-platform-navigator-inst-deploy-pot.sh
+   scripts/03a-platform-navigator-inst-deploy.sh -m PoT -n cp4i
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
@@ -177,10 +179,12 @@ F) Deploy Asset Repo:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-integration-asset-repository-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o asset-repo
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to asset-repo
    Succeeded
    ```
 2. Deploy the Asset Repo instance:

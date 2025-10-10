@@ -132,15 +132,6 @@ PressEnter()
     echo -n -e "${RESET}"
 }
 
-ValidateOC()
-{
-    # Check if oc cli is available in workstation
-    if [ ! command -v oc &> /dev/null ]; then 
-        PrintLn "ERROR: oc could not be found in workstation." "RED"
-        exit 1
-    fi
-}
-
 ValidateAWK()
 {
     # Check if oc cli is available in workstation
@@ -177,27 +168,6 @@ ValidateAPICcli()
     fi
 }
 
-ValidateNS()
-{
-    if [ $# -lt 1 ]; then
-        PrintLn "ERROR: ValidateNS routine missing argument. Check if you have modified the scripts." "RED"
-        exit 1
-    fi
-
-    if [ -z "$1" ]; then
-        PrintLn "ERROR: ValidateNS routine empty argument. Check if you have modified the scripts." "RED"
-        exit 1
-    fi
-
-    local NS=$1
-
-    PrintLn "INFO: Namespace is set to $NS" "YELLOW"
-    if [[ -z "$(oc get project --no-headers | awk -v nsname="${NS}" '$1 == nsname {print $1}')" ]]; then
-        PrintLn "ERROR: Namespace $NS doesn't exist. Check and try again." "RED"
-        exit 1
-    fi
-}
-
 ValidateVer()
 {
     if [ $# -lt 1 ]; then
@@ -215,6 +185,47 @@ ValidateVer()
     PrintLn "INFO: CP4I_VER is set to $CPV" "YELLOW"
     if [ "$CPV" != "SC2" ] && [ "$CPV" != "CD" ]; then 
         PrintLn "ERROR: CP4I_VER is not valid. Check Env Variable CP4I_VER or Option -v. Valid values are CD | SC2." "RED"
+        exit 1
+    fi
+}
+
+ValidateOC()
+{
+    # Check if oc cli is available in workstation
+    if [ ! command -v oc &> /dev/null ]; then 
+        PrintLn "ERROR: oc could not be found in workstation." "RED"
+        exit 1
+    fi
+
+    local CLUSTER_NAME=""
+
+    oc status >/dev/null 2>/dev/null
+    if [ $? -ne 0 ]; then
+        PrintLn "ERROR: You are not logged into the OCP cluster. Check and try again." "RED"
+        exit 1
+    fi
+
+    CLUSTER_NAME=$(oc config view --minify --output 'jsonpath={.clusters[].name}' | cut -d':' -f1)
+    PrintLn "INFO: You are logged into OCP cluster $CLUSTER_NAME" "YELLOW"
+}
+
+ValidateNS()
+{
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: ValidateNS routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR: ValidateNS routine empty argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local NS=$1
+
+    PrintLn "INFO: Namespace is set to $NS" "YELLOW"
+    if [[ -z "$(oc get project --no-headers | awk -v nsname="${NS}" '$1 == nsname {print $1}')" ]]; then
+        PrintLn "ERROR: Namespace $NS doesn't exist. Check and try again." "RED"
         exit 1
     fi
 }
@@ -375,4 +386,27 @@ ValidateInstance()
         PrintLn "ERROR: Instance $INST_NAME is not installed in namespace $NS. Check and try again." "RED"
         exit 1
     fi
+}
+
+SaveManifest()
+{
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: SaveManifest routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR: SaveManifest routine empty argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local MANIFEST_NAME=$1
+    local CLUSTER_NAME=""
+
+    CLUSTER_NAME=$(oc config view --minify --output 'jsonpath={.clusters[].name}' | cut -d':' -f1)
+    if [ ! -d "artifacts/${CLUSTER_NAME}" ]; then
+        mkdir "artifacts/${CLUSTER_NAME}"
+    fi
+    CURR_DATE=$(date +%Y%m%d)
+    cp "$MANIFEST_NAME.yaml" "artifacts/${CLUSTER_NAME}/$MANIFEST_NAME-$CURR_DATE.yaml"
 }

@@ -81,8 +81,8 @@ if [ -z "$OP_NAME" ]; then
 fi
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidateOC
 ValidateVer "$CP4I_VERSION"
+ValidateOC
 ValidateOpName "$OP_NAME"
 PressEnter
 

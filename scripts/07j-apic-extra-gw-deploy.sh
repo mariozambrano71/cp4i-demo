@@ -102,9 +102,9 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidateOC
 ValidateYQ
-ValidateVer "$CP4I_VERSION" 
+ValidateVer "$CP4I_VERSION"
+ValidateOC
 ValidateNS "$NS_NAME" 
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"

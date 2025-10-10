@@ -9,10 +9,10 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 08a-event-streams-inst-deploy.sh [-h|s|t|v|n|i]" "MAGENTA"
+	PrintLn "Syntax: 08a-event-streams-inst-deploy.sh [-h|c|t|v|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   s     Provide SC Name directly." "CYAN"
+	PrintLn "   c     Provide SC Name directly." "CYAN"
     PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
     PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
@@ -47,7 +47,7 @@ OCP_BLOCK_STORAGE=""
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:t:s:i:xh"
+OPTSTRING=":v:n:t:c:i:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -82,7 +82,7 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			SC_TYPE=$OPTARG;;
-		s) # Update storage class name
+		c) # Update storage class name
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
@@ -105,8 +105,8 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
+ValidateVer "$CP4I_VERSION"
 ValidateOC
-ValidateVer "$CP4I_VERSION" 
 ValidateNS "$NS_NAME" 
 ValidateSC "$SC_TYPE" "$SC_NAME"
 ValidateOpDeployed "eventstreams"

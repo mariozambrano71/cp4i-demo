@@ -331,10 +331,12 @@ F) Install Common Services and its pre-requisites:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment/ibm-common-service-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o common-services
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to common-services
    Succeeded
    ```
 </details>
@@ -482,7 +484,7 @@ J) Deploy APIC:
    ```
    scripts/00e-cp4i-ckeck-operator-deploy.sh -o datapower
    ```
-   You should get responses like this:
+   You should get a response like this:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to datapower
@@ -504,7 +506,7 @@ J) Deploy APIC:
    ```
 4. Deploy APIC instance with some extra features enabled:
    ```
-   scripts/07d-apic-inst-deploy-instana.sh
+   scripts/07d-apic-inst-deploy.sh
    ```
    Confirm the installation completed successfully before moving to the next step running the following commands:
    ```

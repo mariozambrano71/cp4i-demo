@@ -105,9 +105,9 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidateOC
 ValidateJQ
-ValidateVer "$CP4I_VERSION" 
+ValidateVer "$CP4I_VERSION"
+ValidateOC
 ValidateNS "$NS_NAME" 
 ValidateSC "$SC_TYPE" "$SC_NAME"
 ValidateOpDeployed "datapower"

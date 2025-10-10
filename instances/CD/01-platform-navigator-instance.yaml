@@ -8,5 +8,5 @@ spec:
   license:
     accept: true
     license: ${INST_LIC}
-  replicas: 1
+  replicas: ${INST_REP}
   version: ${INST_VER}

@@ -75,10 +75,12 @@ ValidateOpName "$OP_NAME"
 SUB_NAME=$(oc get deployment "${DEPLOYMENTS[$OP_IND]}" -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')
 
 if [ ! -z "$SUB_NAME" ]; then 
-	SetTextColor "YELLOW"
-	oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}'
-	SetTextColor "RESET"
-	echo
+	SUB_STATUS=$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')
+	if [ ! -z "$SUB_STATUS" ]; then
+		PrintLn "$SUB_STATUS" "YELLOW"
+	else
+		PrintLn "Operator not ready yet. Wait few seconds and try again..." "MAGENTA"
+	fi
 else 
 	PrintLn "Operator not ready yet. Wait few seconds and try again..." "MAGENTA"
 fi
