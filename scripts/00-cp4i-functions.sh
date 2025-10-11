@@ -180,6 +180,27 @@ ValidateDepMode1()
     fi
 }
 
+ValidateDepMode2()
+{
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: ValidateDepMode2 routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR:ValidateDepMode2 routine empty argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local DM=$1
+
+    PrintLn "INFO: DEP_MODE is set to $DM" "YELLOW"
+    if [ "$DM" != "STD" ] && [ "$DM" != "B2B" ]; then 
+        PrintLn "ERROR: DEP_MODE is not valid. Check Option -d. Valid values are STD | POT." "RED"
+        exit 1
+    fi
+}
+
 ValidateVer()
 {
     if [ $# -lt 1 ]; then
@@ -234,16 +255,36 @@ ValidateNS()
     fi
 
     local NS=$1
+    local EK="YES" 
+
+    if [ ! -z "$2" ]; then
+        if [ "$2" != "NOKEY" ]; then
+            PrintLn "ERROR: ValidateNS routine invalid argument. Check if you have modified the scripts." "RED"
+            exit 1
+        else
+            EK="NO"
+        fi
+    fi
+
 
     PrintLn "INFO: Namespace is set to $NS" "YELLOW"
     if [[ -z "$(oc get project --no-headers | awk -v nsname="${NS}" '$1 == nsname {print $1}')" ]]; then
         PrintLn "ERROR: Namespace $NS doesn't exist. Check and try again." "RED"
         exit 1
     fi
+
+    if [ "$EK" == "YES" ]; then
+        if [[ -z "$(oc get secret ibm-entitlement-key --ignore-not-found --no-headers -n $NS)" ]]; then
+            PrintLn "ERROR: Namespace $NS doesn't have an entitlement key. Check and try again." "RED"
+            exit 1
+        fi
+    fi
+    
 }
 
 ValidateSC()
 {
+    echo "here..."
     if [ $# -lt 2 ]; then
         PrintLn "ERROR: ValidateSC routine missing argument(s). Check if you have modified the scripts." "RED"
         exit 1

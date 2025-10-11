@@ -101,7 +101,7 @@ ValidateOC
 ValidateNS "$NS_NAME" 
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
-ValidateNS "$DNS_NAME" 
+ValidateNS "$DNS_NAME" "NOKEY"
 ValidateInstance "$DINST_NAME" "APIConnectCluster" "$DNS_NAME"
 PressEnter
 

@@ -75,7 +75,7 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateJQ
 ValidateOC
-ValidateNS "$NS_NAME"
+ValidateNS "$NS_NAME" "NOKEY"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
 ValidateInstance "$INST_NAME" "APIConnectCluster" "$NS_NAME"

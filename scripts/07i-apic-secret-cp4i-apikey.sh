@@ -100,10 +100,10 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateAWK
 ValidateOC
-ValidateNS "$CP4I_NAMESPACE"
+ValidateNS "$CP4I_NAMESPACE" "NOKEY"
 ValidateOpDeployed "cp4i"
 ValidateInstance "$CP4I_INST_NAME" "PlatformNavigator" "$CP4I_NAMESPACE"
-ValidateNS "$APIC_NAMESPACE"
+ValidateNS "$APIC_NAMESPACE" "NOKEY"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
 ValidateInstance "$APIC_INST_NAME" "APIConnectCluster" "$APIC_NAMESPACE"
