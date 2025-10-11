@@ -121,11 +121,11 @@ apic mail-servers:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --format 
 
 PrintLn "Updating Mail Server Info..." "BLUE"
 jq --arg MAILSVR_HOST $MAILSVR_HOST \
-    --argjson MAILSVR_PORT $MAILSVR_PORT \
-    '.host=$MAILSVR_HOST |
-    .port=$MAILSVR_PORT |
-    del(.credentials, .created_at, .updated_at)' \
-    "${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
+	--argjson MAILSVR_PORT $MAILSVR_PORT \
+	'.host=$MAILSVR_HOST |
+	.port=$MAILSVR_PORT |
+	del(.credentials, .created_at, .updated_at)' \
+	"${APIC_MAILSERVER_NAME}.json"  > "${APIC_MAILSERVER_NAME}-updated.json"
 
 PrintLn "Updating Mail Server Object..." "BLUE"
 apic mail-servers:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG $APIC_MAILSERVER_NAME "${APIC_MAILSERVER_NAME}-updated.json"
@@ -135,9 +135,9 @@ apic users:get --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry 
 
 PrintLn "Updating CMC Admin User eMail Info..." "BLUE"
 jq --arg ADMINUSER_EMAIL $ADMINUSER_EMAIL \
-    '.email=$ADMINUSER_EMAIL | 
-    del(.created_at, .updated_at, .last_login_at)' \
-    "${APIC_CMC_USER}.json" > "${APIC_CMC_USER}-updated.json"
+	'.email=$ADMINUSER_EMAIL | 
+	del(.created_at, .updated_at, .last_login_at)' \
+	"${APIC_CMC_USER}.json" > "${APIC_CMC_USER}-updated.json"
 
 PrintLn "Updating CMC Admin User Object..." "BLUE"
 apic users:update --server $APIC_MGMT_SERVER --org $APIC_ADMIN_ORG --user-registry $APIC_USER_REGISTRY $APIC_CMC_USER "${APIC_CMC_USER}-updated.json"
@@ -148,4 +148,4 @@ rm -f "${APIC_MAILSERVER_NAME}-updated.json"
 rm -f "${APIC_CMC_USER}.json"
 rm -f "${APIC_CMC_USER}-updated.json"
 
-PrintLn "APIC has been configured." "GREEN"
+PrintLn "APIC instance $INST_NAME in namespace $NS_NAME has been configured." "GREEN"

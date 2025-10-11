@@ -75,57 +75,38 @@ PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC 
 ValidateNS "$NS_NAME" 
 ValidateOpDeployed "eventstreams"
+ValidateInstance "$INST_NAME" "EventStreams" "$NS_NAME"
 PressEnter
 
 ################################
 # INITIAL EVENT STREAMS CONFIG #
 ################################
 
-INST_STATUS=$(oc get eventstreams $INST_NAME -n $NS_NAME --ignore-not-found -o jsonpath='{.status.phase}')
-if [ ! -z "$INST_STATUS" ]; then
-    if [ "$INST_STATUS" == "Ready" ]; then
-        PrintLn "Preparing resources manifests..." "BLUE"
-	    ( echo "cat <<EOF" ; cat resources/02a-es-initial-config-jgr-topics.yaml ;) | \
-		    INST_NAME=${INST_NAME} \
-		    sh > es-initial-config-jgr-topics.yaml
-	    ( echo "cat <<EOF" ; cat resources/02a-es-initial-config-jgr-users.yaml ;) | \
-		    INST_NAME=${INST_NAME} \
-		    sh > es-initial-config-jgr-users.yaml
-	    ( echo "cat <<EOF" ; cat resources/02a-es-initial-config-ea-topics.yaml ;) | \
-		    INST_NAME=${INST_NAME} \
-		    sh > es-initial-config-ea-topics.yaml
-	    ( echo "cat <<EOF" ; cat resources/02a-es-initial-config-watsonx-topics.yaml ;) | \
-		    INST_NAME=${INST_NAME} \
-		    sh > es-initial-config-watsonx-topics.yaml
-        PrintLn "Deploying resources..." "BLUE"
-        oc apply -f es-initial-config-jgr-topics.yaml -n $NS_NAME
-        oc apply -f es-initial-config-jgr-users.yaml -n $NS_NAME
-        oc apply -f es-initial-config-ea-topics.yaml -n $NS_NAME
-        oc apply -f es-initial-config-watsonx-topics.yaml -n $NS_NAME
-        PrintLn "Cleaning up temp files..." "BLUE"
-        rm -f es-initial-config-jgr-topics.yaml
-        rm -f es-initial-config-jgr-users.yaml
-        rm -f es-initial-config-ea-topics.yaml
-        rm -f es-initial-config-watsonx-topics.yaml
-        PrintLn "Event Streams instance $INST_NAME in namespace $NS_NAME has been configured." "GREEN"
-    else
-        PrintLn "ERROR: Event Streams instance $INST_NAME in namespace $NS_NAME is not Ready. Check and try again." "RED"
-    fi
+PrintLn "Preparing resources manifests..." "BLUE"
+( echo "cat <<EOF" ; cat resources/02a-es-initial-config-jgr-topics.yaml ;) | \
+	INST_NAME=${INST_NAME} \
+	sh > es-initial-config-jgr-topics.yaml
+( echo "cat <<EOF" ; cat resources/02a-es-initial-config-jgr-users.yaml ;) | \
+	INST_NAME=${INST_NAME} \
+	sh > es-initial-config-jgr-users.yaml
+( echo "cat <<EOF" ; cat resources/02a-es-initial-config-ea-topics.yaml ;) | \
+	INST_NAME=${INST_NAME} \
+	sh > es-initial-config-ea-topics.yaml
+( echo "cat <<EOF" ; cat resources/02a-es-initial-config-watsonx-topics.yaml ;) | \
+	INST_NAME=${INST_NAME} \
+	sh > es-initial-config-watsonx-topics.yaml
+PrintLn "Defining topics and users..." "BLUE"
+oc apply -f es-initial-config-jgr-topics.yaml -n $NS_NAME
+oc apply -f es-initial-config-ea-topics.yaml -n $NS_NAME
+oc apply -f es-initial-config-watsonx-topics.yaml -n $NS_NAME
+if [[ -z "$(oc get eventstreams $INST_NAME -n $NS_NAME -o jsonpath='{.status.kafkaListeners[?(@.name=="plain")].bootstrapServers}')" ]]; then
+	oc apply -f es-initial-config-jgr-users.yaml -n $NS_NAME
 else
-    PrintLn "ERROR: Event Streams instance $INST_NAME is not deployed in namespace $NS_NAME. Check and try again." "RED"
+	PrintLn "Skipping users due to plain security..." "BLUE"
 fi
-exit
-
-CLUSTER_ADDRESS='https://'$(oc get route cp-console -n ibm-common-services -o jsonpath='{.status.ingress[0].host}')
-ADMIN_PWD=$(oc get secret platform-auth-idp-credentials -n ibm-common-services -o jsonpath='{.data.admin_password}' | base64 --decode)
-cloudctl login -a ${CLUSTER_ADDRESS} -u admin -p ${ADMIN_PWD} -n ${ES_NAMESPACE} --skip-ssl-validation
-cloudctl es init -n ${ES_NAMESPACE}
-cloudctl es topic-create --name cp4i-ivt-topic --partitions 1 --replication-factor 3 --config retention.ms=86400000
-cloudctl es topic-create --name cp4i-es-demo-topic --partitions 1 --replication-factor 3 --config retention.ms=86400000
-cloudctl es kafka-user-create --name ace-user --consumer --producer --schema-topic-create --all-topics --all-groups --all-txnids --auth-type scram-sha-512
-echo "Event Streams has been configured."
-
-oc apply -f resources/02a-es-initial-config-jgr-topics.yaml -n tools
-oc apply -f resources/02a-es-initial-config-jgr-users.yaml -n tools
-oc apply -f resources/02a-es-initial-config-ea-topics.yaml -n tools
-oc apply -f resources/02a-es-initial-config-watsonx-topics.yaml -n tools
+PrintLn "Cleaning up temp files..." "BLUE"
+rm -f es-initial-config-jgr-topics.yaml
+rm -f es-initial-config-jgr-users.yaml
+rm -f es-initial-config-ea-topics.yaml
+rm -f es-initial-config-watsonx-topics.yaml
+PrintLn "Event Streams instance $INST_NAME in namespace $NS_NAME has been configured." "GREEN"

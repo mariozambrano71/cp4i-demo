@@ -481,6 +481,7 @@ ValidateInstance()
     local INST_NAME=$1
     local INST_TYPE=$2
     local NS=$3
+    local INST_STATUS=""
 
     if [[ -z "$(oc api-resources --no-headers | awk -v apiname="${INST_TYPE}" 'tolower($NF) == tolower(apiname) {print $NF}')" ]]; then
         PrintLn "ERROR: The OCP Cluster does NOT have a Resource Type $INST_TYPE. Check if you have modified the scripts." "RED"
@@ -489,6 +490,17 @@ ValidateInstance()
 
     if [[ -z "$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} --ignore-not-found --no-headers)" ]]; then
         PrintLn "ERROR: Instance $INST_NAME is not installed in namespace $NS. Check and try again." "RED"
+        exit 1
+    fi
+
+    if [ "$INST_TYPE" == "PlatformNavigator" ]; then
+        INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} -o jsonpath='{.status.conditions[0].type}')
+    else
+        INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} -o jsonpath='{.status.phase}')
+    fi
+
+    if [ "$INST_STATUS" != "Ready" ]; then
+        PrintLn "ERROR: Instance $INST_NAME in namespace $NS is not ready. Check and try again." "RED"
         exit 1
     fi
 }

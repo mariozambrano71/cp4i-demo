@@ -653,10 +653,7 @@ L) Deploy Event Streams:
    ```
 3. Create topics and users:
    ```
-   oc apply -f resources/02a-es-initial-config-jgr-topics.yaml -n tools
-   oc apply -f resources/02a-es-initial-config-jgr-users.yaml -n tools
-   oc apply -f resources/02a-es-initial-config-ea-topics.yaml -n tools
-   oc apply -f resources/02a-es-initial-config-watsonx-topics.yaml -n tools
+   scripts/08b-event-streams-initial-config.sh
    ```
 4. Enable Kafka Connect base:
    ```
