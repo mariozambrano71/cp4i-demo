@@ -12,8 +12,8 @@ Help()
 	PrintLn "Syntax: 07g-apic-extra-dp-info.sh [-h|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   n     Provide API Gateway Namespace value." "CYAN"
+	PrintLn "   i     Provide API Gateway Instance name." "CYAN"
 }
 
 ############################################################
@@ -73,6 +73,7 @@ PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "datapower"
+ValidateOpDeployed "apiconnect"
 ValidateInstance "$INST_NAME" "GatewayCluster" "$NS_NAME"
 PressEnter
 
