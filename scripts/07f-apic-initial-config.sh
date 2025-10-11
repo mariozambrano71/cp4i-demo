@@ -14,8 +14,8 @@ Help()
 	PrintLn "Syntax: 07f-apic-initial-config.sh [-h|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   n     Provide APIC Namespace value." "CYAN"
+	PrintLn "   i     Provide APIC Instance name." "CYAN"
 }
 
 ############################################################

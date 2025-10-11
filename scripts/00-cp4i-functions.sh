@@ -159,6 +159,27 @@ ValidateYQ()
     fi
 }
 
+ValidateDepMode1()
+{
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: ValidateDepMode1 routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR:ValidateDepMode1 routine empty argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local DM=$1
+
+    PrintLn "INFO: DEP_MODE is set to $DM" "YELLOW"
+    if [ "$DM" != "STD" ] && [ "$DM" != "POT" ]; then 
+        PrintLn "ERROR: DEP_MODE is not valid. Check Option -d. Valid values are STD | POT." "RED"
+        exit 1
+    fi
+}
+
 ValidateVer()
 {
     if [ $# -lt 1 ]; then

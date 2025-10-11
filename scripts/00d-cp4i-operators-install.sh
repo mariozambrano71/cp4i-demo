@@ -50,7 +50,7 @@ while getopts ${OPTSTRING} option; do
 				Help
 				exit 1
 			fi
-			CP4I_VERSION=$OPTARG;;
+			CP4I_VERSION=$(echo "$OPTARG" | tr '[:lower:]' '[:upper:]');;
 		o) # Get operator name
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"

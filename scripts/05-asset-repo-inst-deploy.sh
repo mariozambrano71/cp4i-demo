@@ -14,8 +14,8 @@ Help()
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   c     Provide SC Name directly." "CYAN"
     PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
-	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   n     Provide Asset Repo Namespace value." "CYAN"
+	PrintLn "   i     Provide Asset Repo Instance name." "CYAN"
 	PrintLn "   m     Enable Save Manifest." "CYAN"
 }
 
@@ -74,7 +74,7 @@ while getopts ${OPTSTRING} option; do
 				Help
 				exit 1
 			fi
-			SC_TYPE=$OPTARG;;
+			SC_TYPE=$(echo "$OPTARG" | tr '[:lower:]' '[:upper:]');;
 		c) # Update storage class name
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
