@@ -12,8 +12,8 @@ Help()
 	PrintLn "Syntax: 08b-event-streams-initial-config.sh [-h|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   n     Provide ES Namespace value." "CYAN"
+	PrintLn "   i     Provide ES Instance name." "CYAN"
 }
 
 ############################################################
@@ -29,8 +29,6 @@ PrintLn "Configure Event Streams instance." "YELLOW"
 ############################################################
 INST_NAME='es-demo'
 NS_NAME='tools'
-ES_INST_NAME='es-demo'
-ES_NAMESPACE='tools'
 
 ############################################################
 # Process the input options. Add options as needed.        #

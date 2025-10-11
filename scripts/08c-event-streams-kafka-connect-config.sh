@@ -1,67 +1,141 @@
-#!/bin/sh
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ -z "$CP4I_VER" ]; then echo "CP4I_VER not set, it must be provided on the command line."; exit 1; fi;
-echo "CP4I_VER has been set to " $CP4I_VER
-case "$CP4I_VER" in
-   "2023.4" | "16.1.0" | "SC2" | "16.1.1" | "CD" )
-      ;;
-   *)
-      echo "This script is for CP4I v2023.4 or v16.1.*"
-      exit 1
-      ;;
-esac
-read -p "Press <Enter> to execute script..."
-echo "Configuring Kafka Connect..."
-###################
-# INPUT VARIABLES #
-###################
-ES_INST_NAME='es-demo'
-ES_NAMESPACE='tools'
-################################
-# INITIAL EVENT STREAMS CONFIG #
-################################
-case "$CP4I_VER" in
-    "2022.4")
-        ES_VERSION='11.1.6'
-        ;;
-    "2023.2")
-        ES_VERSION='11.2.5'
-        ;;
-    "2023.4")
-        ES_VERSION='11.3.2'
-        ;;
-    "16.1.1" )
-        ES_VERSION='11.7.0'
-        ;;
-    "16.1.0" | "SC2" | "CD" )
-        ES_VERSION='12.0.1'
-        ;;
-esac
+#!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
+	PrintLn "Syntax: 08c-event-streams-kafka-connect-config.sh [-h|n|i|b|u|m]" "MAGENTA"
+	PrintLn "Options:" "GREEN"
+	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   n     Provide ES Namespace value." "CYAN"
+	PrintLn "   i     Provide ES Instance name." "CYAN"
+    PrintLn "   b     Provide Kafka Connect Instance name." "CYAN"
+    PrintLn "   u     Provide ES User name." "CYAN"
+    PrintLn "   m     Enable Save Manifest." "CYAN"
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "Deploy Kafka Connect instance." "YELLOW"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+INST_NAME="jgr-connect-cluster"
+NS_NAME="tools"
+ES_INST_NAME="es-demo"
+ES_USER="kafka-connect-user"
+SAVE_MANIFEST="NO"
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":n:i:b:u:mh"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # Display Help
+			Help
+			exit;;
+		m) # Enable save manifest
+			PrintLn "INFO: Save Manifest enabled" "YELLOW"
+			SAVE_MANIFEST="YES";;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
+		i) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			ES_INST_NAME=$OPTARG;;
+		b) # Update instance value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			INST_NAME=$OPTARG;;
+		u) # Update user value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			ES_USER=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidateOC 
+ValidateNS "$NS_NAME" 
+ValidateOpDeployed "eventstreams"
+ValidateInstance "$ES_INST_NAME" "EventStreams" "$NS_NAME"
+
+###################################
+# EVENT STREAMS CONFIG VALIDATION #
+###################################
+PrintLn "Validating ES Configuration..." "BLUE"
+if [[ -z "$(oc get kafkauser $ES_USER -n $NS_NAME --no-headers --ignore-not-found)" ]]; then
+    PrintLn "ERROR: User $ES_USER is not defined in ES instance $ES_INST_NAME in namespace $NS_NAME. Check and try again." "RED"
+    exit 1
+fi
+
+PrintLn "Getting Bootstrap information..." "BLUE"
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams $ES_INST_NAME -n $NS_NAME -o jsonpath='{.status.kafkaListeners[?(@.name=="authsslsvc")].bootstrapServers}')
+if [[ -z "${ES_BOOTSTRAP_SERVER}" ]]; then
+    PrintLn "ERROR: ES instance $ES_INST_NAME in namespace $NS_NAME doesn't include the right Listener. Check and try again." "RED"
+    exit 1
+fi
+
+PressEnter
+
+PrintLn "Getting info from CSV..." "BLUE"
 SUB_NAME=$(oc get deployment eventstreams-cluster-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
 ES_VERSION=$(oc get csv/$SUB_NAME -o json | jq -r '.spec.version')
-echo $ES_VERSION
-echo "Getting Bootstrap information..."
-#ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.type} {.bootstrapServers}{"\n"}{end}' | awk '$1=="authsslsvc" {print $2}')
-ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${ES_NAMESPACE} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' --ignore-not-found | awk '$1=="authsslsvc" {print $2}')
-echo $ES_BOOTSTRAP_SERVER
-if [[ ! -z "${ES_BOOTSTRAP_SERVER}" ]]
-then
-    if [[ ! -z "$(oc get kafkauser kafka-connect-user -n tools --no-headers --ignore-not-found)" ]]
-    then
-        echo "Updating template with Bootsrap info..."
-        ( echo "cat <<EOF" ; cat templates/template-es-kafka-connect.yaml ;) | \
-            CP4I_VER=${CP4I_VER} \
-            ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
-            ES_VERSION=${ES_VERSION} \
-            sh > es-kafka-connect.yaml
-        echo "Creating Kafka Connect instance..."
-        oc apply -f es-kafka-connect.yaml
-        echo "Cleaning up temp files..."
-        rm -f es-kafka-connect.yaml
-        echo "Kafka Connect has been configured."
-    else
-        echo "User kafka-connect-user is not defined in ES instance ${ES_INST_NAME}. Check and try again."
-    fi
-else
-    echo "ES instance ${ES_INST_NAME} is not deployed in namespace ${ES_NAMESPACE}. Check and try again."
+
+PrintLn "Updating template with Bootstrap info..." "BLUE"
+( echo "cat <<EOF" ; cat templates/template-es-kafka-connect.yaml ;) | \
+    INST_NAME=${INST_NAME} \
+    ES_INST_NAME=${ES_INST_NAME} \
+    ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
+    ES_VERSION=${ES_VERSION} \
+    ES_USER=${ES_USER} \
+    sh > es-kafka-connect.yaml
+
+PrintLn "Creating Kafka Connect instance..." "BLUE"
+oc apply -f es-kafka-connect.yaml -n $NS_NAME
+
+echo "Cleaning up temp files..."
+if [ $SAVE_MANIFEST == "YES" ]; then
+	SaveManifest "es-kafka-connect"
 fi
+rm -f es-kafka-connect.yaml
+
+PrintLn "Done! Check progress..." "GREEN"
