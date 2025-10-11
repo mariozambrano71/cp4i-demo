@@ -9,7 +9,7 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 07d-apic-inst-deploy-instana.sh [-h|c|t|n|i|x|d|m]" "MAGENTA"
+	PrintLn "Syntax: 07d-apic-inst-deploy.sh [-h|c|t|n|i|x|d|m]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   c     Provide SC Name directly." "CYAN"

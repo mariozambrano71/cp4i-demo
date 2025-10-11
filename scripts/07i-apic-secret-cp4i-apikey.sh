@@ -10,13 +10,13 @@ Help()
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
     PrintLn "   apic" "YELLOW"
-	PrintLn "Syntax: 07i-apic-secret-cp4i-apikey.sh [-h|n|i|m|j|k]" "MAGENTA"
+	PrintLn "Syntax: 07i-apic-secret-cp4i-apikey.sh [-h|n|i|a|b|k]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
-    PrintLn "   m     Provide APIC Namespace value." "CYAN"
-    PrintLn "   j     Provide APIC Instance name." "CYAN"
+    PrintLn "   a     Provide APIC Namespace value." "CYAN"
+    PrintLn "   b     Provide APIC Instance name." "CYAN"
     PrintLn "   k     Provide APIC API Key value." "CYAN"
 }
 
@@ -40,7 +40,7 @@ API_KEY="$APIC_API_KEY"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:m:j:k:h"
+OPTSTRING=":n:i:a:b:k:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -61,14 +61,14 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			CP4I_INST_NAME=$OPTARG;;
-		m) # Update namespace value
+		a) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
 				exit 1
 			fi
 			APIC_NAMESPACE=$OPTARG;;
-		j) # Update instance value
+		b) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
@@ -101,9 +101,9 @@ PrintLn "Checking pre-requisites..." "BLUE"
 ValidateAWK
 ValidateOC
 ValidateNS "$CP4I_NAMESPACE"
-ValidateNS "$APIC_NAMESPACE"
 ValidateOpDeployed "cp4i"
 ValidateInstance "$CP4I_INST_NAME" "PlatformNavigator" "$CP4I_NAMESPACE"
+ValidateNS "$APIC_NAMESPACE"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
 ValidateInstance "$APIC_INST_NAME" "APIConnectCluster" "$APIC_NAMESPACE"
@@ -128,7 +128,7 @@ APIC_TRUSTED_CERT=`awk '{print "    "$0}' ca.crt`
     sh > cp4i-apic-secret.yaml
 
 PrintLn "Creating Secret..." "BLUE"
-#oc apply -f cp4i-apic-secret.yaml -n ${CP4I_NAMESPACE}
+oc apply -f cp4i-apic-secret.yaml -n ${CP4I_NAMESPACE}
 
 PrintLn "Cleaning up temp files..." "BLUE"
 rm -f ca.crt

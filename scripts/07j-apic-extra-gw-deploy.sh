@@ -9,15 +9,16 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
+	PrintLn "   jq" "YELLOW"
     PrintLn "   yq" "YELLOW"
-	PrintLn "Syntax: 07j-apic-extra-gw-deploy.sh [-h|v|n|i|m|j]" "MAGENTA"
+	PrintLn "Syntax: 07j-apic-extra-gw-deploy.sh [-h|n|i|a|b|m]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
-	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   i     Provide CP4I Instance name." "CYAN"
-	PrintLn "   m     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   j     Provide CP4I Instance name." "CYAN"
+	PrintLn "   n     Provide API Gateway Namespace value." "CYAN"
+	PrintLn "   i     Provide API Gateway Instance name." "CYAN"
+	PrintLn "   a     Provide APIC Namespace value." "CYAN"
+	PrintLn "   b     Provide APIC Instance name." "CYAN"
+	PrintLn "   m     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -31,33 +32,25 @@ PrintLn "Deploy Extra API Gateway instance." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$CP4I_VER" ]; then
-    CP4I_VERSION="CD"
-else
-    CP4I_VERSION=$CP4I_VER
-fi
 INST_NAME="remote-api-gw"
 NS_NAME="cp4i-dp"
 DINST_NAME="apim-demo"
 DNS_NAME="tools"
+SAVE_MANIFEST="NO"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:m:i:j:h"
+OPTSTRING=":n:i:a:b:mh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # Display Help
 			Help
 			exit;;
-		v) # Update version value
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			CP4I_VERSION=$OPTARG;;
+		m) # Enable save manifest
+			PrintLn "INFO: Save Manifest enabled" "YELLOW"
+			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -72,14 +65,14 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			INST_NAME=$OPTARG;;
-		m) # Update namespace value
+		a) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
 				exit 1
 			fi
 			DNS_NAME=$OPTARG;;
-		j) # Update instance value
+		b) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
@@ -103,7 +96,7 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateYQ
-ValidateVer "$CP4I_VERSION"
+ValidateJQ
 ValidateOC
 ValidateNS "$NS_NAME" 
 ValidateOpDeployed "datapower"
@@ -120,28 +113,37 @@ oc -n "${DNS_NAME}" get secret "${DINST_NAME}-ingress-ca" -o yaml > ingress-ca.y
 yq -i 'del(.metadata.creationTimestamp, .metadata.namespace, .metadata.resourceVersion, .metadata.uid, .metadata.selfLink)' \
         ingress-ca.yaml
 oc apply -f ingress-ca.yaml -n ${NS_NAME}
+
 PrintLn "Defining resources..." "BLUE"
 oc apply -f resources/13a-apic-dp-selfsigning-issuer.yaml -n ${NS_NAME}
 oc apply -f resources/13b-apic-dp-ingress-issuer.yaml -n ${NS_NAME}
 oc apply -f resources/13c-apic-dp-gw-service-certificate.yaml -n ${NS_NAME}
 oc apply -f resources/13d-apic-dp-gw-peering-certificate.yaml -n ${NS_NAME}
 oc -n ${NS_NAME} create secret generic admin-secret --from-literal=password=admin
+
 PrintLn "Getting info from CSV..." "BLUE"
 SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
 INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.kind == "GatewayCluster") | .spec.version')
 INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.kind == "GatewayCluster") | .spec.license.license')
+
 PrintLn "Preparing YAML file..." "BLUE"
 STACK_HOST=$(oc get route "${DINST_NAME}-gw-gateway" -n ${DNS_NAME} -o jsonpath="{.spec.host}" | cut -d'.' -f2-)
-( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/23-apic-api-gwy-instance.yaml ;) | \
+( echo "cat <<EOF" ; cat instances/common/23-apic-api-gwy-instance.yaml ;) | \
     INST_NAME=${INST_NAME} \
 	INST_VER=${INST_VER} \
 	INST_LIC=${INST_LIC} \
     DINST_NAME=${DINST_NAME} \
     STACK_HOST=${STACK_HOST} \
-    sh > temp-apic-api-gwy-instance.yaml
+    sh > apic-api-gwy-instance.yaml
+
 PrintLn "Creating API Gateway instance..." "BLUE"
-oc apply -f temp-apic-api-gwy-instance.yaml -n ${NS_NAME}
+oc apply -f apic-api-gwy-instance.yaml -n ${NS_NAME}
+
 PrintLn "Cleaning up temp files..." "BLUE"
-rm -f temp-apic-api-gwy-instance.yaml
+if [ $SAVE_MANIFEST == "YES" ]; then
+	SaveManifest "apic-api-gwy-instance"
+fi
+rm -f apic-api-gwy-instance.yaml
 rm -f ingress-ca.yaml
-PrintLn "Extra API Gateway instance has been deployed." "GREEN"
+
+PrintLn "Done! Check progress..." "GREEN"
