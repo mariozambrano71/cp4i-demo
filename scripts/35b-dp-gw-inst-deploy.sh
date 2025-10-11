@@ -9,12 +9,12 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 35b-dp-gw-inst-deploy.sh [-h|v|n|i]" "MAGENTA"
+	PrintLn "Syntax: 35b-dp-gw-inst-deploy.sh [-h|n|i|m]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-    PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
-	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   n     Provide DP Gateway Namespace value." "CYAN"
+	PrintLn "   i     Provide DP Gateway Instance name." "CYAN"
+	PrintLn "   m     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -28,31 +28,23 @@ PrintLn "Deploy DataPower Gateway instance." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
-if [ -z "$CP4I_VER" ]; then
-    CP4I_VERSION="CD"
-else
-    CP4I_VERSION=$CP4I_VER
-fi
 INST_NAME="dp-demo"
 NS_NAME="cp4i-dp"
+SAVE_MANIFEST="NO"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:n:i:h"
+OPTSTRING=":n:i:mh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # display Help
 			Help
 			exit;;
-		v) # Update version value
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			CP4I_VERSION=$OPTARG;;
+		m) # Enable save manifest
+			PrintLn "INFO: Save Manifest enabled" "YELLOW"
+			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -67,20 +59,6 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			INST_NAME=$OPTARG;;
-		t) # Update type value
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			SC_TYPE=$OPTARG;;
-		s) # Update storage class name
-			if [[ "$OPTARG" == -* ]]; then
-				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
-				Help
-				exit 1
-			fi
-			SC_NAME=$OPTARG;;
 		:) # 
 			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
 			Help
@@ -97,11 +75,9 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidateVer "$CP4I_VERSION"
 ValidateOC
 ValidateNS "$NS_NAME" 
 ValidateOpDeployed "datapower"
-ValidateOpDeployed "apiconnect"
 PressEnter
 
 PrintLn "Creating DataPower Gateway configuration..." "BLUE"
@@ -113,16 +89,19 @@ INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-exam
 INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DataPowerService")] | .[] | select(.metadata.name == "quickstart") | .spec.license.license')
 
 PrintLn "Preparing instance manifest..." "BLUE"
-( echo "cat <<EOF" ; cat instances/${CP4I_VERSION}/24-dp-gwy-instance.yaml ;) | \
+( echo "cat <<EOF" ; cat instances/common/24-dp-gwy-instance.yaml ;) | \
 	INST_NAME=${INST_NAME} \
 	INST_VER=${INST_VER} \
 	INST_LIC=${INST_LIC} \
-	sh > capability-instance.yaml
+	sh > dp-gwy-instance.yaml
 
 PrintLn "Deploying DataPower Gateway instance $INST_NAME..." "BLUE"
-oc apply -f capability-instance.yaml -n ${NS_NAME}
+oc apply -f dp-gwy-instance.yaml -n ${NS_NAME}
 
 PrintLn "Cleaning up temp files..." "BLUE"
-rm -f capability-instance.yaml
+if [ $SAVE_MANIFEST == "YES" ]; then
+	SaveManifest "dp-gwy-instance"
+fi
+rm -f dp-gwy-instance.yaml
 
 PrintLn "Done! Check progress..." "GREEN"

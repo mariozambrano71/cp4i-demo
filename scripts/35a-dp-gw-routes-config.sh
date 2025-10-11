@@ -12,8 +12,8 @@ Help()
 	PrintLn "Syntax: 35a-dp-gw-routes-config.sh [-h|n|i]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
-	PrintLn "   i     Provide CP4I Instance name." "CYAN"
+	PrintLn "   n     Provide DP Gateway Namespace value." "CYAN"
+	PrintLn "   i     Provide DP Gateway Instance name." "CYAN"
 }
 
 ############################################################
@@ -70,7 +70,6 @@ while getopts ${OPTSTRING} option; do
 done
 
 PrintLn "Checking pre-requisites..." "BLUE"
-ValidateYQ
 ValidateOC
 ValidateNS "$NS_NAME"
 ValidateOpDeployed "datapower"
@@ -98,18 +97,23 @@ STACK_HOST="apps."$(oc get dnses.config.openshift.io cluster -o jsonpath='{.spec
     NS_NAME=${NS_NAME} \
     STACK_HOST=${STACK_HOST} \
     sh > dp-webui-route.yaml
+
 PrintLn "Creating DataPower WebUI Route..." "BLUE"
 oc apply -f dp-webui-route.yaml -n ${NS_NAME}
+
 PrintLn "Preparing Route File for DataPower Gateway HTTP User Traffic..." "BLUE"
 ( echo "cat <<EOF" ; cat templates/template-dp-gw-http-route.yaml ;) | \
     INST_NAME=${INST_NAME} \
     NS_NAME=${NS_NAME} \
     STACK_HOST=${STACK_HOST} \
     sh > dp-http-route.yaml
+
 PrintLn "Creating DataPower Gateway HTTP Route..." "BLUE"
 oc apply -f dp-http-route.yaml -n ${NS_NAME}
+
 PrintLn "Cleaning up temp files..." "BLUE"
 rm -f dp-gw-services.yaml
 rm -f dp-webui-route.yaml
 rm -f dp-http-route.yaml
+
 PrintLn "DataPower Gateway Networking configuration (Service and Routes) has been created." "GREEN"
