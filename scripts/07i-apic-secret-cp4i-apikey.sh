@@ -10,13 +10,13 @@ Help()
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
     PrintLn "   apic" "YELLOW"
-	PrintLn "Syntax: 07i-apic-secret-cp4i-apikey.sh [-h|n|i|a|b|k]" "MAGENTA"
+	PrintLn "Syntax: 07i-apic-secret-cp4i-apikey.sh [-h|n|i|e|d|k]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
-    PrintLn "   a     Provide APIC Namespace value." "CYAN"
-    PrintLn "   b     Provide APIC Instance name." "CYAN"
+    PrintLn "   e     Provide APIC Namespace value." "CYAN"
+    PrintLn "   d     Provide APIC Instance name." "CYAN"
     PrintLn "   k     Provide APIC API Key value." "CYAN"
 }
 
@@ -40,7 +40,7 @@ API_KEY="$APIC_API_KEY"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:a:b:k:h"
+OPTSTRING=":n:i:e:d:k:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -61,14 +61,14 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			CP4I_INST_NAME=$OPTARG;;
-		a) # Update namespace value
+		e) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
 				exit 1
 			fi
 			APIC_NAMESPACE=$OPTARG;;
-		b) # Update instance value
+		d) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
@@ -103,7 +103,7 @@ ValidateOC
 ValidateNS "$CP4I_NAMESPACE" "NOKEY"
 ValidateOpDeployed "cp4i"
 ValidateInstance "$CP4I_INST_NAME" "PlatformNavigator" "$CP4I_NAMESPACE"
-ValidateNS "$APIC_NAMESPACE" "NOKEY"
+ValidateNS "$APIC_NAMESPACE" "NOKEY" "EXTRA"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
 ValidateInstance "$APIC_INST_NAME" "APIConnectCluster" "$APIC_NAMESPACE"

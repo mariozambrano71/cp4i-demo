@@ -9,14 +9,14 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 08c-event-streams-kafka-connect-config.sh [-h|n|i|b|u|m]" "MAGENTA"
+	PrintLn "Syntax: 08c-event-streams-kafka-connect-config.sh [-h|n|i|d|u|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   n     Provide ES Namespace value." "CYAN"
-	PrintLn "   i     Provide ES Instance name." "CYAN"
-    PrintLn "   b     Provide Kafka Connect Instance name." "CYAN"
+	PrintLn "   i     Provide Kafka Connect Instance name." "CYAN"
+	PrintLn "   n     Provide ES & KC Namespace value." "CYAN"
+	PrintLn "   d     Provide ES Instance name." "CYAN"
     PrintLn "   u     Provide ES User name." "CYAN"
-    PrintLn "   m     Enable Save Manifest." "CYAN"
+    PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -39,14 +39,14 @@ SAVE_MANIFEST="NO"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:b:u:mh"
+OPTSTRING=":n:i:d:u:sh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # Display Help
 			Help
 			exit;;
-		m) # Enable save manifest
+		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
@@ -56,14 +56,14 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			NS_NAME=$OPTARG;;
-		i) # Update instance value
+		d) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
 				exit 1
 			fi
 			ES_INST_NAME=$OPTARG;;
-		b) # Update instance value
+		i) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help

@@ -9,14 +9,14 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 05-asset-repo-inst-deploy.sh [-h|c|t|n|i|m]" "MAGENTA"
+	PrintLn "Syntax: 05-asset-repo-inst-deploy.sh [-h|b|t|n|i|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   c     Provide SC Name directly." "CYAN"
+	PrintLn "   b     Provide SC Name directly." "CYAN"
     PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
 	PrintLn "   n     Provide Asset Repo Namespace value." "CYAN"
 	PrintLn "   i     Provide Asset Repo Instance name." "CYAN"
-	PrintLn "   m     Enable Save Manifest." "CYAN"
+	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -44,14 +44,14 @@ SAVE_MANIFEST="NO"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:t:c:i:mh"
+OPTSTRING=":n:t:b:i:sh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # display Help
 			Help
 			exit;;
-		m) # Enable save manifest
+		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
@@ -75,7 +75,7 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			SC_TYPE=$(echo "$OPTARG" | tr '[:lower:]' '[:upper:]');;
-		c) # Update storage class name
+		b) # Update storage class name
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help

@@ -9,13 +9,13 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|n|i|d|m]" "MAGENTA"
+	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|n|i|m|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
-	PrintLn "   d     Provide Deployment mode (STD | POT)." "CYAN"
-	PrintLn "   m     Enable Save Manifest." "CYAN"
+	PrintLn "   m     Provide Deployment mode (STD | POT)." "CYAN"
+	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -38,14 +38,14 @@ SAVE_MANIFEST="NO"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:d:mh"
+OPTSTRING=":n:i:m:sh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # display Help
 			Help
 			exit;;
-		m) # Enable save manifest
+		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
@@ -62,7 +62,7 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			INST_NAME=$OPTARG;;
-		d) # Update deployment mode
+		m) # Update deployment mode
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help

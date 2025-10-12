@@ -255,7 +255,8 @@ ValidateNS()
     fi
 
     local NS=$1
-    local EK="YES" 
+    local EK="YES"
+    local ETQ="Base"
 
     if [ ! -z "$2" ]; then
         if [ "$2" != "NOKEY" ]; then
@@ -266,8 +267,16 @@ ValidateNS()
         fi
     fi
 
+    if [ ! -z "$3" ]; then
+        if [ "$3" != "EXTRA" ]; then
+            PrintLn "ERROR: ValidateNS routine invalid argument. Check if you have modified the scripts." "RED"
+            exit 1
+        else
+            ETQ="Extra"
+        fi
+    fi
 
-    PrintLn "INFO: Namespace is set to $NS" "YELLOW"
+    PrintLn "INFO: $ETQ Namespace is set to $NS" "YELLOW"
     if [[ -z "$(oc get project --no-headers | awk -v nsname="${NS}" '$1 == nsname {print $1}')" ]]; then
         PrintLn "ERROR: Namespace $NS doesn't exist. Check and try again." "RED"
         exit 1

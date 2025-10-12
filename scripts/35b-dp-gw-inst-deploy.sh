@@ -9,12 +9,12 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 35b-dp-gw-inst-deploy.sh [-h|n|i|m]" "MAGENTA"
+	PrintLn "Syntax: 35b-dp-gw-inst-deploy.sh [-h|n|i|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide DP Gateway Namespace value." "CYAN"
 	PrintLn "   i     Provide DP Gateway Instance name." "CYAN"
-	PrintLn "   m     Enable Save Manifest." "CYAN"
+	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -35,14 +35,14 @@ SAVE_MANIFEST="NO"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:mh"
+OPTSTRING=":n:i:sh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # display Help
 			Help
 			exit;;
-		m) # Enable save manifest
+		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
 		n) # Update namespace value

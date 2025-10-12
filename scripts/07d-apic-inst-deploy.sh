@@ -9,16 +9,16 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 07d-apic-inst-deploy.sh [-h|c|t|n|i|x|d|m]" "MAGENTA"
+	PrintLn "Syntax: 07d-apic-inst-deploy.sh [-h|b|t|n|i|x|m|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
-	PrintLn "   c     Provide SC Name directly." "CYAN"
+	PrintLn "   b     Provide SC Name directly." "CYAN"
     PrintLn "   t     Provide SC Type (ODF | TZEXT | ROKS)." "CYAN"
 	PrintLn "   n     Provide APIC Namespace value." "CYAN"
 	PrintLn "   i     Provide APIC Instance name." "CYAN"
 	PrintLn "   x     Enable Tracing." "CYAN"
-	PrintLn "   d     Provide Deployment mode (STD | POT)." "CYAN"
-	PrintLn "   m     Enable Save Manifest." "CYAN"
+	PrintLn "   m     Provide Deployment mode (STD | POT)." "CYAN"
+	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -49,7 +49,7 @@ SAVE_MANIFEST="NO"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:t:c:i:d:mxh"
+OPTSTRING=":n:t:b:i:m:sxh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -59,7 +59,7 @@ while getopts ${OPTSTRING} option; do
 		x) # Enable Tracing
 			PrintLn "INFO: Tracing enabled" "YELLOW"
 			XTRC="YES";;
-		m) # Enable save manifest
+		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
@@ -83,14 +83,14 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			SC_TYPE=$(echo "$OPTARG" | tr '[:lower:]' '[:upper:]');;
-		c) # Update storage class name
+		b) # Update storage class name
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
 				exit 1
 			fi
 			SC_NAME=$OPTARG;;
-		d) # Update deployment mode
+		m) # Update deployment mode
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help

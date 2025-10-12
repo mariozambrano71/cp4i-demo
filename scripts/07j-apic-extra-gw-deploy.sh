@@ -11,14 +11,14 @@ Help()
 	PrintLn "   oc" "YELLOW"
 	PrintLn "   jq" "YELLOW"
     PrintLn "   yq" "YELLOW"
-	PrintLn "Syntax: 07j-apic-extra-gw-deploy.sh [-h|n|i|a|b|m]" "MAGENTA"
+	PrintLn "Syntax: 07j-apic-extra-gw-deploy.sh [-h|n|i|e|d|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide API Gateway Namespace value." "CYAN"
 	PrintLn "   i     Provide API Gateway Instance name." "CYAN"
-	PrintLn "   a     Provide APIC Namespace value." "CYAN"
-	PrintLn "   b     Provide APIC Instance name." "CYAN"
-	PrintLn "   m     Enable Save Manifest." "CYAN"
+	PrintLn "   e     Provide APIC Namespace value." "CYAN"
+	PrintLn "   d     Provide APIC Instance name." "CYAN"
+	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
 ############################################################
@@ -41,14 +41,14 @@ SAVE_MANIFEST="NO"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:a:b:mh"
+OPTSTRING=":n:i:e:d:sh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # Display Help
 			Help
 			exit;;
-		m) # Enable save manifest
+		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
 		n) # Update namespace value
@@ -65,14 +65,14 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			INST_NAME=$OPTARG;;
-		a) # Update namespace value
+		e) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
 				exit 1
 			fi
 			DNS_NAME=$OPTARG;;
-		b) # Update instance value
+		d) # Update instance value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
 				Help
@@ -101,7 +101,7 @@ ValidateOC
 ValidateNS "$NS_NAME" 
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
-ValidateNS "$DNS_NAME" "NOKEY"
+ValidateNS "$DNS_NAME" "NOKEY" "EXTRA"
 ValidateInstance "$DINST_NAME" "APIConnectCluster" "$DNS_NAME"
 PressEnter
 
