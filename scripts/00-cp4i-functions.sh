@@ -293,7 +293,6 @@ ValidateNS()
 
 ValidateSC()
 {
-    echo "here..."
     if [ $# -lt 2 ]; then
         PrintLn "ERROR: ValidateSC routine missing argument(s). Check if you have modified the scripts." "RED"
         exit 1
