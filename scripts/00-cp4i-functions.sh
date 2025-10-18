@@ -128,7 +128,7 @@ PressEnter()
     local MAGENTA='\033[1;35m'
     local RESET='\033[0m'
     echo -n -e "${MAGENTA}"
-    read -p "Press <Enter> to execute script..."
+    read -p "Press <Enter> to continue..."
     echo -n -e "${RESET}"
 }
 
@@ -218,6 +218,27 @@ ValidateVer()
     PrintLn "INFO: CP4I_VER is set to $CPV" "YELLOW"
     if [ "$CPV" != "SC2" ] && [ "$CPV" != "CD" ]; then 
         PrintLn "ERROR: CP4I_VER is not valid. Check Env Variable CP4I_VER or Option -v. Valid values are CD | SC2." "RED"
+        exit 1
+    fi
+}
+
+ValidateAuth()
+{
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: ValidateAuth routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR: ValidateAuth routine empty argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local AUT=$1
+
+    PrintLn "INFO: AUTH_TYPE is set to $AUT" "YELLOW"
+    if [ "$AUT" != "LOCAL" ] && [ "$AUT" != "OIDC" ]; then 
+        PrintLn "ERROR: AUTH_TYPE is not valid. Check Option -a. Valid values are LOCAL | OIDC." "RED"
         exit 1
     fi
 }
@@ -507,7 +528,7 @@ ValidateInstance()
         INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} -o jsonpath='{.status.phase}')
     fi
 
-    if [ "$INST_STATUS" != "Ready" ]; then
+    if [ "$INST_STATUS" != "Ready" ] && [ "$INST_STATUS" != "Running" ]; then
         PrintLn "ERROR: Instance $INST_NAME in namespace $NS is not ready. Check and try again." "RED"
         exit 1
     fi
