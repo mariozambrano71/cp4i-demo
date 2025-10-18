@@ -11,9 +11,9 @@ echo "Event Endpoint Manager Configuration..."
 # INPUT VARIABLES #
 ###################
 EEM_INST_NAME='eem-demo-mgr'
-EEM_NAMESPACE='tools'
+EEM_NAMESPACE='cp4i-ea'
 ES_INST_NAME='es-demo'
-ES_NAMESPACE='tools'
+ES_NAMESPACE='cp4i-ea'
 CLEAN_CONFIG='true'
 ##########################
 # PREPARE CONFIG CONTENT #
@@ -54,7 +54,7 @@ then
                     clusterId="00000000-0000-0000-0000-000000000000"
                     CLEAN_CONFIG='false'
                else
-                    clusterId=$(jq 'map(select(.name=="es-demo")) | .[] .id' eem-response-data.json)
+                    clusterId=$(jq --arg esin "$ES_INST_NAME" 'map(select(.name == $esin)) | .[] .id' eem-response-data.json)
                     if [ -z $clusterId ]
                     then
                          echo "Cluster does NOT exist."
