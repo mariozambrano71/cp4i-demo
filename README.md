@@ -309,9 +309,7 @@ F) Install Common Services and its pre-requisites:
 
 1. Install Cert Manager Operator:
    ```
-   oc apply -f resources/00-cert-manager-namespace.yaml
-   oc apply -f resources/00-cert-manager-operatorgroup.yaml
-   oc apply -f resources/00-cert-manager-subscription.yaml
+   scripts/00f-cert-manager-operator-install.sh
    ```
    Confirm the subscription has been completed successfully before moving to the next step running the following command:
    ```
