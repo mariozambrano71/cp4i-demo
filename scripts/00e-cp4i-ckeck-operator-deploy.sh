@@ -9,9 +9,10 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 00e-cp4i-ckeck-operator-deploy.sh [-h|o]" "MAGENTA"
+	PrintLn "Syntax: 00e-cp4i-ckeck-operator-deploy.sh [-h|n|o]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
+	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   o     Provide CP4I Short Operator name." "CYAN"
 }
 
@@ -26,18 +27,26 @@ PrintLn "Check CP4I Operators deployment." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
+NS_NAME="openshift-operators"
 OP_NAME=""
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":o:h"
+OPTSTRING=":n:o:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
 		h) # display Help
 			Help
 			exit;;
+		n) # Update namespace value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			NS_NAME=$OPTARG;;
 		o) # Get operator name
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -70,12 +79,13 @@ fi
 #PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
 ValidateOpName "$OP_NAME"
+ValidateNS "$NS_NAME" "NOKEY"
 #PressEnter
 
-SUB_NAME=$(oc get deployment "${DEPLOYMENTS[$OP_IND]}" -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')
+SUB_NAME=$(oc get deployment "${DEPLOYMENTS[$OP_IND]}" -n $NS_NAME --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')
 
 if [ ! -z "$SUB_NAME" ]; then 
-	SUB_STATUS=$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')
+	SUB_STATUS=$(oc get csv/$SUB_NAME --ignore-not-found -n $NS_NAME -o jsonpath='{.status.phase}')
 	if [ ! -z "$SUB_STATUS" ]; then
 		PrintLn "$SUB_STATUS" "YELLOW"
 	else

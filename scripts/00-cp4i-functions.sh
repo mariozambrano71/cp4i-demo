@@ -13,7 +13,8 @@ OPERATORS=('common-services'
             'mq'
             'appconnect'
             'ea-flink'
-            'ep')
+            'ep'
+            'cert-manager')
 DEPLOYMENTS=('ibm-common-service-operator'
             'ibm-integration-platform-navigator-operator' 
             'ibm-integration-asset-repository-operator'
@@ -24,7 +25,8 @@ DEPLOYMENTS=('ibm-common-service-operator'
             'ibm-mq-operator'
             'ibm-appconnect-operator'
             'flink-kubernetes-operator'
-            'ibm-ep-operator')
+            'ibm-ep-operator'
+            'cert-manager-operator-controller-manager')
 CAT_MANIFESTS=('02-common-services-catalog-source.yaml'
                 '03-platform-navigator-catalog-source.yaml'
                 '04-asset-repo-catalog-source.yaml'
@@ -495,6 +497,27 @@ ValidateOpDeployed()
     fi
 }
 
+ValidateInstType()
+{
+    if [ $# -lt 1 ]; then
+        PrintLn "ERROR: ValidateInstType routine missing argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ]; then
+        PrintLn "ERROR: ValidateInstType routine empty argument. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local CT=$1
+
+    PrintLn "INFO: Resource Type is set to $CT" "YELLOW"
+    if [[ -z "$(oc api-resources --no-headers | awk -v apiname="${CT}" 'tolower($NF) == tolower(apiname) {print $NF}')" ]]; then
+        PrintLn "ERROR: The OCP Cluster does NOT have a Resource Type $CT. Check if you didn't skip a step in the ReadMe." "RED"
+        exit 1
+    fi
+}
+
 ValidateInstance()
 {
     if [ $# -lt 3 ]; then
@@ -508,7 +531,7 @@ ValidateInstance()
     fi
 
     local INST_NAME=$1
-    local INST_TYPE=$2
+    local INST_TYPE=$(echo "$2" | tr '[:upper:]' '[:lower:]')
     local NS=$3
     local INST_STATUS=""
 
@@ -522,7 +545,7 @@ ValidateInstance()
         exit 1
     fi
 
-    if [ "$INST_TYPE" == "PlatformNavigator" ]; then
+    if [ "$INST_TYPE" == "platformnavigator" ]; then
         INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} -o jsonpath='{.status.conditions[0].type}')
     else
         INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS} -o jsonpath='{.status.phase}')

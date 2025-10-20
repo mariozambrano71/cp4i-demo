@@ -313,10 +313,13 @@ F) Install Common Services and its pre-requisites:
    ```
    Confirm the subscription has been completed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment cert-manager-operator-controller-manager -n cert-manager-operator --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m";oc get csv/$SUB_NAME -n cert-manager-operator --ignore-not-found -o jsonpath='{.status.phase}';fi;echo -e "\033[0m"
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o cert-manager -n cert-manager-operator
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to cert-manager
+   INFO: Base Namespace is set to cert-manager-operator
    Succeeded
    ```
 2. Create the Common Services namespace:
@@ -335,6 +338,7 @@ F) Install Common Services and its pre-requisites:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to common-services
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 </details>
@@ -374,6 +378,7 @@ H) Deploy Platform UI:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to cp4i
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Deploy a Platform UI instance:
@@ -382,10 +387,13 @@ H) Deploy Platform UI:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get platformnavigator cp4i-navigator -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c platformnavigator -i cp4i-navigator
    ```
    You should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to platformnavigator
    Ready
    ```
 3. Once the Platform UI instance is up and running get the access info:
@@ -413,6 +421,7 @@ I) Deploy Asset Repo (optional):
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to asset-repo
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Deploy an Asset Repo instance:
@@ -421,10 +430,13 @@ I) Deploy Asset Repo (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get assetrepository asset-repo-ai -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c assetrepository -i asset-repo-ai 
    ```
    You should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to assetrepository
    Ready
    ```
 3. Post-deployment configuration (optional):
@@ -486,6 +498,7 @@ J) Deploy APIC:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to datapower
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 3. Install APIC Operator:
@@ -500,6 +513,7 @@ J) Deploy APIC:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to apiconnect
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 4. Deploy APIC instance with some extra features enabled:
@@ -508,10 +522,13 @@ J) Deploy APIC:
    ```
    Confirm the installation completed successfully before moving to the next step running the following commands:
    ```
-   echo -n -e "\033[1;33m";oc get APIConnectCluster apim-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c apiconnectcluster -i apim-demo
    ```
    Note this will take almost 30 minutes, so be patient, and at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to apiconnectcluster
    Ready
    ```
 5. Configure APIC integration with Instana (optional):
@@ -635,6 +652,7 @@ L) Deploy Event Streams:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to eventstreams
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Deploy Event Streams instance:
@@ -755,6 +773,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to eem
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, set the following environment variable, otherwise go to the next step.
@@ -858,6 +877,7 @@ N) Deploy Enterprise Messaging - MQ:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to mq
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Set MQ namespace environment variable:
@@ -1206,6 +1226,7 @@ O) Deploy App Connect:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to appconnect
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Deploy Dashboard instance:
@@ -1496,6 +1517,7 @@ Q) Deploy Event Processing (optional):
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to ea-flink
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Prepare TrustStore for Event Automation:
@@ -1526,6 +1548,7 @@ Q) Deploy Event Processing (optional):
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to ep
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 5. Decide if you will integrate with KeyCloak or if you will use local security. If KeyCloak, execute the following actions, otherwise go to the next step:

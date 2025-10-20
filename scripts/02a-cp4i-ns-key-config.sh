@@ -1,31 +1,100 @@
-#!/bin/sh
-# This script requires the oc command being installed in your environment
-# And before running the script you need to set an environment variable call "pwd" with your key, i.e. using this command: "export ENT_KEY=my-key"
-if [ ! command -v oc &> /dev/null ]; then echo "oc could not be found"; exit 1; fi;
-if [ -z "$ENT_KEY" ]; then echo "ENT_KEY not set, it must be provided on the command line."; exit 1; fi;
-echo "ENT_KEY is set to" $ENT_KEY
-read -p "Press <Enter> to execute script..."
+#!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
+############################################################
+# Help                                                     #
+############################################################
+Help()
+{
+	# Display Help
+	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
+	PrintLn "   oc" "YELLOW"
+	PrintLn "Syntax: 02a-cp4i-ns-key-config.sh [-h|k]" "MAGENTA"
+	PrintLn "Options:" "GREEN"
+	PrintLn "   h     Print this Help." "CYAN"
+    PrintLn "   k     Provide Entitlement Key value." "CYAN"
+}
+
+############################################################
+############################################################
+# Main program                                             #
+############################################################
+############################################################
+
+PrintLn "Check CP4I Operators deployment." "YELLOW"
+
+############################################################
+# Set default values for variables                         #
+############################################################
+if [ ! -z "$ENT_KEY" ]; then
+    E_KEY="$ENT_KEY"
+fi
 USER_NAME="cp"
+
+############################################################
+# Process the input options. Add options as needed.        #
+############################################################
+OPTSTRING=":k:h"
+# Get the options
+while getopts ${OPTSTRING} option; do
+	case $option in
+		h) # display Help
+			Help
+			exit;;
+		k) # Update ent key value
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			E_KEY=$OPTARG;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
+	esac
+done
+
+PrintLn "Checking pre-requisites..." "BLUE"
+ValidateOC
+
+if [ -z "$E_KEY" ]; then
+    PrintLn "ERROR: ENT_KEY is not set. Check Env Variable ENT_KEY or Option -k and try again." "RED"
+    exit 1
+fi
+PrintLn "INFO: ENT_KEY is set to $E_KEY" "YELLOW"
+PressEnter
+
 # CP4I_NAMESPACES=(cp4i cp4i-ace cp4i-apic cp4i-aspera cp4i-assetrepo cp4i-dp cp4i-eventstreams cp4i-mq cp4i-tracing)
 # CP4I_NAMESPACES=(student1 student2 student3 student4 student5 student6 student7 student8 student9 student10 student11 student12 student13 student14 student15 student16 student17 student18 student19 student20) 
 #CP4I_NAMESPACES=(cp4i-apic)
-CP4I_NAMESPACES=(tools cp4i cp4i-mq cp4i-dp cp4i-es mq-argocd stepzen london rome)
+CP4I_NAMESPACES=(tools cp4i cp4i-mq cp4i-dp cp4i-apic cp4i-es cp4i-ea mq-argocd stepzen london rome )
 for NS in "${CP4I_NAMESPACES[@]}"
 do
-    echo "Creating a new namespace called" $NS
+    PrintLn "Creating a new namespace called $NS..." "BLUE"
     if [[ -z "$(oc projects -q | awk -v ns=$NS '$1 == ns {print $1}')" ]]; then
-        oc new-project $NS
+        oc new-project $NS &>/dev/null
+		echo "project/$NS created"
     else
-        echo "Namespace" $NS "already exists."
-    fi 
-    echo "Creating ibm-entitlement-key in namespace" $NS
+        PrintLn "Namespace $NS already exists." "GREEN"
+    fi
+
+    PrintLn "Creating ibm-entitlement-key in namespace $NS..." "BLUE"
     if [[ -z "$(oc get secret ibm-entitlement-key -n $NS --no-headers --ignore-not-found=true)" ]]; then
         oc create secret docker-registry ibm-entitlement-key \
             --docker-username=$USER_NAME \
-            --docker-password=$ENT_KEY \
+            --docker-password=$E_KEY \
             --docker-server=cp.icr.io \
             --namespace=$NS
     else
-        echo "ibm-entitlement-key already exists in namespace" $NS
+        PrintLn "ibm-entitlement-key already exists in namespace $NS" "GREEN"
     fi
 done
