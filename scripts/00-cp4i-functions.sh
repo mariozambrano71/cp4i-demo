@@ -27,17 +27,17 @@ DEPLOYMENTS=('ibm-common-service-operator'
             'flink-kubernetes-operator'
             'ibm-ep-operator'
             'cert-manager-operator-controller-manager')
-CAT_MANIFESTS=('02-common-services-catalog-source.yaml'
-                '03-platform-navigator-catalog-source.yaml'
-                '04-asset-repo-catalog-source.yaml'
-                '05-datapower-catalog-source.yaml'
-                '07-api-connect-catalog-source.yaml'
-                '08-event-streams-catalog-source.yaml'
-                '13-eem-catalog-source.yaml'
-                '09-mq-catalog-source.yaml'
-                '10-app-connect-catalog-source.yaml'
-                '14-ea-flink-catalog-source.yaml'
-                '15-event-processing-catalog-source.yaml')
+CAT_MANIFESTS=('02-common-services-catalog-source'
+                '03-platform-navigator-catalog-source'
+                '04-asset-repo-catalog-source'
+                '05-datapower-catalog-source'
+                '07-api-connect-catalog-source'
+                '08-event-streams-catalog-source'
+                '13-eem-catalog-source'
+                '09-mq-catalog-source'
+                '10-app-connect-catalog-source'
+                '14-ea-flink-catalog-source'
+                '15-event-processing-catalog-source')
 CATALOGS=('opencloud-operators'
             'ibm-integration-platform-navigator-catalog'
             'ibm-integration-asset-repository-catalog'
@@ -416,6 +416,36 @@ ValidateAPIKey()
     local KEY=$1
 
     PrintLn "INFO: APIC_API_KEY is set to $KEY" "YELLOW"
+}
+
+ValidateCatRel()
+{
+    if [ $# -lt 3 ]; then
+        PrintLn "ERROR: ValidateCatRel routine missing arguments. Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    if [ -z "$1" ] || [ -z "$2" ]; then
+        PrintLn "ERROR: ValidateCatRel routine empty argument(s). Check if you have modified the scripts." "RED"
+        exit 1
+    fi
+
+    local CV=$1
+    local CM=$2
+    local CR=$3
+    local CRD="${CR#?}"
+    local FN="catalog-sources/$CV/$CM$CR.yaml"
+
+    if [ -z "$CR" ]; then
+        PrintLn "INFO: Operator's latest release will be used" "YELLOW"
+    else
+        PrintLn "INFO: Operator's release $CRD will be used" "YELLOW"
+    fi
+
+    if [ ! -f "$FN" ]; then
+        PrintLn "ERROR: Invalid Catalog Release $CRD. Check option -r and try again." "RED"
+        exit 1
+    fi
 }
 
 GetOperatorIndex()

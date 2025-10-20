@@ -572,10 +572,13 @@ J) Deploy APIC:
       ```
       Confirm the instance has been deployed successfully before moving to the next step running the following command:
       ```
-      echo -n -e "\033[1;33m";oc get gatewaycluster remote-api-gw -n cp4i-dp -o jsonpath='{.status.phase}';echo -e "\033[0m"
+      scripts/00g-cp4i-ckeck-instance-deploy.sh -c gatewaycluster -i remote-api-gw -n cp4i-dp
       ```
       You should get responses like these:
       ```
+      Check CP4I Capability instance deployment.
+      INFO: Base Namespace is set to cp4i-dp
+      INFO: Resource Type is set to gatewaycluster
       Running
       ```
 12. Add extra gateway to APIC instance (optional):
@@ -616,10 +619,13 @@ K) Deploy Standalone DP Gateway (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get DataPowerService dp-demo -n cp4i-dp -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c datapowerservice -i dp-demo -n cp4i-dp
    ```
    You should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to cp4i-dp
+   INFO: Resource Type is set to datapowerservice
    Running
    ```
 2. Create networking config to access DP Gateway Web UI:
@@ -661,10 +667,13 @@ L) Deploy Event Streams:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get eventstreams es-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventstreams -i es-demo
    ```
    Note this will take few minutes, so be patient, and at some point you may see some errors, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to eventstreams
    Ready
    ```
 3. Create topics and users:
@@ -677,10 +686,13 @@ L) Deploy Event Streams:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get kafkaconnects jgr-connect-cluster -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c kafkaconnect -i jgr-connect-cluster
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to kafkaconnect
    Ready
    ```
 5. Enable Kafka Connect for WatsonX (optional):
@@ -701,10 +713,13 @@ L) Deploy Event Streams:
    ```
    Confirm the instance has been deployed successfully running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get kafkabridge jgr-es-demo-bridge -n tools -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c kafkabridge -i jgr-es-demo-bridge
    ```
    You should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to kafkabridge
    Ready
    ```
 7. Enable Kafka Connector base:
@@ -786,10 +801,13 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get eventendpointmanagement eem-demo-mgr -n tools --ignore-not-found -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventendpointmanagement -i eem-demo-mgr
    ```
    Note this will take few minutes, so be patient, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to eventendpointmanagement
    Running
    ```
 4. Deploy EEM Gateway instance:
@@ -798,10 +816,13 @@ M) Deploy Event Endpoint Management - EEM (optional):
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get eventgateway eem-demo-gw -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventgateway -i eem-demo-gw
    ```
    Note this will take few minutes, so be patient, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to eventgateway
    Running
    ```
 5. Integrate EEM with APIC instance (optional):
@@ -811,10 +832,13 @@ M) Deploy Event Endpoint Management - EEM (optional):
       ```
    2. Wait for the EEM Manager instance to restart before moving to the next step running the following command:
       ```
-      echo -n -e "\033[1;33m";oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+      scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventendpointmanagement -i eem-demo-mgr
       ```
       Note this will take few minutes, so be patient, but at the end you should get a response like this:
       ```
+      Check CP4I Capability instance deployment.
+      INFO: Base Namespace is set to tools
+      INFO: Resource Type is set to eventendpointmanagement
       Running
       ```
    3. Run script:
@@ -827,7 +851,7 @@ M) Deploy Event Endpoint Management - EEM (optional):
       ```
       If this is your case, check the EEM Manager instance state using the following command 
       ```
-      echo -n -e "\033[1;33m";oc get eventendpointmanagement eem-demo-mgr -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+      scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventendpointmanagement -i eem-demo-mgr
       ```
       And once it is in *Running* state again re-run the script.
    4. Set environment variable:

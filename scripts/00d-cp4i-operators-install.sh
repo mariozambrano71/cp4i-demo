@@ -9,11 +9,12 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 00d-cp4i-operators-install.sh [-h|v|o]" "MAGENTA"
+	PrintLn "Syntax: 00d-cp4i-operators-install.sh [-h|v|o|r]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   v     Provide CP4I Version (CD | SC2)." "CYAN"
 	PrintLn "   o     Provide CP4I Operator short name." "CYAN"
+	PrintLn "   r     Provide CP4I Operator release." "CYAN"
 }
 
 ############################################################
@@ -33,11 +34,12 @@ else
     CP4I_VERSION=$CP4I_VER
 fi
 OP_NAME=""
+OP_REL=""
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":v:o:h"
+OPTSTRING=":v:o:r:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -58,6 +60,13 @@ while getopts ${OPTSTRING} option; do
 				exit 1
 			fi
 			OP_NAME=$OPTARG;;
+		r) # Get operator release
+			if [[ "$OPTARG" == -* ]]; then
+				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
+				Help
+				exit 1
+			fi
+			OP_REL="-$OPTARG";;
 		:) # 
 			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
 			Help
@@ -84,9 +93,10 @@ PrintLn "Checking pre-requisites..." "BLUE"
 ValidateVer "$CP4I_VERSION"
 ValidateOC
 ValidateOpName "$OP_NAME"
+ValidateCatRel "$CP4I_VERSION" "${CAT_MANIFESTS[$OP_IND]}" "$OP_REL"
 PressEnter
 
-MANIFEST_NAME=${CAT_MANIFESTS[$OP_IND]}
+MANIFEST_NAME="${CAT_MANIFESTS[$OP_IND]}${OP_REL}.yaml"
 CATALOG_NAME=${CATALOGS[$OP_IND]}
 PrintLn "Deploying Catalog Source..." "BLUE"
 oc apply -f catalog-sources/$CP4I_VERSION/$MANIFEST_NAME

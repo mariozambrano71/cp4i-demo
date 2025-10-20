@@ -101,10 +101,16 @@ if [[ -z "$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS_NAME} --ignore-not-found --
 	exit 1
 fi
 
-if [ "$INST_TYPE" == "platformnavigator" ]; then
-	INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS_NAME} -o jsonpath='{.status.conditions[0].type}')
-else
-	INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS_NAME} -o jsonpath='{.status.phase}')
-fi
+case "$INST_TYPE" in
+	"platformnavigator")
+		INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS_NAME} -o jsonpath='{.status.conditions[0].type}')
+		;;
+	"kafkaconnect" | "kafkabridge")
+		INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS_NAME} -o jsonpath='{.status.conditions[0].type}')
+		;;
+	*)
+		INST_STATUS=$(oc get ${INST_TYPE} ${INST_NAME} -n ${NS_NAME} -o jsonpath='{.status.phase}')
+		;;
+esac
 
 PrintLn "$INST_STATUS" "YELLOW"
