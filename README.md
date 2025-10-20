@@ -924,10 +924,13 @@ N) Deploy Enterprise Messaging - MQ:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get queuemanager qmgr-demo -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c queuemanager -i qmgr-demo
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to queuemanager
    Running
    ```
 6. Create CCDT (optional):
@@ -1259,10 +1262,13 @@ O) Deploy App Connect:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get dashboard ace-dashboard -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c dashboard -i ace-dashboard
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to dashboard
    Ready
    ```
 3. Deploy Designer Authoring instance with support for Callable Flows (optional): 
@@ -1272,10 +1278,13 @@ O) Deploy App Connect:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get switchserver ace-switch-server -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c switchserver -i ace-switch-server
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to switchserver
    Ready
    ```
    2. Deploy Designer Authoring instance (optional)
@@ -1284,10 +1293,13 @@ O) Deploy App Connect:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get designerauthoring ace-designer-ai -n tools -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c designerauthoring -i ace-designer-ai
    ```
    Note this will take few minutes, but at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to designerauthoring
    Ready
    ```
 4. Create Bar Auth Configuration:
