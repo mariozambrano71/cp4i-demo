@@ -322,11 +322,7 @@ F) Install Common Services and its pre-requisites:
    INFO: Base Namespace is set to cert-manager-operator
    Succeeded
    ```
-2. Create the Common Services namespace:
-   ```
-   oc create namespace ibm-common-services
-   ```
-3. Install Common Services Operator:
+2. Install Common Services Operator:
    ```
    scripts/00d-cp4i-operators-install.sh -o common-services
    ```
