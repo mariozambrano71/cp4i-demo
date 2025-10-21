@@ -455,32 +455,11 @@ J) Deploy APIC:
 </summary>
 
 1. Install Mail Server (mailpit):
-   1. Create namespace:
-      ```
-      oc new-project mailpit
-      ```
-   2. Deploy Mail Server:
+   1. Deploy Mail Server:
       ```
       scripts/30a-mailpit-deploy-mail-server.sh
       ```
-      Confirm the mail server has been deployed successfully before moving to the next step running the following command:
-      ```
-      echo -n -e "\033[1;33m";oc get deployment mailpit -n mailpit -o jsonpath='{.status.conditions[0].type}{": "}{.status.conditions[0].status}';echo -e "\033[0m"
-      ```
-      You should get a response like this:
-      ```
-      Available: True
-      ```
-   3. Create Mail Server Service and Route:
-      ```
-      oc apply -f resources/30b-mailpit-services.yaml
-      oc apply -f resources/30c-mailpit-route.yaml
-      ```
-   4. Get Mail Server UI URL:
-      ```
-      echo -n -e "\033[1;33mhttp://"$(oc get route mailpit-ui -n mailpit -o jsonpath='{.status.ingress[0].host}');echo -e "\033[0m"
-      ```
-   5. Connect to Mail Server:
+   2. Connect to Mail Server:
       Navigate to URL and use the credentials to access the UI.
 2. Install DataPower Operator:
    ```
