@@ -12,7 +12,7 @@ read -p "Press <Enter> to execute script..."
 ##################
 QMGR_DC1='london'
 QMGR_DC2='rome'
-MQ_VERSION='9.4.3.1-r2'
+MQ_VERSION='9.4.4.0-r1'
 SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
 MQ_VERSION=$(oc get csv/$SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | .[] | select(.metadata.name == "default") | .spec.version')
 echo $MQ_VERSION
