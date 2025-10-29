@@ -12,6 +12,58 @@ source ./scripts/00-cp4i-functions.sh
 #INST_TYPE="apiconnectcluster"
 #oc api-resources --no-headers | awk -v apiname="${INST_TYPE}" 'tolower($NF) == tolower(apiname) {print $NF}'
 
+#my_string="Hello World!"
+#my_string="<EEM Token obtained in step 2>"
+#my_string="<API Key obtained in step 2>"
+my_string="7a1df820-279e-4063-9238-94f24dd41584"
+#my_string="7a1df820-279e-4063-9238-94f24dd41584"
+#search_char="-"
+#string_length=${#my_string}
+#echo "The length of the string is: $string_length"
+#count=$(echo "$my_string" | awk -F"$search_char" '{print NF-1}')
+#echo "The character '$search_char' appears $count times in the string."
+DELIMITER="-"
+IFS="$DELIMITER" read -ra my_array <<< "$my_string"
+num_elements=${#my_array[@]}
+if [ $num_elements -ne 5 ]; then
+    echo "The API Key does not have the expected format."
+    exit 1
+else
+    echo "Proceed to analyze API Key"
+    allowed_chars_regex="^[a-z0-9]+$"
+    for i in $(seq 0 4); do
+        string_length=${#my_array[$i]}
+        case $i in
+        0)
+            if [ $string_length -ne 8 ];then
+                echo "The API Key does not have the expected format."
+                exit 1
+            fi
+            ;;
+        4)
+            if [ $string_length -ne 12 ];then
+                echo "The API Key does not have the expected format."
+                exit 1
+            fi
+            ;;
+        *)
+            if [ $string_length -ne 4 ];then
+                echo "The API Key does not have the expected format."
+                exit 1
+            fi
+            ;;
+        esac
+        #echo "The length of the string is: $string_length"
+        my_item="${my_array[$i]}"
+        if [[ ! "$my_item" =~ $allowed_chars_regex  ]]; then
+            echo "The API Key does not have the expected format."
+            exit 1
+        fi
+    done
+fi
+echo "The API Key has the expected format."
+exit
+
 PROGRAM_NAME="apic"
 
 if ! command -v "$PROGRAM_NAME" &> /dev/null; then
