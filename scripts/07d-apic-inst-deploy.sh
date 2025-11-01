@@ -143,13 +143,8 @@ fi
 	OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
 	sh > apic-instance.yaml
 if [ "$DEP_MODE" == "STD" ]; then
-	yq -i '.spec.management.billing.enabled = true |
-		.spec.gateway.podAutoScaling.method = "HPA" |
-		.spec.gateway.podAutoScaling.hpa.minReplicas = 1 |
-		.spec.gateway.podAutoScaling.hpa.maxReplicas = 3 |
-		.spec.gateway.podAutoScaling.hpa.targetCPUUtilizationPercentage = 50' apic-instance.yaml
+	yq -i '.spec.management.billing.enabled = true' apic-instance.yaml
 fi 
-
 if [ ! -z "$OVERRIDE_DP" ]; then
 	PrintLn "Configuring DataPower override for APIC instance..." "BLUE"
 	IMG_VER=""
