@@ -35,7 +35,7 @@ SAVE_MANIFEST="NO"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:sh"
+OPTSTRING=":n:i:szh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in

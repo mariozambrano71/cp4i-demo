@@ -1,6 +1,43 @@
 #!/bin/bash
 source ./scripts/00-cp4i-functions.sh
 
+string1="10.6.4.0"
+string2="10.6.5.0"
+#string3="10.6-cd"
+string3=" "
+
+if [[ "$string2" > "$string1" ]]; then
+  echo "\"$string2\" is alphabetically greater than \"$string1\"."
+fi
+
+if [[ "$string3" > "$string2" ]]; then
+  echo "\"$string3\" is alphabetically greater than \"$string2\"."
+fi
+
+if [[ "$string1" > "$string3" ]]; then
+  echo "\"$string1\" is alphabetically greater than \"$string3\"."
+else
+  echo "\"$string1\" is NOT alphabetically greater than \"$string3\"."
+fi
+
+MYSTR=""
+LISTVER=$(jq -rc '.spec.customresourcedefinitions.owned | [.[] | select(.kind == "DataPowerService")] | .[] | .specDescriptors |  [.[] | select(.path == "version")] | .[] | ."x-descriptors"[]' artifacts/dp-csv.json)
+while read i; do
+    # do stuff with $i
+    SUBSTR="${i##*:}"
+    echo "SUBSTR: $SUBSTR"
+    if [[ "$SUBSTR" > "$MYSTR" ]]; then
+        echo "INSIDE"
+        MYSTR="$SUBSTR"
+        echo "MYSTR: $MYSTR"
+    fi
+done < <(echo "$LISTVER")
+echo "MYSTR: $MYSTR"
+IMG_NAME="datapower-cp4i-$MYSTR"
+echo "IMG_NAME: $IMG_NAME"
+jq --arg img_name $IMG_NAME -r '.spec.relatedImages | [.[] | select(.name == $img_name)] | .[] | .image' artifacts/dp-csv.json
+
+exit
 #ValidateAPICcli
 
 #PrintLn "Hello World!" "CYAN"
