@@ -23,7 +23,7 @@ case "$CP4I_VER" in
         MQ_VERSION='9.4.2.1-r2'
         ;;
     "CD")
-        MQ_VERSION='9.4.4.0-r1'
+        MQ_VERSION='9.4.4.0-r2'
         ;;
 esac
 echo "Getting info from CSV..."

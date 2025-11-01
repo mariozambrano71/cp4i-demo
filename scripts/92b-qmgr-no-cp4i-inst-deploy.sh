@@ -23,7 +23,7 @@ case "$CP4I_VER" in
         MQ_VERSION='9.4.2.1-r2'
         ;;
     "CD")
-        MQ_VERSION='9.4.4.0-r1'
+        MQ_VERSION='9.4.4.0-r2'
         ;;
 esac
 SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
