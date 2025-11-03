@@ -149,7 +149,8 @@ if [ ! -z "$OVERRIDE_DP" ]; then
 	PrintLn "Configuring DataPower override for APIC instance..." "BLUE"
 	IMG_VER=""
 	SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
-	LISTVER=$(oc get csv $SUB_NAME -o json | jq -rc '.spec.customresourcedefinitions.owned | [.[] | select(.kind == "DataPowerService")] | .[] | .specDescriptors |  [.[] | select(.path == "version")] | .[] | ."x-descriptors"[]')
+	#LISTVER=$(oc get csv $SUB_NAME -o json | jq -rc '.spec.customresourcedefinitions.owned | [.[] | select(.kind == "DataPowerService")] | .[] | .specDescriptors |  [.[] | select(.path == "version")] | .[] | ."x-descriptors"[]')
+	LISTVER=$(oc get csv $SUB_NAME -o json | jq -rc '.spec.customresourcedefinitions.owned | [.[] | select(.kind == "DataPowerService")] | .[] | select(.version == "v1beta3") | .specDescriptors | [.[] | select(.path == "version")] | .[] | ."x-descriptors"[]')
 	while read i; do
 		TEMPSTR="${i##*:}"
 		if [[ "$TEMPSTR" > "$IMG_VER" ]]; then
@@ -158,7 +159,6 @@ if [ ! -z "$OVERRIDE_DP" ]; then
 	done < <(echo "$LISTVER")
 	IMG_NAME="datapower-cp4i-$IMG_VER"
 	IMG_SHA256=$(oc get csv $SUB_NAME -o json | jq --arg img_name $IMG_NAME -r '.spec.relatedImages | [.[] | select(.name == $img_name)] | .[] | .image')
-	#IMG_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DataPowerService")] | .[] | select(.metadata.name == "quickstart") | .spec.version')
 	IMG_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DataPowerService")] | .[] | select(.metadata.name == "quickstart") | .spec.license.license')
 	export IMG_VER
 	export IMG_SHA256
@@ -172,7 +172,7 @@ if [ ! -z "$XTRC" ]; then
     PrintLn "Configuring Tracing for APIC instance..." "BLUE"
     PrintLn "Work in progress..." "GREEN"
 fi
-
+exit
 PrintLn "Deploying API Connect instance $INST_NAME..." "BLUE"
 oc apply -f apic-instance.yaml -n ${NS_NAME}
 
