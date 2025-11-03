@@ -15,7 +15,7 @@ read -p "Press <Enter> to execute script..."
 INST_NAME='qmgr-ext-np'
 case "$CP4I_VER" in
     "16.1.0" | "SC2")
-        MQ_VERSION='9.4.0.15-r2'
+        MQ_VERSION='9.4.0.15-r4'
         ;;
     "16.1.1")
         MQ_VERSION='9.4.2.1-r2'

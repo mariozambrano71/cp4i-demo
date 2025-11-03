@@ -44,7 +44,7 @@ spec:
           name: ea-demo-mqsc
           items:
             - ea-demo-resources.mqsc
-  version: 9.4.0.15-r2
+  version: 9.4.0.15-r4
   web:
     console:
       authentication:
