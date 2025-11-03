@@ -25,6 +25,7 @@ PrintLn "Deploy MailPit instance." "YELLOW"
 ############################################################
 # Set default values for variables                         #
 ############################################################
+NS="mailpit"
 
 ############################################################
 # Process the input options. Add options as needed.        #
@@ -54,33 +55,47 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
 
-PrintLn "Creating mailpit namespace..." "BLUE"
-oc new-project mailpit &>/dev/null
-echo "project/mailpit created"
-
-# This script requires the oc command being installed in your environment
-PrintLn "Generating mailpit-admin password..." "BLUE"
-
-if [ "$MSYSTEM" != "MINGW64" ]; then
-  MAILPIT_ADMIN_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-');
+PrintLn "Creating $NS namespace..." "BLUE"
+if [[ -z "$(oc projects -q | awk -v ns=$NS '$1 == ns {print $1}')" ]]; then
+	oc new-project $NS &>/dev/null
+	echo "project/$NS created"
 else
-  # Windows git bash doesn't have uuidgen in some cases
-  MAILPIT_ADMIN_PWD=$(powershell -Command '[guid]::NewGuid().ToString()' | tr '[:upper:]' '[:lower:]' | tr -d '-');
-fi;
+	PrintLn "Namespace $NS already exists." "GREEN"
+fi
 
-PrintLn "Preparing mailpit deployment manifest..." "BLUE"
-( echo "cat <<EOF" ; cat resources/30a-mailpit-deployment.yaml ;) | \
-  MAILPIT_ADMIN_PWD=${MAILPIT_ADMIN_PWD} \
-  sh > mailpit-deployment.yaml
+MYSTR=$(oc get deployment mailpit -n $NS --ignore-not-found -o jsonpath='{.spec.template.spec.containers[0].env[2].value}')
+if [ "$(oc get deployment mailpit -n $NS --ignore-not-found -o jsonpath='{.status.conditions[0].status}')" == "True" ]; then
+	PrintLn "Mailpit is already deployed..." "GREEN"
+	PrintLn "Getting existing mailpit-admin password..." "BLUE"
+	MAILPIT_ADMIN_PWD="${MYSTR##*:}"
+else
+	if [ ! -z "$MYSTR" ]; then
+		PrintLn "Getting existing mailpit-admin password..." "BLUE"
+		MAILPIT_ADMIN_PWD="${MYSTR##*:}"
+	else
+		PrintLn "Generating mailpit-admin password..." "BLUE"
+		if [ "$MSYSTEM" != "MINGW64" ]; then
+			MAILPIT_ADMIN_PWD=$(uuidgen | tr '[:upper:]' '[:lower:]' | tr -d '-');
+		else
+			# Windows git bash doesn't have uuidgen in some cases
+			MAILPIT_ADMIN_PWD=$(powershell -Command '[guid]::NewGuid().ToString()' | tr '[:upper:]' '[:lower:]' | tr -d '-');
+		fi
+	fi
 
-PrintLn "Deploying mailpit server..." "BLUE"
-oc apply -f mailpit-deployment.yaml
+	PrintLn "Preparing mailpit deployment manifest..." "BLUE"
+	( echo "cat <<EOF" ; cat resources/30a-mailpit-deployment.yaml ;) | \
+	MAILPIT_ADMIN_PWD=${MAILPIT_ADMIN_PWD} \
+	sh > mailpit-deployment.yaml
 
-PrintLn "Waiting for mailpit server to be ready..." "BLUE"
-while ! oc wait --for=jsonpath='{.status.conditions[0].status}'=True \
-      deployment/mailpit -n mailpit 2>/dev/null; do 
-	sleep 5
-done
+	PrintLn "Deploying mailpit server..." "BLUE"
+	oc apply -f mailpit-deployment.yaml
+
+	PrintLn "Waiting for mailpit server to be ready..." "BLUE"
+	while ! oc wait --for=jsonpath='{.status.conditions[0].status}'=True \
+		deployment/mailpit -n $NS 2>/dev/null; do 
+		sleep 5
+	done
+fi
 
 PrintLn "Creating mailpit services and route..." "BLUE"
 oc apply -f resources/30b-mailpit-services.yaml 
