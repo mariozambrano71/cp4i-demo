@@ -149,7 +149,6 @@ if [ ! -z "$OVERRIDE_DP" ]; then
 	PrintLn "Configuring DataPower override for APIC instance..." "BLUE"
 	IMG_VER=""
 	SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
-	#LISTVER=$(oc get csv $SUB_NAME -o json | jq -rc '.spec.customresourcedefinitions.owned | [.[] | select(.kind == "DataPowerService")] | .[] | .specDescriptors |  [.[] | select(.path == "version")] | .[] | ."x-descriptors"[]')
 	LISTVER=$(oc get csv $SUB_NAME -o json | jq -rc '.spec.customresourcedefinitions.owned | [.[] | select(.kind == "DataPowerService")] | .[] | select(.version == "v1beta3") | .specDescriptors | [.[] | select(.path == "version")] | .[] | ."x-descriptors"[]')
 	while read i; do
 		TEMPSTR="${i##*:}"
