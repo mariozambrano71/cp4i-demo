@@ -84,39 +84,39 @@ D) Install Platform UI and pre-requisites:
 
 1. Install Cert Manager Operator:
    ```
-   oc apply -f resources/00-cert-manager-namespace.yaml
-   oc apply -f resources/00-cert-manager-operatorgroup.yaml
-   oc apply -f resources/00-cert-manager-subscription.yaml
+   scripts/00f-cert-manager-operator-install.sh
    ```
    Confirm the subscription has been completed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment cert-manager-operator-controller-manager -n cert-manager-operator --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME -n cert-manager-operator --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o cert-manager -n cert-manager-operator
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to cert-manager
+   INFO: Base Namespace is set to cert-manager-operator
    Succeeded
    ```
-2. Create the Common Services namespace:
-   ```
-   oc create namespace ibm-common-services
-   ```
-3. Install Common Services Operator:
+2. Install Common Services Operator:
    ```
    scripts/00d-cp4i-operators-install.sh -o common-services
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment/ibm-common-service-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o common-services
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to common-services
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
-4. Create namespaces:
+3. Create namespaces:
    ```
    scripts/02a-cp4i-ns-key-config.sh
    ```
-5. Install Platform UI Operator:
+4. Install Platform UI Operator:
    ```
    scripts/00d-cp4i-operators-install.sh -o cp4i
    ```
@@ -128,6 +128,7 @@ D) Install Platform UI and pre-requisites:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to cp4i
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 6. Update Platform UI Operator configuration:
@@ -140,15 +141,18 @@ D) Install Platform UI and pre-requisites:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get platformnavigator cp4i-navigator -n cp4i -o jsonpath='{.status.conditions[0].type}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c platformnavigator -i cp4i-navigator -n cp4i
    ```
    Note this will take around 15 minutes, so be patient, and at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to cp4i
+   INFO: Resource Type is set to platformnavigator
    Ready
    ```
 8. Once the Platform UI instance is up and running get the access info:
    ```
-   scripts/03b-cp4i-access-info.sh
+   scripts/03b-cp4i-access-info.sh -n cp4i
    ```
    Note the password is temporary and you will be required to change it the first time you log into Platform UI.
 </details>
@@ -185,6 +189,7 @@ F) Deploy Asset Repo:
    ```
    Check CP4I Operators deployment.
    INFO: Operator Short Name is set to asset-repo
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Deploy the Asset Repo instance:
@@ -193,7 +198,7 @@ F) Deploy Asset Repo:
    ```
    Confirm the instance has been deployed successfully before moving to the next step running the following command:
    ```
-   echo -n -e "\033[1;33m";oc get assetrepository asset-repo-ai -n cp4i -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c assetrepository -i asset-repo-ai -n cp4i
    ```
    You should get a response like this:
    ```
@@ -219,32 +224,11 @@ G) Deploy APIC:
 </summary>
 
 1. Install Mail Server (mailpit):
-   1. Create namespace:
-      ```
-      oc new-project mailpit
-      ```
-   2. Deploy Mail Server:
+   1. Deploy Mail Server:
       ```
       scripts/30a-mailpit-deploy-mail-server.sh
       ```
-      Confirm the mail server has been deployed successfully before moving to the next step running the following command:
-      ```
-      echo -n -e "\033[1;33m";oc get deployment mailpit -n mailpit -o jsonpath='{.status.conditions[0].type}{": "}{.status.conditions[0].status}';echo -e "\033[0m"
-      ```
-      You should get a response like this:
-      ```
-      Available: True
-      ```
-   3. Create Mail Server Service and Route:
-      ```
-      oc apply -f resources/30b-mailpit-services.yaml
-      oc apply -f resources/30c-mailpit-route.yaml
-      ```
-   4. Get Mail Server UI URL:
-      ```
-      echo -e "\033[1;33mhttp://$(oc get route mailpit-ui -n mailpit -o jsonpath='{.status.ingress[0].host}')\033[0m"
-      ```
-   5. Connect to Mail Server:
+   2. Connect to Mail Server:
       Navigate to URL and use the credentials to access the UI.
 2. Install DataPower Operator:
    ```
@@ -252,10 +236,13 @@ G) Deploy APIC:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment datapower-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo 
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o datapower 
    ```
    You should get responses like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to datapower
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 3. Install APIC Operator:
@@ -264,22 +251,28 @@ G) Deploy APIC:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```  
-   SUB_NAME=$(oc get deployment ibm-apiconnect -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo 
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o apiconnect
    ```
    You should get responses like these for both of them:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to apiconnect
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 4. Deploy APIC instance with basic configuration:
    ```
-   scripts/07d-apic-inst-deploy-pot.sh
+   scripts/07d-apic-inst-deploy.sh -m POT
    ```
    Confirm the installation completed successfully before moving to the next step running the following commands:
    ```
-   echo -n -e "\033[1;33m";oc get APIConnectCluster apim-demo -n cp4i-apic -o jsonpath='{.status.phase}';echo -e "\033[0m"
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c apiconnectcluster -i apim-demo -n cp4i-apic
    ```
    Note this will take almost 30 minutes, so be patient, and at the end you should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to cp4i-apic
+   INFO: Resource Type is set to apiconnectcluster
    Ready
    ```
 5. Configure the email server in APIC:
@@ -364,10 +357,13 @@ I) Deploy App Connect:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o appconnect
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to appconnect
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Update App Connect Operator configuration:
@@ -406,10 +402,13 @@ J) Deploy Enterprise Messaging - MQ:
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
-   SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}');if [ ! -z "$SUB_NAME" ]; then echo -n -e "\033[1;33m$(oc get csv/$SUB_NAME --ignore-not-found -o jsonpath='{.status.phase}')\033[0m";fi;echo
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o mq
    ```
    You should get a response like this:
    ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to mq
+   INFO: Base Namespace is set to openshift-operators
    Succeeded
    ```
 2. Deploy MQ Queue Manager instance:
