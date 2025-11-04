@@ -202,6 +202,9 @@ F) Deploy Asset Repo:
    ```
    You should get a response like this:
    ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to cp4i
+   INFO: Resource Type is set to assetrepository
    Ready
    ```
 3. Post-deployment configuration (optional):
@@ -232,7 +235,7 @@ G) Deploy APIC:
       Navigate to URL and use the credentials to access the UI.
 2. Install DataPower Operator:
    ```
-   scripts/00d-cp4i-operators-install.sh -o datapower 
+   scripts/00d-cp4i-operators-install.sh -o datapower
    ```
    Confirm the operator has been deployed successfully before moving to the next step running the following command:
    ```
@@ -262,7 +265,7 @@ G) Deploy APIC:
    ```
 4. Deploy APIC instance with basic configuration:
    ```
-   scripts/07d-apic-inst-deploy.sh -m POT
+   scripts/07d-apic-inst-deploy.sh -z -m POT -n cp4i-apic
    ```
    Confirm the installation completed successfully before moving to the next step running the following commands:
    ```

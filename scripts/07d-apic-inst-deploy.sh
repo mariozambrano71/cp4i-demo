@@ -171,7 +171,7 @@ if [ ! -z "$XTRC" ]; then
     PrintLn "Configuring Tracing for APIC instance..." "BLUE"
     PrintLn "Work in progress..." "GREEN"
 fi
-exit
+
 PrintLn "Deploying API Connect instance $INST_NAME..." "BLUE"
 oc apply -f apic-instance.yaml -n ${NS_NAME}
 

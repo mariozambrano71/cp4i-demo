@@ -111,6 +111,29 @@ then
 
         echo -e "${BLUE_BOLD}Enabling OpenLdap in OpenShift...${RESET}."
         oc patch oauth cluster --type="json" --patch-file resources/20a-openldap-oauth-patch.json
+        ### Alternate method for OCP-V
+        #oc get oauth cluster -o json > oauth.json
+        #jq '.spec.identityProviders += [{
+        #    "ldap": {
+        #        "attributes": {
+        #        "email": ["mail"],
+        #        "id": ["dn"],
+        #        "name": ["cn"],
+        #        "preferredUsername": ["uid"]
+        #        },
+        #        "bindDN": "cn=admin,dc=ibm,dc=com",
+        #        "bindPassword": { "name": "openldap-secret" },
+        #        "insecure": true,
+        #        "url": "ldap://openldap.openldap.svc:389/ou=People,dc=ibm,dc=com?uid"
+        #    },
+        #    "mappingMethod": "claim",
+        #    "name": "Enterprise LAP",
+        #    "type": "LDAP"
+        #    }]' oauth.json > oauth-modified.json
+        #jq -f resources/20a-openldap-oauth-replace.jq oauth.json > oauth-modified.json
+        #oc replace -f oauth-modified.json
+        #rm -f oauth.json
+        #rm -f oauth-modified.json
 
         echo -e "${BLUE_BOLD}Cleaning up temp files..${RESET}."
         rm -f openldap-seed-student.txt
