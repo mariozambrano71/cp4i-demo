@@ -65,12 +65,17 @@ then
             exit 1
             ;;
         esac
+        echo "Getting info from CSV..."
+        SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+        MQ_VERSION=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "QueueManager")] | .[] | select(.metadata.name == "quickstart-cp4i") | .spec.version')
+        INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "QueueManager")] | .[] | select(.metadata.name == "quickstart-cp4i") | .spec.license.license')
         for i in $(seq $FROM_IND $TO_IND)
         do
             NS="student$i"
             INST_NAME="qmgr-$NS"
             ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/10-qmgr-base-single-instance-pot.yaml ;) | \
                 QMGR_INSTANCE_NAME=${INST_NAME} \
+                INST_LIC=${INST_LIC} \
                 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
                 MQ_VERSION=${MQ_VERSION} \
                 sh > qmgr-base-single-instance.yaml

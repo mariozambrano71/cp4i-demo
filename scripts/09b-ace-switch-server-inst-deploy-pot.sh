@@ -26,12 +26,18 @@ then
         echo -n -e "${MAGENTA_BOLD}"
         read -p "Press <Enter> to execute script..."
         echo -n -e "${RESET}" 
+        echo "Getting info from CSV..."
+        SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+        INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "SwitchServer")] | .[] | select(.metadata.name == "default") | .spec.version')
+        INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "SwitchServer")] | .[] | select(.metadata.name == "default") | .spec.license.license')
         for i in $(seq $FROM_IND $TO_IND)
         do
             NS="student$i"
             INST_NAME="ace-ss-$NS"
-            ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/07-ace-switch-server-instance-pot.yaml ;) | \
-                SWITCHSRV_INSTANCE_NAME=${INST_NAME} \
+            ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/07-ace-switch-server-instance.yaml ;) | \
+                INST_NAME=${INST_NAME} \
+                INST_VER=${INST_VER} \
+                INST_LIC=${INST_LIC} \
                 sh > ace-switch-server-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Switch Server instance...${RESET}"
             timestamp=$(date +%Y-%m-%d_%H:%M:%S)

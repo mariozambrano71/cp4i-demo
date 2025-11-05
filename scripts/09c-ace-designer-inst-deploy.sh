@@ -27,6 +27,7 @@ case "$OCP_TYPE" in
       exit 1
       ;;
 esac
+echo "Getting info from CSV..."
 SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
 INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DesignerAuthoring")] | .[] | select(.metadata.name == "des-01-quickstart-ma") | .spec.version')
 INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DesignerAuthoring")] | .[] | select(.metadata.name == "des-01-quickstart-ma") | .spec.license.license')

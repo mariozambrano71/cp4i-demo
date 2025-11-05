@@ -44,12 +44,18 @@ then
             exit 1
             ;;
         esac
+        echo "Getting info from CSV..."
+        SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+        INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "Dashboard")] | .[] | select(.metadata.name == "db-01-quickstart") | .spec.version')
+        INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "Dashboard")] | .[] | select(.metadata.name == "db-01-quickstart") | .spec.license.license')
         for i in $(seq $FROM_IND $TO_IND)
         do
             NS="student$i"
             INST_NAME="ace-dash-$NS"
-            ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/06-ace-dashboard-instance-pot.yaml ;) | \
-                DASHBOARD_INSTANCE_NAME=${INST_NAME} \
+            ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/06-ace-dashboard-instance.yaml ;) | \
+                INST_NAME=${INST_NAME} \
+                INST_VER=${INST_VER} \
+                INST_LIC=${INST_LIC} \
                 OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
                 sh > ace-dashboard-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Dashboard instance...${RESET}"

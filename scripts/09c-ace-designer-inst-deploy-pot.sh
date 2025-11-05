@@ -47,16 +47,21 @@ then
             exit 1
             ;;
         esac
+        echo "Getting info from CSV..."
+        SUB_NAME=$(oc get deployment ibm-appconnect-operator -n openshift-operators -o jsonpath='{.metadata.labels.olm\.owner}')
+        INST_VER=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DesignerAuthoring")] | .[] | select(.metadata.name == "des-01-quickstart-ma") | .spec.version')
+        INST_LIC=$(oc get csv $SUB_NAME -o json | jq -r '.metadata.annotations."alm-examples" | fromjson | [.[] | select(.kind == "DesignerAuthoring")] | .[] | select(.metadata.name == "des-01-quickstart-ma") | .spec.license.license')
         for i in $(seq $FROM_IND $TO_IND)
         do
             NS="student$i"
             INST_NAME="ace-designer-$NS"
             SS_NAME="ace-ss-$NS"
-            ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/08-ace-designer-local-ai-instance-pot.yaml ;) | \
-                DESIGNER_INSTANCE_NAME=${INST_NAME} \
+            ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/08-ace-designer-local-ai-instance.yaml ;) | \
+                INST_NAME=${INST_NAME} \
+                INST_VER=${INST_VER} \
+                INST_LIC=${INST_LIC} \
                 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
                 OCP_FILE_STORAGE=${OCP_FILE_STORAGE} \
-                SWITCHSRV_INSTANCE_NAME=${SS_NAME} \
                 sh > ace-designer-local-ai-instance.yaml
             echo -e "${BLUE_BOLD}Deploying ACE Designer instance...${RESET}"
             timestamp=$(date +%Y-%m-%d_%H:%M:%S)
