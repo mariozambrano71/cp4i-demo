@@ -280,11 +280,11 @@ G) Deploy APIC:
    ```
 5. Configure the email server in APIC:
    ```
-   scripts/07f-apic-initial-config.sh
+   scripts/07f-apic-initial-config.sh -n cp4i-apic
    ```
 6. Create a Provider Organization for admin user:
    ```
-   scripts/07g-apic-new-porg-cs.sh
+   scripts/07g-apic-new-porg-cs.sh -n cp4i-apic
    ```
 7. Populate users in APIC OIDC Registry:
    
@@ -419,6 +419,97 @@ J) Deploy Enterprise Messaging - MQ:
    Based on the number of students you configured in step C.1 replace *first-index* and *last-index* in the following command accordingly:
    ```
    scripts/10b-qmgr-inst-deploy-pot.sh <first-index> <last-index>
+   ```
+</details>
+&nbsp; 
+
+<details>
+<summary>
+K) Deploy Event Streams: 
+</summary>
+
+1. Install Event Streams Operator:
+   ```
+   scripts/00d-cp4i-operators-install.sh -o eventstreams
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o eventstreams
+   ```
+   You should get a response like this:
+   ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to eventstreams
+   INFO: Base Namespace is set to openshift-operators
+   Succeeded
+   ```
+2. Deploy Event Streams instance:
+   ```
+   scripts/08a-event-streams-inst-deploy.sh -n cp4i-es
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventstreams -i es-demo -n cp4i-es
+   ```
+   Note this will take few minutes, so be patient, and at some point you may see some errors, but at the end you should get a response like this:
+   ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to cp4i-es
+   INFO: Resource Type is set to eventstreams
+   Ready
+   ```
+   </details>
+&nbsp; 
+
+<details>
+<summary>
+M) Deploy Event Endpoint Management - EEM (optional): 
+</summary>
+
+1. Install EEM Operator:
+   ```
+   scripts/00d-cp4i-operators-install.sh -o eem
+   ```
+   Confirm the operator has been deployed successfully before moving to the next step running the following command:
+   ```
+   scripts/00e-cp4i-ckeck-operator-deploy.sh -o eem
+   ```
+   You should get a response like this:
+   ```
+   Check CP4I Operators deployment.
+   INFO: Operator Short Name is set to eem
+   INFO: Base Namespace is set to openshift-operators
+   Succeeded
+   ```
+2. Deploy EEM Manager instance:
+   ```
+   scripts/19a-eem-manager-inst-deploy.sh -n cp4i-ea -a OIDC
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventendpointmanagement -i eem-demo-mgr -n cp4i-ea
+   ```
+   Note this will take few minutes, so be patient, but at the end you should get a response like this:
+   ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to cp4i-ea
+   INFO: Resource Type is set to eventendpointmanagement
+   Running
+   ```
+3. Deploy EEM Gateway instance:
+   ```
+   scripts/19b-eem-gateway-inst-deploy.sh -n cp4i-ea
+   ```
+   Confirm the instance has been deployed successfully before moving to the next step running the following command:
+   ```
+   scripts/00g-cp4i-ckeck-instance-deploy.sh -c eventgateway -i eem-demo-gw -n cp4i-ea
+   ```
+   Note this will take few minutes, so be patient, but at the end you should get a response like this:
+   ```
+   Check CP4I Capability instance deployment.
+   INFO: Base Namespace is set to tools
+   INFO: Resource Type is set to eventgateway
+   Running
    ```
 </details>
 &nbsp; 
