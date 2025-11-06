@@ -62,7 +62,7 @@ while getopts ${OPTSTRING} option; do
 			PrintLn "INFO: Tracing enabled" "YELLOW"
 			XTRC="YES";;
 		z) # Enable Tracing
-			PrintLn "INFO: Tracing enabled" "YELLOW"
+			PrintLn "INFO: DP Override enabled" "YELLOW"
 			OVERRIDE_DP="YES";;
 		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
