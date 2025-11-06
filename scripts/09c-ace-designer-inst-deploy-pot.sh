@@ -57,7 +57,7 @@ then
             INST_NAME="ace-designer-$NS"
             SS_NAME="ace-ss-$NS"
             ( echo "cat <<EOF" ; cat instances/${CP4I_VER}/08-ace-designer-local-ai-instance-pot.yaml ;) | \
-                INST_NAME=${INST_NAME} \
+                DESIGNER_INSTANCE_NAME=${INST_NAME} \
                 INST_VER=${INST_VER} \
                 INST_LIC=${INST_LIC} \
                 OCP_BLOCK_STORAGE=${OCP_BLOCK_STORAGE} \
