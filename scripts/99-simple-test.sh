@@ -3,14 +3,14 @@ source ./scripts/00-cp4i-functions.sh
 
 my_ind=$1
 if ! [[ "$my_ind" =~ ^[+-]?[0-9]+$ ]]; then
-    echo "'$my_ind' is NOT an integer."
+    echo "ERROR: '$my_ind' is NOT an integer."
     exit
 else
   echo "'$my_ind' is an integer."
 fi
 
 if [ $my_ind -ge 1 ]; then
-    echo "ERROR"
+    echo "ERROR: '$my_ind' is NOT negative."
     exit
 else
 

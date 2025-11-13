@@ -1,4 +1,6 @@
 #!/bin/bash
+source ./scripts/00-cp4i-functions.sh
+
 ############################################################
 # Help                                                     #
 ############################################################
@@ -47,7 +49,7 @@ INSTANCE="apim-demo"
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":i:n:h"
+OPTSTRING=":i:n:q:h"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -58,12 +60,34 @@ while getopts ${OPTSTRING} option; do
 			INSTANCE=$OPTARG;;
 		n) # Update namespace value
 			NAMESPACE=$OPTARG;;
-	  \?) # Invalid option
-			echo "Error: Invalid option"
-			exit;;
+		q) # Update queue manager version to deploy
+            if ! [[ "$OPTARG" =~ ^[+-]?[0-9]+$ ]]; then                
+				PrintLn "ERROR: Option -$option requires a negative number argument." "RED"
+				#Help
+				exit 1
+            else
+				if [ "$OPTARG" -ge 1 ]; then
+					PrintLn "ERROR: Option -$option requires a negative number argument" "RED"
+					#Help
+					exit 1
+				fi
+			fi
+			;;
+		:) # 
+			PrintLn "ERROR: Option -$OPTARG requires an argument." "RED"
+			#Help
+			exit 1;;
+	  	?) # Invalid option
+			PrintLn "ERROR: Invalid option: -$OPTARG" "RED"
+			Help
+			exit 1;;
+    	*) #
+      		PrintLn "ERROR: This should not happen." "RED"
+			Help
+      		exit 1;;
 	esac
 done
-
+exit
 echo "Namespace:" $NAMESPACE
 echo "Instance name:" $INSTANCE
 OCSTATUS=$(oc whoami 2>&1)
