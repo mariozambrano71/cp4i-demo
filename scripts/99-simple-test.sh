@@ -1,6 +1,59 @@
 #!/bin/bash
 source ./scripts/00-cp4i-functions.sh
 
+my_ind=$1
+if ! [[ "$my_ind" =~ ^[+-]?[0-9]+$ ]]; then
+    echo "'$my_ind' is NOT an integer."
+    exit
+else
+  echo "'$my_ind' is an integer."
+fi
+
+if [ $my_ind -ge 1 ]; then
+    echo "ERROR"
+    exit
+else
+
+ver_ind=$(( my_ind * -1 ))
+#echo $ver_ind
+
+SUB_NAME=$(oc get deployment ibm-mq-operator -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')
+oc get csv $SUB_NAME -o json > mq-csv.json
+
+IFS=$'\n' # Set IFS to newline to split by lines
+vers=( $(jq -r '.spec.install.spec.deployments[0] | .spec.template.spec.containers[].env | .[] | select(.name | contains("IMAGE_MQ_ADVANCED_INTEGRATION")).name' mq-csv.json) )
+unset IFS # Restore default IFS if needed later
+
+declare -a myArray
+declare -i index=${#vers[@]}
+#echo "Num elements: $index"
+
+if [ $ver_ind -ge $index ]; then
+    ver_ind=$(( index - 1 ))
+    #echo "HERE: $ver_ind"
+fi
+
+for full_name in "${vers[@]}"; do
+    let "index--"
+    #echo $index
+    #echo "Name is: $full_name"
+    base_ver=$(cut -d '_' -f 5- <<< "$full_name")
+    mid_ver=$(echo "$base_ver" | sed 's/\(.*\)_\(.*\)/\1-\2/')
+    real_ver="${mid_ver//_/.}"
+    #echo "Base Version is: $base_ver"
+    #echo "Mid Version is: $mid_ver"
+    #echo "Real Version is: $real_ver"
+    myArray[$index]="$real_ver"
+done
+
+echo "Ver -$ver_ind is ${myArray[$ver_ind]}"
+#for my_ver in "${myArray[@]}"; do
+#    echo $my_ver
+#done
+rm -f mq-csv.json
+fi
+exit
+
 string1="10.6.4.0"
 string2="10.6.5.0"
 #string3="10.6-cd"
