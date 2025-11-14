@@ -121,11 +121,8 @@ fi
 
 PressEnter
 
-ES_BOOTSTRAP_SERVER_AWK=$(oc get eventstreams ${ES_INST_NAME} -n ${NS_NAME} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
-ES_BOOTSTRAP_SERVER_JP=$(oc get eventstreams $ES_INST_NAME -n $NS_NAME -o jsonpath='{.status.kafkaListeners[?(@.name=="external")].bootstrapServers}')
-PrintLn "ES bootstrap server via AWK: $ES_BOOTSRAP_SERVER_AWK" "YELLOW"
-PrintLn "ES bootstrap server via JsonPath: $ES_BOOTSRAP_SERVER_JP" "YELLOW"
-exit
+#ES_BOOTSTRAP_SERVER=$(oc get eventstreams ${ES_INST_NAME} -n ${NS_NAME} -o=jsonpath='{range .status.kafkaListeners[*]}{.name} {.bootstrapServers}{"\n"}{end}' | awk '$1=="external" {print $2}')
+ES_BOOTSTRAP_SERVER=$(oc get eventstreams $ES_INST_NAME -n $NS_NAME -o jsonpath='{.status.kafkaListeners[?(@.name=="external")].bootstrapServers}')
 
 ( echo "cat <<EOF" ; cat templates/template-es-kafka-bridge.yaml ;) | \
 	ES_BOOTSTRAP_SERVER=${ES_BOOTSTRAP_SERVER} \
