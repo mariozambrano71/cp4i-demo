@@ -134,6 +134,15 @@ PressEnter()
     echo -n -e "${RESET}"
 }
 
+ValidateOPENSSL()
+{
+    # Check if oc cli is available in workstation
+    if ! command -v openssl &> /dev/null; then 
+        PrintLn "ERROR: openssl could not be found in workstation." "RED"
+        exit 1
+    fi
+}
+
 ValidateAWK()
 {
     # Check if oc cli is available in workstation
