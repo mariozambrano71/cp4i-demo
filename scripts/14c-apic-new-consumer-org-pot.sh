@@ -33,7 +33,7 @@ then
         # INPUT VARIABLES #
         ###################
         APIC_INST_NAME='apim-demo'
-        APIC_NAMESPACE='tools'
+        APIC_NAMESPACE='cp4i-apic'
         APIC_REALM='admin/default-idp-1'
         APIC_ADMIN_USER='admin'
         CATALOG_NAME="demo"

@@ -31,7 +31,7 @@ then
         # INPUT VARIABLES #
         ###################
         APIC_INST_NAME='apim-demo'
-        APIC_NAMESPACE='tools'
+        APIC_NAMESPACE='cp4i-apic'
         ######################
         # SET APIC VARIABLES #
         ######################
