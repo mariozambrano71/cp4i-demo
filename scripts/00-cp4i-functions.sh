@@ -152,6 +152,24 @@ ValidateAWK()
     fi
 }
 
+ValidateWGET()
+{
+    # Check if oc cli is available in workstation
+    if ! command -v wget &> /dev/null; then 
+        PrintLn "ERROR: wget could not be found in workstation." "RED"
+        exit 1
+    fi
+}
+
+ValidateXMLLINT()
+{
+    # Check if oc cli is available in workstation
+    if ! command -v xmllint &> /dev/null; then 
+        PrintLn "ERROR: xmllint could not be found in workstation." "RED"
+        exit 1
+    fi
+}
+
 ValidateJQ()
 {
     # Check if jq cli is available in workstation
