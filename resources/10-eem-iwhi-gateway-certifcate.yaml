@@ -3,7 +3,7 @@ kind: Certificate
 metadata:
   name: eem-gateway-cert-request
 spec:
-  secretName: iwhi-eem-jgr-egw-001-certs
+  secretName: ${EGW_CN}-${EGW_ID}-certs
   privateKey:
     algorithm: RSA
   duration: 2160h # 90d
@@ -14,11 +14,11 @@ spec:
   subject:
     organizations:
       - cert-manager
-  commonName: iwhi-eem-jgr-egw
+  commonName: ${EGW_CN}-${EGW_ID}
   dnsNames:
-    - iwhi-eem-jgr-egw-rt-1-eem.apps.itz-3fh18t.infra01-lb.fra02.techzone.ibm.com
-    - iwhi-eem-jgr-egw-rt-2-eem.itz-3fh18t.infra01-lb.fra02.techzone.ibm.com
-    - iwhi-eem-jgr-egw-rt-3-eem.itz-3fh18t.infra01-lb.fra02.techzone.ibm.com
+    - ${EGW_CN}-${EGW_ID}-rt-1-${EGW_NS}.${OCP_FQDN}
+    - ${EGW_CN}-${EGW_ID}-rt-2-${EGW_NS}.${OCP_FQDN}
+    - ${EGW_CN}-${EGW_ID}-rt-3-${EGW_NS}.${OCP_FQDN}
   issuerRef:
-    name: eem-ca-issuer
+    name: egw-ca-issuer
     kind: ClusterIssuer

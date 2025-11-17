@@ -183,7 +183,7 @@ ValidateYQ()
 {
     # Check if jq cli is available in workstation
     if ! command -v yq &> /dev/null; then 
-        PrintLn "ERROR: jq could not be found in workstation." "RED"
+        PrintLn "ERROR: yq could not be found in workstation." "RED"
         exit 1
     fi
 }
