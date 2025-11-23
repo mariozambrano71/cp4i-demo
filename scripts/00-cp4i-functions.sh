@@ -642,6 +642,9 @@ ValidateOpDeployed()
     if [[ -z "$(oc get deployment ${DEPLOYMENTS[$OP_IND]} -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')" ]]; then 
         PrintLn "ERROR: $OP_NAME Operator is not installed in OCP Cluster. Check and try again." "RED"
         exit 1
+    else
+        OP_NAME=$(echo "$OP_NAME" | tr '[:lower:]' '[:upper:]')
+        PrintLn "INFO: $OP_NAME Operator is installed in OCP Cluster." "YELLOW"
     fi
 }
 
@@ -702,6 +705,8 @@ ValidateInstance()
     if [ "$INST_STATUS" != "Ready" ] && [ "$INST_STATUS" != "Running" ]; then
         PrintLn "ERROR: Instance $INST_NAME in namespace $NS is not ready. Check and try again." "RED"
         exit 1
+    else
+        PrintLn "INFO: Instance $INST_NAME in namespace $NS is ready." "YELLOW"
     fi
 }
 
@@ -725,5 +730,7 @@ SaveManifest()
         mkdir "artifacts/${CLUSTER_NAME}"
     fi
     CURR_DATE=$(date +%Y%m%d)
+
+    PrintLn "Saving manifest in artifacts folder..." "BLUE"
     cp "$MANIFEST_NAME.yaml" "artifacts/${CLUSTER_NAME}/$MANIFEST_NAME-$CURR_DATE.yaml"
 }

@@ -9,12 +9,13 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|n|i|m|s]" "MAGENTA"
+	PrintLn "Syntax: 03a-platform-navigator-inst-deploy.sh [-h|n|i|m|y|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide CP4I Namespace value." "CYAN"
 	PrintLn "   i     Provide CP4I Instance name." "CYAN"
 	PrintLn "   m     Provide Deployment mode (STD | POT)." "CYAN"
+	PrintLn "   y     Enable Dry-Run mode." "CYAN"
 	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
@@ -34,11 +35,12 @@ NS_NAME="tools"
 INST_REP="1"
 DEP_MODE="STD"
 SAVE_MANIFEST="NO"
+DRY_RUN="NO"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:m:sh"
+OPTSTRING=":n:i:m:ysh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -48,6 +50,9 @@ while getopts ${OPTSTRING} option; do
 		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
+		y) # Enable dry-run mode
+			PrintLn "INFO: Execute in Dry-Run mode" "YELLOW"
+			DRY_RUN="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -111,13 +116,18 @@ if [ ! -z "$DEFAULT_SC" ]; then
 		INST_REP=${INST_REP} \
 		sh > platform-nav-instance.yaml
 	
-	PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
-	oc apply -f platform-nav-instance.yaml -n ${NS_NAME}
+	if [ $DRY_RUN == "YES" ]; then
+		PrintLn "Skipping instance deployment. Executed in Dry-Run mode..." "BLUE"
+	else
+		PrintLn "Deploying Platform UI instance $INST_NAME..." "BLUE"
+		oc apply -f platform-nav-instance.yaml -n ${NS_NAME}
+	fi
 
-	PrintLn "Cleaning up temp files..." "BLUE"
 	if [ $SAVE_MANIFEST == "YES" ]; then
 		SaveManifest "platform-nav-instance"
 	fi
+
+	PrintLn "Cleaning up temp files..." "BLUE"
 	rm -f platform-nav-instance.yaml
 
 	PrintLn "Done! Check progress..." "GREEN"

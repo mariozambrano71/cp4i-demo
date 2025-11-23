@@ -32,6 +32,16 @@ PrintLn "API Connect instance initial configuration." "YELLOW"
 INST_NAME="apim-demo"
 NS_NAME="tools"
 OCP_BLOCK_STORAGE=""
+# APIC Local Variables
+MAILSVR_HOST='mailpit-smtp.mailpit.svc.cluster.local'
+MAILSVR_PORT=1025
+ADMINUSER_EMAIL='admin@cp4i.demo.net'
+APIC_REALM='admin/default-idp-1'
+APIC_ADMIN_USER='admin'
+APIC_ADMIN_ORG='admin'
+APIC_MAILSERVER_NAME='dummy-mail-server'
+APIC_CMC_USER='integration-admin'
+APIC_USER_REGISTRY='integration-keycloak'
 
 ############################################################
 # Process the input options. Add options as needed.        #
@@ -79,21 +89,22 @@ ValidateNS "$NS_NAME" "NOKEY"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
 ValidateInstance "$INST_NAME" "APIConnectCluster" "$NS_NAME"
+
+# Validate MailPit Deployment
+if [ -z "$(oc get deployment mailpit -n mailpit --no-headers --ignore-not-found)" ]; then
+	PrintLn "ERROR: Mail Server (MailPit) is not installed in namespace mailpit. Check and try again." "RED"
+	exit 1
+else
+	if [ "$(oc get deployment mailpit -n mailpit -o jsonpath='{.status.conditions[0].status}')" != "True" ]; then
+		PrintLn "ERROR: Mail Server (MailPit) in namespace mailpit is not ready. Check and try again." "RED"
+		exit 1
+	else
+		PrintLn "INFO: Mail Server (MailPit) in namespace mailpit is ready." "YELLOW"
+	fi
+fi
+
 ValidateAPICcli "$INST_NAME" "$NS_NAME"
 PressEnter
-
-##########################
-# Define Local Variables #
-##########################
-MAILSVR_HOST='mailpit-smtp.mailpit.svc.cluster.local'
-MAILSVR_PORT=1025
-ADMINUSER_EMAIL='admin@cp4i.demo.net'
-APIC_REALM='admin/default-idp-1'
-APIC_ADMIN_USER='admin'
-APIC_ADMIN_ORG='admin'
-APIC_MAILSERVER_NAME='dummy-mail-server'
-APIC_CMC_USER='integration-admin'
-APIC_USER_REGISTRY='integration-keycloak'
 
 PrintLn "Getting APIC access info." "BLUE"
 APIC_MGMT_SERVER=$(oc get route "${INST_NAME}-mgmt-platform-api" -n $NS_NAME -o jsonpath="{.spec.host}" --ignore-not-found)

@@ -9,7 +9,7 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 07d-apic-inst-deploy.sh [-h|b|t|n|i|x|z|m|s]" "MAGENTA"
+	PrintLn "Syntax: 07d-apic-inst-deploy.sh [-h|b|t|n|i|x|z|m|y|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   b     Provide SC Name directly." "CYAN"
@@ -19,6 +19,7 @@ Help()
 	PrintLn "   x     Enable Tracing." "CYAN"
 	PrintLn "   z     Enable DP Image Override." "CYAN"
 	PrintLn "   m     Provide Deployment mode (STD | POT)." "CYAN"
+	PrintLn "   y     Enable Dry-Run mode." "CYAN"
 	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
@@ -46,12 +47,13 @@ XTRC=$CP4I_TRACING
 INST_PROFILE="n1xc7.m48"
 DEP_MODE="STD"
 SAVE_MANIFEST="NO"
+DRY_RUN="NO"
 OVERRIDE_DP=""
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:t:b:i:m:sxzh"
+OPTSTRING=":n:t:b:i:m:yszxh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -67,6 +69,9 @@ while getopts ${OPTSTRING} option; do
 		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
+		y) # Enable dry-run mode
+			PrintLn "INFO: Execute in Dry-Run mode" "YELLOW"
+			DRY_RUN="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -172,13 +177,18 @@ if [ ! -z "$XTRC" ]; then
     PrintLn "Work in progress..." "GREEN"
 fi
 
-PrintLn "Deploying API Connect instance $INST_NAME..." "BLUE"
-oc apply -f apic-instance.yaml -n ${NS_NAME}
+if [ $DRY_RUN == "YES" ]; then
+	PrintLn "Skipping instance deployment. Executed in Dry-Run mode..." "BLUE"
+else
+	PrintLn "Deploying API Connect instance $INST_NAME..." "BLUE"
+	oc apply -f apic-instance.yaml -n ${NS_NAME}
+fi
 
-PrintLn "Cleaning up temp files..." "BLUE"
 if [ $SAVE_MANIFEST == "YES" ]; then
 	SaveManifest "apic-instance"
 fi
+
+PrintLn "Cleaning up temp files..." "BLUE"
 rm -f apic-instance.yaml
 
 PrintLn "Done! Check progress..." "GREEN"
