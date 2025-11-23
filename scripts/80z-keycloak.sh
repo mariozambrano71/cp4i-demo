@@ -1,4 +1,5 @@
 #!/bin/bash
+#set -o xtrace
 # BOLD COLORS
 BLACK_BOLD='\033[1;30m'
 RED_BOLD='\033[1;31m'
@@ -22,9 +23,9 @@ then
      # INPUT VARIABLES #
      ###################
      echo -e "${BLUE_BOLD}Getting Keycloak URL...${RESET}"
-     KEYCLOAK_URL="https://"$(oc get routes keycloak -n ibm-common-services --ignore-not-found -o jsonpath='{range .status.ingress[*]}{.routerName} {.host}{"\n"}{end}' | awk '$1=="default" {print $2}')"/"
-     #echo $KEYCLOAK_URL
-     if [[ "${KEYCLOAK_URL}" == "https:///" ]]
+     KEYCLOAK_URL="https://"$(oc get routes keycloak -n ibm-common-services --ignore-not-found -o jsonpath='{range .status.ingress[*]}{.routerName} {.host}{"\n"}{end}' | awk '$1=="default" {print $2}')
+     echo "KEYCLOAK_URL: $KEYCLOAK_URL"
+     if [[ "${KEYCLOAK_URL}" == "https://" ]]
      then
           echo -e "${RED_BOLD}Keycloak instance is not deployed. Check and try again.${RESET}"
      else
@@ -33,8 +34,8 @@ then
           KEYCLOAK_CLIENT_ID=$(oc get secret cs-keycloak-initial-admin -n ibm-common-services -o jsonpath={.data.username} | base64 -d)
           #KEYCLOAK_CLIENT_SECRET=$(oc get secret integration-admin-initial-temporary-credentials -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
           KEYCLOAK_CLIENT_SECRET=$(oc get secret cs-keycloak-initial-admin -n ibm-common-services -o jsonpath={.data.password} | base64 -d)
-          #echo $KEYCLOAK_CLIENT_ID
-          #echo $KEYCLOAK_CLIENT_SECRET
+          echo "KEYCLOAK_CLIENT_ID: $KEYCLOAK_CLIENT_ID"
+          echo "KEYCLOAK_CLIENT_SECRET: $KEYCLOAK_CLIENT_SECRET"
           echo -e "${BLUE_BOLD}Getting token...${RESET}"
           RESP_CODE=$(curl -X POST -s -k \
                --dump-header keycloak-api-header \
@@ -46,6 +47,7 @@ then
                --output keycloak-response-data.json \
                --write-out '%{response_code}\n' \
                $KEYCLOAK_URL/realms/master/protocol/openid-connect/token)
+          echo "RESP_CODE: $RESP_CODE"
           if [[ "${RESP_CODE}" != "200" ]]
           then
                echo -e "${RED_BOLD}There is a problem getting Keycloak Token. Response code ${RESP_CODE}${RESET}"
