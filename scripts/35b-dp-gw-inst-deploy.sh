@@ -9,11 +9,12 @@ Help()
 	# Display Help
 	PrintLn "This script requires the following utilities installed in your workstation:" "MAGENTA"
 	PrintLn "   oc" "YELLOW"
-	PrintLn "Syntax: 35b-dp-gw-inst-deploy.sh [-h|n|i|s]" "MAGENTA"
+	PrintLn "Syntax: 35b-dp-gw-inst-deploy.sh [-h|n|i|y|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide DP Gateway Namespace value." "CYAN"
 	PrintLn "   i     Provide DP Gateway Instance name." "CYAN"
+	PrintLn "   y     Enable Dry-Run mode." "CYAN"
 	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
@@ -31,11 +32,12 @@ PrintLn "Deploy DataPower Gateway instance." "YELLOW"
 INST_NAME="dp-demo"
 NS_NAME="cp4i-dp"
 SAVE_MANIFEST="NO"
+DRY_RUN="NO"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:sh"
+OPTSTRING=":n:i:ysh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -45,6 +47,9 @@ while getopts ${OPTSTRING} option; do
 		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
+		y) # Enable dry-run mode
+			PrintLn "INFO: Execute in Dry-Run mode" "YELLOW"
+			DRY_RUN="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -100,13 +105,18 @@ PrintLn "Preparing instance manifest..." "BLUE"
 	INST_LIC=${INST_LIC} \
 	sh > dp-gwy-instance.yaml
 
-PrintLn "Deploying DataPower Gateway instance $INST_NAME..." "BLUE"
-oc apply -f dp-gwy-instance.yaml -n ${NS_NAME}
+if [ $DRY_RUN == "YES" ]; then
+	PrintLn "Skipping instance deployment. Executed in Dry-Run mode..." "BLUE"
+else
+	PrintLn "Deploying DataPower Gateway instance $INST_NAME..." "BLUE"
+	oc apply -f dp-gwy-instance.yaml -n ${NS_NAME}
+fi
 
-PrintLn "Cleaning up temp files..." "BLUE"
 if [ $SAVE_MANIFEST == "YES" ]; then
 	SaveManifest "dp-gwy-instance"
 fi
+
+PrintLn "Cleaning up temp files..." "BLUE"
 rm -f dp-gwy-instance.yaml
 
 PrintLn "Done! Check progress..." "GREEN"

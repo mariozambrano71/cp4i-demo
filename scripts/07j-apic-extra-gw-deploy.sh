@@ -11,13 +11,14 @@ Help()
 	PrintLn "   oc" "YELLOW"
 	PrintLn "   jq" "YELLOW"
     PrintLn "   yq" "YELLOW"
-	PrintLn "Syntax: 07j-apic-extra-gw-deploy.sh [-h|n|i|e|d|s]" "MAGENTA"
+	PrintLn "Syntax: 07j-apic-extra-gw-deploy.sh [-h|n|i|e|d|y|s]" "MAGENTA"
 	PrintLn "Options:" "GREEN"
 	PrintLn "   h     Print this Help." "CYAN"
 	PrintLn "   n     Provide API Gateway Namespace value." "CYAN"
 	PrintLn "   i     Provide API Gateway Instance name." "CYAN"
 	PrintLn "   e     Provide APIC Namespace value." "CYAN"
 	PrintLn "   d     Provide APIC Instance name." "CYAN"
+	PrintLn "   y     Enable Dry-Run mode." "CYAN"
 	PrintLn "   s     Enable Save Manifest." "CYAN"
 }
 
@@ -37,11 +38,12 @@ NS_NAME="cp4i-dp"
 DINST_NAME="apim-demo"
 DNS_NAME="tools"
 SAVE_MANIFEST="NO"
+DRY_RUN="NO"
 
 ############################################################
 # Process the input options. Add options as needed.        #
 ############################################################
-OPTSTRING=":n:i:e:d:sh"
+OPTSTRING=":n:i:e:d:ysh"
 # Get the options
 while getopts ${OPTSTRING} option; do
 	case $option in
@@ -51,6 +53,9 @@ while getopts ${OPTSTRING} option; do
 		s) # Enable save manifest
 			PrintLn "INFO: Save Manifest enabled" "YELLOW"
 			SAVE_MANIFEST="YES";;
+		y) # Enable dry-run mode
+			PrintLn "INFO: Execute in Dry-Run mode" "YELLOW"
+			DRY_RUN="YES";;
 		n) # Update namespace value
 			if [[ "$OPTARG" == -* ]]; then
 				PrintLn "ERROR: Option -$option requires an argument, but received another option: $OPTARG" "RED"
@@ -157,13 +162,18 @@ if [ ! -z "$IMG_VER" ] && [ ! -z "$IMG_LIC" ] && [ ! -z "$IMG_SHA256" ]; then
 		.spec.dataPowerOverride.image = strenv(IMG_SHA256)' apic-api-gwy-instance.yaml
 fi
 
-PrintLn "Creating API Gateway instance..." "BLUE"
-oc apply -f apic-api-gwy-instance.yaml -n ${NS_NAME}
+if [ $DRY_RUN == "YES" ]; then
+	PrintLn "Skipping instance deployment. Executed in Dry-Run mode..." "BLUE"
+else
+	PrintLn "Creating API Gateway instance..." "BLUE"
+	oc apply -f apic-api-gwy-instance.yaml -n ${NS_NAME}
+fi
 
-PrintLn "Cleaning up temp files..." "BLUE"
 if [ $SAVE_MANIFEST == "YES" ]; then
 	SaveManifest "apic-api-gwy-instance"
 fi
+
+PrintLn "Cleaning up temp files..." "BLUE"
 rm -f apic-api-gwy-instance.yaml
 rm -f ingress-ca.yaml
 
