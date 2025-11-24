@@ -639,12 +639,24 @@ ValidateOpDeployed()
         exit 1
     fi
 
-    if [[ -z "$(oc get deployment ${DEPLOYMENTS[$OP_IND]} -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')" ]]; then 
+    SUB_NAME=$(oc get deployment "${DEPLOYMENTS[$OP_IND]}" -n openshift-operators --ignore-not-found -o jsonpath='{.metadata.labels.olm\.owner}')
+    if [ -z "$SUB_NAME" ]; then 
         PrintLn "ERROR: $OP_NAME Operator is not installed in OCP Cluster. Check and try again." "RED"
         exit 1
     else
-        OP_NAME=$(echo "$OP_NAME" | tr '[:lower:]' '[:upper:]')
-        PrintLn "INFO: $OP_NAME Operator is installed in OCP Cluster." "YELLOW"
+	    SUB_STATUS=$(oc get csv/$SUB_NAME --ignore-not-found -n openshift-operators -o jsonpath='{.status.phase}')
+	    if [ -z "$SUB_STATUS" ]; then
+		    PrintLn "ERROR: Operator not ready yet. Wait few seconds and try again." "RED"
+            exit 1
+	    else
+		    if [ "$SUB_STATUS" != "Succeeded" ]; then
+                PrintLn "ERROR: Operator not ready yet. Wait few seconds and try again." "RED"
+                exit 1
+            else
+                OP_NAME=$(echo "$OP_NAME" | tr '[:lower:]' '[:upper:]')
+                PrintLn "INFO: $OP_NAME Operator is installed in OCP Cluster." "YELLOW"
+            fi
+	    fi
     fi
 }
 
