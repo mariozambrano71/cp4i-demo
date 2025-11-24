@@ -71,8 +71,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateNS "$NS_NAME"
 ValidateOpDeployed "eem"
+ValidateNS "$NS_NAME"
 ValidateInstance "$INST_NAME" "EventEndpointManagement" "$NS_NAME"
 PressEnter
 

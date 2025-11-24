@@ -115,9 +115,9 @@ PrintLn "Checking pre-requisites..." "BLUE"
 ValidateYQ
 ValidateOC
 ValidateDepMode2 "$DEP_MODE"
+ValidateOpDeployed "eventstreams"
 ValidateNS "$NS_NAME"
 ValidateSC "$SC_TYPE" "$SC_NAME"
-ValidateOpDeployed "eventstreams"
 PressEnter
 
 PrintLn "Getting info from CSV..." "BLUE"

@@ -94,8 +94,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC 
-ValidateNS "$NS_NAME" 
 ValidateOpDeployed "eventstreams"
+ValidateNS "$NS_NAME"
 ValidateInstance "$ES_INST_NAME" "EventStreams" "$NS_NAME"
 
 ###################################

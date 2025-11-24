@@ -71,9 +71,9 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateNS "$NS_NAME" "NOKEY"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
+ValidateNS "$NS_NAME" "NOKEY"
 ValidateInstance "$INST_NAME" "GatewayCluster" "$NS_NAME"
 PressEnter
 

@@ -93,8 +93,8 @@ PrintLn "Checking pre-requisites..." "BLUE"
 ValidateJQ
 ValidateOC
 ValidateDepMode1 "$DEP_MODE"
-ValidateNS "$NS_NAME"
 ValidateOpDeployed "cp4i"
+ValidateNS "$NS_NAME"
 PressEnter
 
 DEFAULT_SC=$(oc get sc -o jsonpath='{.items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")].metadata.name}')

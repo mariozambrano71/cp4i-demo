@@ -71,8 +71,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateNS "$NS_NAME" "NOKEY"
 ValidateOpDeployed "datapower"
+ValidateNS "$NS_NAME" "NOKEY"
 ValidateInstance "$INST_NAME" "DataPowerService" "$NS_NAME"
 PressEnter
 

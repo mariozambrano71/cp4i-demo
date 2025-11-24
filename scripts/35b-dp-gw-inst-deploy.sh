@@ -81,8 +81,8 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
-ValidateNS "$NS_NAME" 
 ValidateOpDeployed "datapower"
+ValidateNS "$NS_NAME" 
 PressEnter
 
 PrintLn "Creating DataPower Gateway configuration..." "BLUE"

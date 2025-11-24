@@ -85,9 +85,9 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateAWK
 ValidateOC
-ValidateNS "$NS_NAME" "NOKEY"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
+ValidateNS "$NS_NAME" "NOKEY"
 ValidateInstance "$INST_NAME" "APIConnectCluster" "$NS_NAME"
 ValidateAPICcli "$INST_NAME" "$NS_NAME"
 PressEnter

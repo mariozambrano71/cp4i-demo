@@ -104,9 +104,9 @@ done
 
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
+ValidateOpDeployed "asset-repo"
 ValidateNS "$NS_NAME" 
 ValidateSC "$SC_TYPE" "$SC_NAME"
-ValidateOpDeployed "asset-repo"
 PressEnter
 
 PrintLn "Getting info from CSV..." "BLUE"

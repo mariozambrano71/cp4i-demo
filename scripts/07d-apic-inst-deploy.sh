@@ -125,10 +125,10 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateJQ
 ValidateOC
-ValidateNS "$NS_NAME" 
-ValidateSC "$SC_TYPE" "$SC_NAME"
 ValidateOpDeployed "datapower"
 ValidateOpDeployed "apiconnect"
+ValidateNS "$NS_NAME" 
+ValidateSC "$SC_TYPE" "$SC_NAME"
 PressEnter
 
 PrintLn "Getting info from CSV..." "BLUE"

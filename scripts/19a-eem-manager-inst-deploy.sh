@@ -118,9 +118,9 @@ done
 PrintLn "Checking pre-requisites..." "BLUE"
 ValidateOC
 ValidateAuth "$AUTH_TYPE"
+ValidateOpDeployed "eem"
 ValidateNS "$NS_NAME"
 ValidateSC "$SC_TYPE" "$SC_NAME"
-ValidateOpDeployed "eem"
 PressEnter
 
 ###################
