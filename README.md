@@ -1326,7 +1326,7 @@ O) Deploy App Connect:
       ```
       scripts/15d-ace-is-es-inst-deploy.sh
       ```
-11. Configure Integration with PGSQL DB (Optional):
+11. Configure Integration with PGSQL DB (WARNING - There is an issue with PGSQL. Do NOT use this step until further notice. Contact me via Slack if an urgent need to demo this feature):
 
       1. Create namespace:
          ```
@@ -1585,7 +1585,8 @@ Q) Deploy Event Processing (optional):
       scripts/20b-ea-ep-config-sec.sh
       ```
    2. If you enabled integration with KeyCloak then add the EP user role to *integration admin* to grant access, otherwise go to the next step.
-8. Install PGSQL Operator (if you didn't do it as part of ACE, otherwise go to the next step):
+8. Install PGSQL Operator (WARNING - There is an issue with PGSQL. Do NOT use this step until further notice. Contact me via Slack if an urgent need to demo this feature.
+   ):
    1. Create namespace:
       ```
       oc create namespace pgsql
